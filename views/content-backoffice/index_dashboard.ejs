@@ -1,0 +1,463 @@
+<% include ../template-backoffice/header.ejs %>
+<style>
+  /* ================= DASHBOARD PERIZINAN ================= */
+  .dash { --c1: #6777ef; --c2: #3abaf4; --c3: #ffa426; --c4: #63ed7a; --c5: #fc544b; --ink: #34395e; --muted: #98a6ad; }
+  .dash * { box-sizing: border-box; }
+
+  /* animasi umum */
+  @keyframes dashFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes dashFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18px, -14px) scale(1.06); } }
+  @keyframes dashShine { from { left: -60%; } to { left: 130%; } }
+  @keyframes dashPulse { 0% { box-shadow: 0 0 0 0 rgba(99, 237, 122, .6); } 70% { box-shadow: 0 0 0 10px rgba(99, 237, 122, 0); } 100% { box-shadow: 0 0 0 0 rgba(99, 237, 122, 0); } }
+  @keyframes dashFlow { from { background-position: 0 0; } to { background-position: 40px 0; } }
+  .dash .reveal { opacity: 0; }
+  .dash .reveal.on { animation: dashFadeUp .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0s); }
+
+  /* hero */
+  .dash-hero { position: relative; overflow: hidden; border-radius: 14px; padding: 28px 30px; margin-bottom: 26px; color: #fff;
+               background: linear-gradient(120deg, #4b5bdc 0%, #6777ef 45%, #3abaf4 100%); box-shadow: 0 12px 30px rgba(103, 119, 239, .35); }
+  .dash-hero .blob { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .12); animation: dashFloat 9s ease-in-out infinite; }
+  .dash-hero .b1 { width: 220px; height: 220px; right: -40px; top: -70px; }
+  .dash-hero .b2 { width: 140px; height: 140px; right: 180px; bottom: -70px; animation-duration: 12s; animation-delay: -3s; }
+  .dash-hero .b3 { width: 70px; height: 70px; right: 120px; top: 30px; animation-duration: 7s; animation-delay: -5s; }
+  .dash-hero h2 { font-size: 24px; font-weight: 700; margin: 0 0 6px; color: #fff; position: relative; }
+  .dash-hero p { margin: 0; opacity: .9; max-width: 620px; position: relative; }
+  .dash-hero .meta { position: relative; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .dash-hero .chip { background: rgba(255, 255, 255, .18); backdrop-filter: blur(4px); border-radius: 30px; padding: 6px 14px; font-size: 12px; font-weight: 600; }
+  .dash-hero .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #63ed7a; margin-right: 6px; animation: dashPulse 2s infinite; }
+
+  /* kartu statistik */
+  .dash-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-bottom: 26px; }
+  @media (max-width: 1399px) { .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 991px)  { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 575px)  { .dash-stats { grid-template-columns: 1fr; } }
+  .stat { position: relative; overflow: hidden; background: #fff; border-radius: 14px; padding: 20px 20px 18px; color: inherit;
+          box-shadow: 0 4px 18px rgba(52, 57, 94, .07); transition: transform .3s ease, box-shadow .3s ease; display: block; text-decoration: none !important; }
+  .stat:hover { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(52, 57, 94, .14); }
+  .stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ac); }
+  .stat::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; transform: skewX(-20deg);
+                 background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent); }
+  .stat:hover::after { animation: dashShine .8s ease; }
+  .stat .ico { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+               color: var(--ac); background: #f2f4fd; background: color-mix(in srgb, var(--ac) 14%, #fff); transition: transform .4s ease; }
+  .stat:hover .ico { transform: rotate(-8deg) scale(1.1); }
+  .stat .top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .stat .step { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .5px; }
+  .stat .val { font-size: 32px; font-weight: 800; color: var(--ink); line-height: 1; margin: 16px 0 6px; }
+  .stat .lbl { font-size: 13px; font-weight: 600; color: #6c757d; min-height: 38px; line-height: 1.45; }
+  .stat .trend { margin-top: 12px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .stat .trend.up { color: #47c363; } .stat .trend.down { color: #fc544b; }
+  .stat .trend span { color: var(--muted); font-weight: 500; }
+  .stat .bar { height: 5px; border-radius: 5px; background: #f1f3f9; margin-top: 12px; overflow: hidden; }
+  .stat .bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: var(--ac); transition: width 1.4s cubic-bezier(.2, .7, .2, 1); }
+
+  /* panel umum */
+  .panel { background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(52, 57, 94, .07); padding: 22px 24px; margin-bottom: 26px; height: calc(100% - 26px); }
+  .panel-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .panel-h h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .panel-h small { color: var(--muted); }
+
+  /* alur tahapan (pipeline) */
+  .pipe { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 6px; }
+  .pipe .node { flex: 1 1 0; min-width: 130px; text-align: center; position: relative; }
+  .pipe .circle { width: 62px; height: 62px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                  font-size: 22px; color: #fff; background: var(--ac); box-shadow: 0 8px 18px color-mix(in srgb, var(--ac) 40%, transparent);
+                  position: relative; z-index: 1; transform: scale(0); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); transition-delay: var(--d, 0s); }
+  .pipe.on .circle { transform: scale(1); }
+  .pipe .node:not(:last-child)::after { content: ''; position: absolute; top: 30px; left: calc(50% + 34px); right: calc(-50% + 34px); height: 4px; border-radius: 4px;
+                  background: repeating-linear-gradient(90deg, #d7dcf5 0 10px, transparent 10px 20px); animation: dashFlow 1s linear infinite; }
+  .pipe .n { font-size: 20px; font-weight: 800; color: var(--ink); }
+  .pipe .t { font-size: 12px; color: #6c757d; font-weight: 600; }
+  .pipe .conv { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: #f1f3f9; color: #6777ef; }
+
+  /* grafik batang bulanan */
+  .chart { display: flex; align-items: flex-end; gap: 12px; height: 220px; padding: 10px 4px 0; border-bottom: 1px dashed #e4e6fc; }
+  .chart .col-b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .chart .pair { display: flex; align-items: flex-end; gap: 4px; height: 100%; width: 100%; justify-content: center; }
+  .chart .b { width: 40%; max-width: 18px; border-radius: 6px 6px 0 0; height: 0; transition: height 1.1s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); position: relative; cursor: pointer; }
+  .chart .b.p { background: linear-gradient(180deg, #8a96f5, #6777ef); }
+  .chart .b.s { background: linear-gradient(180deg, #8ff2a1, #47c363); }
+  .chart .b:hover { filter: brightness(1.1); }
+  .chart .b .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%) translateY(4px); background: var(--ink); color: #fff;
+                   font-size: 11px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: .2s; }
+  .chart .b:hover .tip { opacity: 1; transform: translateX(-50%); }
+  .chart-x { display: flex; gap: 12px; padding: 8px 4px 0; }
+  .chart-x span { flex: 1; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .legend-d { display: flex; gap: 14px; font-size: 12px; color: #6c757d; font-weight: 600; }
+  .legend-d i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* donut komposisi status */
+  .donut-wrap { display: flex; flex-direction: column; align-items: center; }
+  .donut { --p: 0; width: 170px; height: 170px; border-radius: 50%; position: relative; background: conic-gradient(var(--seg, #e9ecef 0 360deg));
+           -webkit-mask: radial-gradient(farthest-side, transparent 62%, #000 63%); mask: radial-gradient(farthest-side, transparent 62%, #000 63%);
+           transform: rotate(-90deg) scale(.6); opacity: 0; transition: transform 1s cubic-bezier(.3, 1.4, .5, 1), opacity .6s; }
+  .donut.on { transform: rotate(0) scale(1); opacity: 1; }
+  .donut-box { position: relative; }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .donut-center b { font-size: 26px; font-weight: 800; color: var(--ink); line-height: 1; }
+  .donut-center small { color: var(--muted); font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .donut-leg { width: 100%; margin-top: 18px; }
+  .donut-leg div { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f4f5fb; color: #6c757d; }
+  .donut-leg div:last-child { border-bottom: 0; }
+  .donut-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+  .donut-leg b { color: var(--ink); }
+
+  /* aktivitas terbaru */
+  .act { list-style: none; margin: 0; padding: 0; position: relative; }
+  .act::before { content: ''; position: absolute; left: 17px; top: 6px; bottom: 6px; width: 2px; background: #eef0fb; }
+  .act li { position: relative; display: flex; gap: 14px; padding: 8px 0 14px; }
+  .act .ai { flex: 0 0 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: var(--ac); font-size: 14px; z-index: 1;
+             box-shadow: 0 0 0 4px #fff; }
+  .act .at { font-size: 13px; color: var(--ink); font-weight: 600; line-height: 1.4; }
+  .act .at span { color: #6c757d; font-weight: 500; }
+  .act .aw { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* infrastruktur jaringan utilitas */
+  .sec-title { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .sec-title h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+  .sec-title .line { flex: 1; height: 2px; background: linear-gradient(90deg, #e4e6fc, transparent); }
+  .infra { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 26px; }
+  @media (max-width: 991px) { .infra { grid-template-columns: 1fr; } }
+  .infra-card { position: relative; overflow: hidden; border-radius: 16px; padding: 22px 24px; color: #fff; min-height: 170px;
+                background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 12px 28px var(--sh);
+                transition: transform .35s ease, box-shadow .35s ease; text-decoration: none !important; display: block; }
+  .infra-card:hover { transform: translateY(-6px) scale(1.01); color: #fff; }
+  .infra-card .bg-ico { position: absolute; right: -14px; bottom: -22px; font-size: 120px; opacity: .14; transform: rotate(-12deg); transition: transform .6s ease; }
+  .infra-card:hover .bg-ico { transform: rotate(0) scale(1.08); }
+  .infra-card .ring { position: absolute; width: 180px; height: 180px; border-radius: 50%; border: 22px solid rgba(255, 255, 255, .08); right: -60px; top: -80px;
+                      animation: dashFloat 10s ease-in-out infinite; }
+  .infra-card .head { display: flex; align-items: center; gap: 12px; position: relative; }
+  .infra-card .head .ic { width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .2); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  .infra-card .head .tl { font-size: 13px; font-weight: 600; opacity: .95; line-height: 1.35; }
+  .infra-card .big { position: relative; margin-top: 18px; font-size: 38px; font-weight: 800; line-height: 1; }
+  .infra-card .big small { font-size: 16px; font-weight: 600; opacity: .85; margin-left: 4px; }
+  .infra-card .sub { position: relative; margin-top: 10px; font-size: 12px; opacity: .9; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .infra-card .sub b { font-weight: 700; }
+
+  /* sebaran per provider */
+  .prov-table { width: 100%; }
+  .prov-row { display: grid; grid-template-columns: 34px minmax(140px, 1.3fr) 2fr 2fr; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f4f5fb; }
+  .prov-row:last-child { border-bottom: 0; }
+  .prov-row.hd { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; padding-top: 0; }
+  .prov-rank { width: 30px; height: 30px; border-radius: 8px; background: #f1f3f9; color: #6777ef; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .prov-row:nth-child(2) .prov-rank { background: #ffa426; color: #fff; }
+  .prov-row:nth-child(3) .prov-rank { background: #b8c2cc; color: #fff; }
+  .prov-row:nth-child(4) .prov-rank { background: #cd7f32; color: #fff; }
+  .prov-name { font-weight: 700; color: var(--ink); font-size: 13px; }
+  .prov-bar { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: var(--ink); }
+  .prov-bar .trk { flex: 1; height: 8px; border-radius: 8px; background: #f1f3f9; overflow: hidden; }
+  .prov-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width 1.3s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+  .prov-bar .v { min-width: 78px; text-align: right; }
+  @media (max-width: 767px) {
+    .prov-row { grid-template-columns: 34px 1fr; }
+    .prov-row .prov-bar { grid-column: 2; }
+    .prov-row.hd { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dash *, .dash *::before, .dash *::after { animation: none !important; transition: none !important; }
+    .dash .reveal { opacity: 1; }
+  }
+</style>
+
+<!-- Main Content -->
+  <div class="main-content">
+    <section class="section">
+      <div class="section-header">
+        <h1>Dashboard</h1>
+      </div>
+
+      <div class="section-body dash">
+
+        <!-- ===== Hero ===== -->
+        <div class="dash-hero reveal" style="--d:0s">
+          <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+          <h2>Selamat datang, <%= (user && (user.fullname || user.username)) || 'Administrator' %> 👋</h2>
+          <p>Ringkasan perizinan pemanfaatan ruang milik jalan (Rumija) untuk jaringan utilitas — mulai dari pendaftaran akun hingga penerbitan izin.</p>
+          <div class="meta">
+            <span class="chip"><span class="dot"></span>Sistem aktif</span>
+            <span class="chip"><i class="far fa-calendar-alt"></i>&nbsp; <span id="dash-tanggal"></span></span>
+            <span class="chip"><i class="fas fa-sync-alt"></i>&nbsp; Data contoh (belum terhubung backend)</span>
+          </div>
+        </div>
+
+        <!-- ===== Kartu statistik (diisi JS dari DASHBOARD.stat) ===== -->
+        <div class="dash-stats" id="dash-stats"></div>
+
+        <!-- ===== Infrastruktur jaringan utilitas (diisi JS dari DASHBOARD.infra) ===== -->
+        <div class="sec-title reveal" style="--d:.15s">
+          <h3><i class="fas fa-network-wired text-primary"></i>&nbsp; Infrastruktur Jaringan Utilitas</h3>
+          <span class="line"></span>
+        </div>
+        <div class="infra" id="dash-infra"></div>
+
+        <div class="row">
+          <div class="col-12">
+            <div class="panel reveal" style="--d:.2s; height:auto;">
+              <div class="panel-h">
+                <h4><i class="fas fa-broadcast-tower text-primary"></i>&nbsp; Sebaran Tiang &amp; Kabel per Provider</h4>
+                <small>5 provider teratas</small>
+              </div>
+              <div class="prov-table" id="dash-prov"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- ===== Alur tahapan ===== -->
+          <div class="col-12">
+            <div class="panel reveal" style="--d:.2s; height:auto;">
+              <div class="panel-h">
+                <h4><i class="fas fa-project-diagram text-primary"></i>&nbsp; Alur Tahapan Perizinan</h4>
+                <small>Persentase = konversi dari tahap sebelumnya</small>
+              </div>
+              <div class="pipe" id="dash-pipe"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- ===== Grafik bulanan ===== -->
+          <div class="col-12 col-lg-8">
+            <div class="panel reveal" style="--d:.25s">
+              <div class="panel-h">
+                <h4><i class="fas fa-chart-bar text-primary"></i>&nbsp; Tren Permohonan <span id="dash-tahun"></span></h4>
+                <div class="legend-d">
+                  <span><i style="background:#6777ef"></i>Permohonan Masuk</span>
+                  <span><i style="background:#47c363"></i>Izin Terbit</span>
+                </div>
+              </div>
+              <div class="chart" id="dash-chart"></div>
+              <div class="chart-x" id="dash-chart-x"></div>
+            </div>
+          </div>
+
+          <!-- ===== Donut status ===== -->
+          <div class="col-12 col-lg-4">
+            <div class="panel reveal" style="--d:.3s">
+              <div class="panel-h">
+                <h4><i class="fas fa-chart-pie text-primary"></i>&nbsp; Status Permohonan</h4>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut-box">
+                  <div class="donut" id="dash-donut"></div>
+                  <div class="donut-center"><b id="dash-donut-total">0</b><small>Total Permohonan</small></div>
+                </div>
+                <div class="donut-leg" id="dash-donut-leg"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- ===== Aktivitas terbaru ===== -->
+          <div class="col-12">
+            <div class="panel reveal" style="--d:.35s; height:auto;">
+              <div class="panel-h">
+                <h4><i class="fas fa-stream text-primary"></i>&nbsp; Aktivitas Terbaru</h4>
+                <small>Contoh data</small>
+              </div>
+              <ul class="act" id="dash-act"></ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+  <footer class="main-footer">
+    <div class="footer-left">
+      <% include ../template-backoffice/copyright-left.ejs %>
+    </div>
+    <div class="footer-right">
+      <% include ../template-backoffice/copyright-right.ejs %>
+    </div>
+  </footer>
+<% include ../template-backoffice/footer.ejs %>
+
+<script type="text/javascript">
+  /* =====================================================================
+   * DATA DUMMY — nanti cukup ganti isi objek ini dengan respon backend.
+   * ===================================================================== */
+  var DASHBOARD = {
+    stat: [
+      { kode: 'akun',        label: 'Pendaftaran Akun Perizinan',             nilai: 128, trend: 12.5, icon: 'fas fa-user-plus',      warna: '#6777ef', url: '/manajemen_users/pendaftaran_akun' },
+      { kode: 'permohonan',  label: 'Permohonan Masuk',                        nilai: 86,  trend: 8.2,  icon: 'fas fa-file-import',    warna: '#3abaf4', url: '/manajemen_perizinan/permohonan' },
+      { kode: 'peninjauan',  label: 'Terverifikasi & Peninjauan Lapangan',     nilai: 54,  trend: 5.1,  icon: 'fas fa-hard-hat',       warna: '#ffa426', url: '/manajemen_perizinan/peninjauan_lapangan' },
+      { kode: 'prinsip',     label: 'Tahap Persetujuan Prinsip',               nilai: 37,  trend: -2.4, icon: 'fas fa-file-signature', warna: '#fc544b', url: '/manajemen_perizinan/persetujuan_prinsip' },
+      { kode: 'izin',        label: 'Tahap Izin Pemanfaatan Rumija',           nilai: 21,  trend: 15.0, icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_perizinan' }
+    ],
+    // Infrastruktur terdaftar: provider, tiang (unit), kabel (meter)
+    infra: {
+      provider: { total: 24, aktif: 19, baru_bulan_ini: 2 },
+      tiang:    { total: 15840, berizin: 9320, belum_berizin: 6520 },
+      kabel:    { total_m: 428650.75, udara_m: 361200.5, tanam_m: 67450.25 }
+    },
+    provider_teratas: [
+      { nama: 'PT. Telkom Indonesia',      tiang: 4820, kabel_m: 128400.5 },
+      { nama: 'PT. Media Cepat Indonesia', tiang: 2910, kabel_m: 84320.25 },
+      { nama: 'PT. Iconnet',               tiang: 2140, kabel_m: 61250 },
+      { nama: 'PT. Lintasarta',            tiang: 1560, kabel_m: 42780.75 },
+      { nama: 'PT. Fiberstar',             tiang: 1190, kabel_m: 35610 }
+    ],
+    bulanan: [ // permohonan masuk vs izin terbit per bulan
+      { b: 'Jan', p: 6, s: 1 }, { b: 'Feb', p: 9, s: 2 }, { b: 'Mar', p: 7, s: 3 }, { b: 'Apr', p: 11, s: 2 },
+      { b: 'Mei', p: 8, s: 4 }, { b: 'Jun', p: 5, s: 2 }, { b: 'Jul', p: 10, s: 3 }, { b: 'Agu', p: 7, s: 1 },
+      { b: 'Sep', p: 6, s: 2 }, { b: 'Okt', p: 9, s: 0 }, { b: 'Nov', p: 8, s: 1 }, { b: 'Des', p: 0, s: 0 }
+    ],
+    status: [
+      { label: 'Menunggu Verifikasi', nilai: 18, warna: '#3abaf4' },
+      { label: 'Perlu Revisi',        nilai: 9,  warna: '#ffa426' },
+      { label: 'Dalam Proses Tahapan', nilai: 34, warna: '#6777ef' },
+      { label: 'Disetujui',           nilai: 21, warna: '#47c363' },
+      { label: 'Ditolak',             nilai: 4,  warna: '#fc544b' }
+    ],
+    aktivitas: [
+      { icon: 'fas fa-award',          warna: '#47c363', teks: 'Izin pemanfaatan Rumija diterbitkan', sub: 'PT. Media Cepat Indonesia', waktu: '10 menit lalu' },
+      { icon: 'fas fa-file-signature', warna: '#fc544b', teks: 'Draft persetujuan prinsip dibuat',     sub: 'PT. Telkom Akses',          waktu: '1 jam lalu' },
+      { icon: 'fas fa-hard-hat',       warna: '#ffa426', teks: 'Peninjauan lapangan dijadwalkan',      sub: 'PT. Iconnet',               waktu: '3 jam lalu' },
+      { icon: 'fas fa-file-import',    warna: '#3abaf4', teks: 'Permohonan izin baru masuk',           sub: 'PT. Lintasarta',            waktu: 'Kemarin, 14:20' },
+      { icon: 'fas fa-user-plus',      warna: '#6777ef', teks: 'Pendaftaran akun perizinan baru',      sub: 'CV. Fiber Nusantara',       waktu: 'Kemarin, 09:05' }
+    ]
+  };
+
+  (function () {
+    var fmt = function (n) { return Number(n || 0).toLocaleString('id-ID'); };
+    var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
+    var now = new Date();
+    $('#dash-tanggal').text(HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear());
+    $('#dash-tahun').text(now.getFullYear());
+
+    // ---------- kartu statistik ----------
+    var maks = Math.max.apply(null, DASHBOARD.stat.map(function (s) { return s.nilai; })) || 1;
+    $('#dash-stats').html(DASHBOARD.stat.map(function (s, i) {
+      var naik = s.trend >= 0;
+      return '<a href="' + s.url + '" class="stat reveal" style="--ac:' + s.warna + ';--d:' + (0.08 * i + 0.1) + 's">' +
+        '<div class="top"><div class="ico"><i class="' + s.icon + '"></i></div><div class="step">TAHAP ' + (i + 1) + '</div></div>' +
+        '<div class="val" data-count="' + s.nilai + '">0</div>' +
+        '<div class="lbl">' + s.label + '</div>' +
+        '<div class="bar"><i data-w="' + Math.round(s.nilai / maks * 100) + '"></i></div>' +
+        '<div class="trend ' + (naik ? 'up' : 'down') + '"><i class="fas fa-arrow-' + (naik ? 'up' : 'down') + '"></i>' +
+          Math.abs(s.trend).toFixed(1) + '% <span>dari bulan lalu</span></div>' +
+        '</a>';
+    }).join(''));
+
+    // ---------- infrastruktur ----------
+    var I = DASHBOARD.infra;
+    var km = function (m) { return Number(m || 0) / 1000; };
+    var fmtDes = function (n, d) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+    var INFRA = [
+      { judul: 'Provider Terdaftar', icon: 'fas fa-building', g1: '#6777ef', g2: '#8e6bf2', sh: 'rgba(103,119,239,.35)', url: '/manajemen_laporan/provider',
+        nilai: I.provider.total, dec: 0, satuan: 'provider',
+        sub: '<span><b>' + fmt(I.provider.aktif) + '</b> aktif</span><span><b>+' + fmt(I.provider.baru_bulan_ini) + '</b> bulan ini</span>' },
+      { judul: 'Tiang Terdaftar', icon: 'fas fa-broadcast-tower', g1: '#ff9f43', g2: '#ff6b6b', sh: 'rgba(255,128,80,.35)', url: '/manajemen_tiang',
+        nilai: I.tiang.total, dec: 0, satuan: 'unit',
+        sub: '<span><b>' + fmt(I.tiang.berizin) + '</b> berizin</span><span><b>' + fmt(I.tiang.belum_berizin) + '</b> belum berizin</span>' },
+      { judul: 'Total Panjang Kabel', icon: 'fas fa-project-diagram', g1: '#1fb5ad', g2: '#3abaf4', sh: 'rgba(58,186,244,.35)', url: '/manajemen_kabel',
+        nilai: km(I.kabel.total_m), dec: 2, satuan: 'km',
+        sub: '<span><b>' + fmtDes(km(I.kabel.udara_m), 2) + ' km</b> udara</span><span><b>' + fmtDes(km(I.kabel.tanam_m), 2) + ' km</b> tanam</span>' }
+    ];
+    $('#dash-infra').html(INFRA.map(function (c, i) {
+      return '<a href="' + c.url + '" class="infra-card reveal" style="--g1:' + c.g1 + ';--g2:' + c.g2 + ';--sh:' + c.sh + ';--d:' + (0.1 * i + 0.2) + 's">' +
+        '<span class="ring"></span><i class="' + c.icon + ' bg-ico"></i>' +
+        '<div class="head"><div class="ic"><i class="' + c.icon + '"></i></div><div class="tl">' + c.judul + '</div></div>' +
+        '<div class="big"><span data-count="' + c.nilai + '" data-dec="' + c.dec + '">0</span><small>' + c.satuan + '</small></div>' +
+        '<div class="sub">' + c.sub + '</div></a>';
+    }).join(''));
+
+    // ---------- sebaran per provider ----------
+    var P = DASHBOARD.provider_teratas;
+    var maxT = Math.max.apply(null, P.map(function (x) { return x.tiang; })) || 1;
+    var maxK = Math.max.apply(null, P.map(function (x) { return x.kabel_m; })) || 1;
+    $('#dash-prov').html(
+      '<div class="prov-row hd"><span>#</span><span>Provider</span><span>Jumlah Tiang</span><span>Panjang Kabel</span></div>' +
+      P.map(function (x, i) {
+        return '<div class="prov-row">' +
+          '<div class="prov-rank">' + (i + 1) + '</div>' +
+          '<div class="prov-name">' + x.nama + '</div>' +
+          '<div class="prov-bar"><div class="trk"><i style="--d:' + (0.08 * i) + 's;background:linear-gradient(90deg,#ff9f43,#ff6b6b)" data-w="' + (x.tiang / maxT * 100) + '"></i></div>' +
+            '<span class="v">' + fmt(x.tiang) + ' unit</span></div>' +
+          '<div class="prov-bar"><div class="trk"><i style="--d:' + (0.08 * i + 0.1) + 's;background:linear-gradient(90deg,#1fb5ad,#3abaf4)" data-w="' + (x.kabel_m / maxK * 100) + '"></i></div>' +
+            '<span class="v">' + fmtDes(km(x.kabel_m), 2) + ' km</span></div>' +
+          '</div>';
+      }).join(''));
+
+    // ---------- alur tahapan ----------
+    $('#dash-pipe').html(DASHBOARD.stat.map(function (s, i) {
+      var prev = DASHBOARD.stat[i - 1];
+      var conv = prev && prev.nilai ? Math.round(s.nilai / prev.nilai * 100) + '%' : 'Awal';
+      return '<div class="node" style="--ac:' + s.warna + '">' +
+        '<div class="circle" style="--d:' + (0.15 * i) + 's"><i class="' + s.icon + '"></i></div>' +
+        '<div class="n" data-count="' + s.nilai + '">0</div>' +
+        '<div class="t">' + s.label + '</div>' +
+        '<span class="conv">' + conv + '</span></div>';
+    }).join(''));
+
+    // ---------- grafik bulanan ----------
+    var maxB = Math.max.apply(null, DASHBOARD.bulanan.map(function (x) { return Math.max(x.p, x.s); })) || 1;
+    $('#dash-chart').html(DASHBOARD.bulanan.map(function (x, i) {
+      return '<div class="col-b"><div class="pair">' +
+        '<div class="b p" style="--d:' + (0.05 * i) + 's" data-h="' + (x.p / maxB * 100) + '"><span class="tip">' + x.p + ' permohonan</span></div>' +
+        '<div class="b s" style="--d:' + (0.05 * i + 0.1) + 's" data-h="' + (x.s / maxB * 100) + '"><span class="tip">' + x.s + ' izin</span></div>' +
+        '</div></div>';
+    }).join(''));
+    $('#dash-chart-x').html(DASHBOARD.bulanan.map(function (x) { return '<span>' + x.b + '</span>'; }).join(''));
+
+    // ---------- donut status ----------
+    var total = DASHBOARD.status.reduce(function (a, s) { return a + s.nilai; }, 0) || 1;
+    var deg = 0;
+    var seg = DASHBOARD.status.map(function (s) {
+      var a = deg; deg += s.nilai / total * 360;
+      return s.warna + ' ' + a + 'deg ' + deg + 'deg';
+    }).join(', ');
+    document.getElementById('dash-donut').style.setProperty('--seg', seg);
+    $('#dash-donut-total').attr('data-count', total);
+    $('#dash-donut-leg').html(DASHBOARD.status.map(function (s) {
+      return '<div><span><i style="background:' + s.warna + '"></i>' + s.label + '</span><b>' + fmt(s.nilai) +
+        ' <small class="text-muted">(' + Math.round(s.nilai / total * 100) + '%)</small></b></div>';
+    }).join(''));
+
+    // ---------- aktivitas ----------
+    $('#dash-act').html(DASHBOARD.aktivitas.map(function (a, i) {
+      return '<li class="reveal" style="--ac:' + a.warna + ';--d:' + (0.1 * i + 0.4) + 's">' +
+        '<div class="ai"><i class="' + a.icon + '"></i></div>' +
+        '<div><div class="at">' + a.teks + ' &middot; <span>' + a.sub + '</span></div><div class="aw"><i class="far fa-clock"></i> ' + a.waktu + '</div></div></li>';
+    }).join(''));
+
+    // ---------- animasi ----------
+    function hitung(el) {
+      var target = Number(el.getAttribute('data-count')) || 0, mulai = null, durasi = 1600;
+      var dec = Number(el.getAttribute('data-dec')) || 0;
+      function step(t) {
+        if (!mulai) mulai = t;
+        var p = Math.min((t - mulai) / durasi, 1);
+        var v = target * (1 - Math.pow(1 - p, 3)); // ease-out cubic
+        el.textContent = dec ? fmtDes(v, dec) : fmt(Math.round(v));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function jalankan(el) {
+      el.classList.add('on');
+      $(el).find('[data-count]').addBack('[data-count]').each(function () { hitung(this); });
+      $(el).find('.bar i, .trk i').each(function () { this.style.width = this.getAttribute('data-w') + '%'; });
+      $(el).find('.b').each(function () { this.style.height = this.getAttribute('data-h') + '%'; });
+    }
+
+    var target = document.querySelectorAll('.dash .reveal, #dash-pipe, #dash-donut, #dash-chart');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { jalankan(e.target); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.15 });
+      target.forEach(function (el) { io.observe(el); });
+    } else {
+      target.forEach(jalankan);
+    }
+    // angka donut ada di luar elemen donut
+    var donutTotal = document.getElementById('dash-donut-total');
+    setTimeout(function () { hitung(donutTotal); }, 300);
+  })();
+</script>
