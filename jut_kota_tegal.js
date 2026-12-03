@@ -159,13 +159,13 @@ app.get('/backoffice', cek_login_all,async function (req, res) {
   }
   res.render('content-backoffice/index',{user:req.user[0], });
 });
-app.get('/', function (req, res) {
+app.get('/login_user', function (req, res) {
    var captcha = svgCaptcha.createMathExpr({mathMin:1,mathMax:9,mathOperator:'+'});
     req.session.captcha = captcha.text;
   res.render('content/login_user', {captcha, pesan: req.flash('pesan')})
 });
 
-app.get('/beranda', function (req, res) {
+app.get('/', function (req, res) {
   res.render('content/index')
 });
 
