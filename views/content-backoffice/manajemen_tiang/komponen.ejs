@@ -5,56 +5,53 @@
         <div class="card-body">
           <div class="form-group row mb-0">
             <div class="col-12">
-              <h4>Digitasi Peta</h4>
+              <h4>Lokasi Tiang</h4>
               <hr>
             </div>
-            
           </div>
           <div class="form-group row mb-0">
             <div class="col-12 col-lg-8">
               <div style="width: 100%;height: 440px;background-color: rgba(0,0,0,0.6);" id="map"></div>
+              <small class="form-text text-muted">Klik peta untuk menempatkan tiang, marker bisa digeser.</small>
             </div>
 
             <div class="col-12 col-lg-4">
               <div class="alert alert-secondary" role="alert">
-                  <h6>Filter peta berdasarkan :</h6>
-                  <hr>
-                  <div class="form-group">
-                    <label for="">Nama Ruas</label>
-                    <select name="" id="" class="form-control select2">
-                      <option value="">-- Pilih --</option>
-                    </select>
-                  </div>
-
-                  <hr>
-
-                  <div class="form-group">
-                    <label for="">Koordinat Lokasi (Longtitude, Latitude)</label>
-                    <input type="text" class="form-control" name="" id="" placeholder="110.xxxxxx">
-                    <small id="emailHelp" class="form-text text-muted">Koordinat longtitude</small>
-                    <input type="text" class="form-control mt-2" name="" id="" placeholder="-6.xxxxx">
-                    <small id="" class="form-text text-muted mt-0 mb-3">Koordinat latitude</small>
-
-                    <button class="btn btn-dark"><i class="fas fa-location-arrow"></i> Menuju lokasi</button>
-                  </div>
+                <div class="form-group">
+                  <label for="lng">Longitude</label>
+                  <input type="text" class="form-control" id="lng" placeholder="109.xxxxxx">
+                </div>
+                <div class="form-group">
+                  <label for="lat">Latitude</label>
+                  <input type="text" class="form-control" id="lat" placeholder="-6.xxxxx">
+                </div>
+                <button type="button" class="btn btn-dark" onclick="keKoordinat()"><i class="fas fa-location-arrow"></i> Tempatkan di koordinat</button>
               </div>
             </div>
           </div>
-          
 
-         <div class="form-group row mb-0">
+          <div class="form-group row mb-0">
             <div class="col-12">
               <h4>Informasi Tiang</h4>
               <hr>
             </div>
-            
           </div>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Ruas Jalan</label>
+            <div class="col-sm-10">
+              <select class="form-control select2" id="kode_ruas">
+                <option value="">-- Pilih --</option>
+              </select>
+            </div>
+          </div>
+          <hr>
 
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">Kecamatan</label>
             <div class="col-sm-10">
-              <select class="form-control select2" name="" id="kd_kec">
-                <option value="">-- Pilih --</option>
+              <select class="form-control select2" id="kd_kec">
+                <option value="">-- Otomatis dari lokasi --</option>
               </select>
             </div>
           </div>
@@ -63,18 +60,17 @@
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">Kelurahan</label>
             <div class="col-sm-10">
-              <select class="form-control select2" name="" id="kd_kel">
-                <option value="">-- Pilih --</option>
+              <select class="form-control select2" id="kd_kel">
+                <option value="">-- Otomatis dari lokasi --</option>
               </select>
             </div>
           </div>
-          
           <hr>
 
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">Provider</label>
             <div class="col-sm-10">
-              <select class="form-control select2" name="" id="provider_id">
+              <select class="form-control select2" id="provider_id">
                 <option value="">-- Pilih --</option>
               </select>
             </div>
@@ -84,11 +80,27 @@
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">Kategori Diameter Tiang</label>
             <div class="col-sm-10">
-              <select class="form-control select2" name="" id="kategori_tiang">
+              <select class="form-control" id="kategori">
                 <option value="">-- Pilih --</option>
-                <option value="t_k30cm"> <30 cm </option>
-                <option value="t_l30cm"> >30 cm </option>
+                <option value="t_k30cm">Diameter &le; 30 cm</option>
+                <option value="t_l30cm">Diameter &gt; 30 cm</option>
               </select>
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Kode GPS</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="kode_gps">
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Jumlah Tiang</label>
+            <div class="col-sm-10">
+              <input type="number" min="1" class="form-control" id="jumlah_tia" value="1">
             </div>
           </div>
           <hr>
@@ -96,53 +108,40 @@
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">Kondisi Tiang</label>
             <div class="col-sm-10">
-             <input type="text" class="form-control" name="" id="kondisi">
+              <input type="text" class="form-control" id="kondisi" placeholder="Baik / Rusak / Miring ...">
             </div>
           </div>
           <hr>
-<div class="form-group row mb-0">
-            <label class="col-sm-2 col-form-label">Jumlah Tiang</label>
-            <div class="col-sm-10">
-             <input type="text" class="form-control" name="" id="jumlah_tia">
-            </div>
-          </div>
-          <hr>
+
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">Ciri Tiang</label>
             <div class="col-sm-10">
-             <input type="text" class="form-control" name="" id="ciri_tiang">
+              <input type="text" class="form-control" id="ciri_tiang">
             </div>
           </div>
           <hr>
 
-          
-
           <div class="form-group row mb-0">
-            <label class="col-sm-2 col-form-label">Upload Foto Dokumentasi 1</label>
+            <label class="col-sm-2 col-form-label">Surveyor</label>
             <div class="col-sm-10">
-              <input type="file" class="form-control" name="" id="kd_foto_1">
+              <input type="text" class="form-control" id="surveyor">
             </div>
           </div>
           <hr>
 
+          <% ['kd_foto_1', 'kd_foto_2', 'kd_foto_3'].forEach(function (f, i) { %>
           <div class="form-group row mb-0">
-            <label class="col-sm-2 col-form-label">Upload Foto Dokumentasi 2</label>
+            <label class="col-sm-2 col-form-label">Upload Foto Dokumentasi <%= i + 1 %></label>
             <div class="col-sm-10">
-              <input type="file" class="form-control" name="" id="kd_foto_2">
+              <input type="file" class="form-control" id="<%= f %>" accept="image/*">
+              <div id="lihat_<%= f %>"></div>
             </div>
           </div>
           <hr>
+          <% }) %>
 
           <div class="form-group row mb-0">
-            <label class="col-sm-2 col-form-label">Upload Foto Dokumentasi 3</label>
-            <div class="col-sm-10">
-              <input type="file" class="form-control" name="" id="kd_foto_3">
-            </div>
-          </div>
-          <hr>
-
-          <div class="form-group row mb-0">
-            <div class="col-sm-10 offset-sm-2">
+            <div class="col-sm-10 offset-sm-2" id="button_submit">
               <button class="btn btn-primary" onclick="submit()">Simpan</button>
             </div>
           </div>

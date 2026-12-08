@@ -139,6 +139,7 @@ router.post('/list_kabel', async function (req, res) {
     let sql = `
       SELECT k.id, k.kode_ruas, k.kode_gps_p, k.kode_gps_u,
              k.provider, k.ciri_kabel, k.jumlah, k.panjang,
+             k.jr_atk15cm, k.jr_atl15cm, k.jr_btk15cm, k.jr_btl15cm,
              k.kode_foto, k.kode_fot_1, k.surveyor,
              k.kd_kec, k.kd_kel, k.provider_id, k.insertedAt,
              mr.nm_ruas,
