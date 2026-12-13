@@ -179,7 +179,7 @@
           <div class="meta">
             <span class="chip"><span class="dot"></span>Sistem aktif</span>
             <span class="chip"><i class="far fa-calendar-alt"></i>&nbsp; <span id="dash-tanggal"></span></span>
-            <span class="chip"><i class="fas fa-sync-alt"></i>&nbsp; Data contoh (belum terhubung backend)</span>
+            <span class="chip"><i class="fas fa-sync-alt"></i>&nbsp; Data terkini</span>
           </div>
         </div>
 
@@ -216,7 +216,7 @@
             <div class="panel reveal" style="--d:.2s; height:auto;">
               <div class="panel-h">
                 <h4><i class="fas fa-broadcast-tower text-primary"></i>&nbsp; Sebaran Tiang &amp; Kabel per Provider</h4>
-                <small>5 provider teratas</small>
+                <small><span id="dash-prov-jml">0</span> provider</small>
               </div>
               <div class="prov-table" id="dash-prov"></div>
             </div>
@@ -240,19 +240,23 @@
   /* =====================================================================
    * DATA DUMMY — nanti cukup ganti isi objek ini dengan respon backend.
    * ===================================================================== */
+  // Jumlah per tahap dari server (route /backoffice), per jenis_izin
+  var HITUNG = <%- JSON.stringify(typeof hitung !== 'undefined' ? hitung : {}) %>;
+  function jml(jenis, kolom) { return (HITUNG[jenis] && HITUNG[jenis][kolom]) || 0; }
+
   var DASHBOARD = {
     stat: [
       { 
         kode: 'akun', 
         label: 'Permohonan Masuk', 
-        nilai: 128, 
+        nilai: jml('jaringan_utilitas', 'verifikasi_provider'), 
         icon: 'fas fa-user-plus',
         warna: '#6777ef', 
         url: '/manajemen_perizinan/provider' 
       },
       { 
         kode: 'permohonan',  
-        nilai: 86, 
+        nilai: jml('jaringan_utilitas', 'verifikasi'), 
         label: 'Digitasi Lokasi Izin',  
         icon: 'fas fa-file-import', 
         warna: '#3abaf4', 
@@ -261,7 +265,7 @@
       { 
         kode: 'peninjauan',  
         label: 'Peninjauan Lapangan',  
-        nilai: 54,  
+        nilai: jml('jaringan_utilitas', 'peninjauan'),  
         icon: 'fas fa-hard-hat',       
         warna: '#ffa426', 
         url: '/manajemen_perizinan/peninjauan_lapangan' 
@@ -269,50 +273,41 @@
       { 
         kode: 'prinsip',     
         label: 'Persetujuan Prinsip',               
-        nilai: 37,  
-        trend: -2.4, 
-        icon: 'fas fa-file-signature', 
+        nilai: jml('jaringan_utilitas', 'prinsip'),  
+                icon: 'fas fa-file-signature', 
         warna: '#fc544b', 
         url: '/manajemen_perizinan/persetujuan_prinsip' 
       },
       { 
         kode: 'izin',        
         label: 'Izin Terbit',           
-        nilai: 21,  
-        trend: 15.0, 
-        icon: 'fas fa-award',          
+        nilai: jml('jaringan_utilitas', 'terbit'),  
+                icon: 'fas fa-award',          
         warna: '#47c363', 
         url: '/manajemen_perizinan' 
       }
     ],
     // Tahapan izin iklan & media informasi (reklame): tahap sama dengan jaringan utilitas
     stat_reklame: [
-      { kode: 'akun',       label: 'Permohonan Masuk',     nilai: 64, icon: 'fas fa-user-plus',      warna: '#6777ef', url: '/manajemen_reklame/permohonan' },
-      { kode: 'permohonan', label: 'Digitasi Lokasi Izin', nilai: 41, icon: 'fas fa-file-import',    warna: '#3abaf4', url: '/manajemen_reklame/permohonan' },
-      { kode: 'peninjauan', label: 'Peninjauan Lapangan',  nilai: 28, icon: 'fas fa-hard-hat',       warna: '#ffa426', url: '/manajemen_reklame/peninjauan_lapangan' },
-      { kode: 'prinsip',    label: 'Persetujuan Prinsip',  nilai: 17, icon: 'fas fa-file-signature', warna: '#fc544b', url: '/manajemen_reklame/persetujuan_prinsip' },
-      { kode: 'izin',       label: 'Izin Terbit',          nilai: 9,  icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_reklame' }
+      { kode: 'akun',       label: 'Permohonan Masuk',     nilai: jml('reklame', 'masuk'), icon: 'fas fa-user-plus',      warna: '#6777ef', url: '/manajemen_reklame/permohonan' },
+      { kode: 'permohonan', label: 'Digitasi Lokasi Izin', nilai: jml('reklame', 'verifikasi'), icon: 'fas fa-file-import',    warna: '#3abaf4', url: '/manajemen_reklame/permohonan' },
+      { kode: 'peninjauan', label: 'Peninjauan Lapangan',  nilai: jml('reklame', 'peninjauan'), icon: 'fas fa-hard-hat',       warna: '#ffa426', url: '/manajemen_reklame/peninjauan_lapangan' },
+      { kode: 'prinsip',    label: 'Persetujuan Prinsip',  nilai: jml('reklame', 'prinsip'), icon: 'fas fa-file-signature', warna: '#fc544b', url: '/manajemen_reklame/persetujuan_prinsip' },
+      { kode: 'izin',       label: 'Izin Terbit',          nilai: jml('reklame', 'terbit'), icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_reklame' }
     ],
     // Tahapan izin penggunaan bagian jalan (pembukaan jalan / akses): 4 tahap, diakhiri rekomendasi izin
     stat_pembukaan_jalan: [
-      { kode: 'akun',        label: 'Permohonan Masuk',     nilai: 42, icon: 'fas fa-user-plus',   warna: '#6777ef', url: '/manajemen_pembukaan_jalan/permohonan' },
-      { kode: 'permohonan',  label: 'Digitasi Lokasi Izin', nilai: 30, icon: 'fas fa-file-import', warna: '#3abaf4', url: '/manajemen_pembukaan_jalan/permohonan' },
-      { kode: 'peninjauan',  label: 'Peninjauan Lapangan',  nilai: 19, icon: 'fas fa-hard-hat',    warna: '#ffa426', url: '/manajemen_pembukaan_jalan/peninjauan_lapangan' },
-      { kode: 'rekomendasi', label: 'Rekomendasi Izin',     nilai: 11, icon: 'fas fa-award',       warna: '#47c363', url: '/manajemen_pembukaan_jalan' }
+      { kode: 'akun',        label: 'Permohonan Masuk',     nilai: jml('pembukaan_jalan', 'masuk'), icon: 'fas fa-user-plus',   warna: '#6777ef', url: '/manajemen_pembukaan_jalan/permohonan' },
+      { kode: 'permohonan',  label: 'Digitasi Lokasi Izin', nilai: jml('pembukaan_jalan', 'verifikasi'), icon: 'fas fa-file-import', warna: '#3abaf4', url: '/manajemen_pembukaan_jalan/permohonan' },
+      { kode: 'peninjauan',  label: 'Peninjauan Lapangan',  nilai: jml('pembukaan_jalan', 'peninjauan'), icon: 'fas fa-hard-hat',    warna: '#ffa426', url: '/manajemen_pembukaan_jalan/peninjauan_lapangan' },
+      { kode: 'rekomendasi', label: 'Rekomendasi Izin',     nilai: jml('pembukaan_jalan', 'terbit'), icon: 'fas fa-award',       warna: '#47c363', url: '/manajemen_pembukaan_jalan' }
     ],
-    // Infrastruktur terdaftar: provider, tiang (unit), kabel (meter)
-    infra: {
-      provider: { total: 24, aktif: 19, baru_bulan_ini: 2 },
-      tiang:    { total: 15840, berizin: 9320, belum_berizin: 6520 },
-      kabel:    { total_m: 428650.75, udara_m: 361200.5, tanam_m: 67450.25 }
-    },
-    provider_teratas: [
-      { nama: 'PT. Telkom Indonesia',      tiang: 4820, kabel_m: 128400.5 },
-      { nama: 'PT. Media Cepat Indonesia', tiang: 2910, kabel_m: 84320.25 },
-      { nama: 'PT. Iconnet',               tiang: 2140, kabel_m: 61250 },
-      { nama: 'PT. Lintasarta',            tiang: 1560, kabel_m: 42780.75 },
-      { nama: 'PT. Fiberstar',             tiang: 1190, kabel_m: 35610 }
-    ]
+    // Infrastruktur terdaftar dari server (route /backoffice): provider, tiang (unit), kabel (meter)
+    infra: <%- JSON.stringify(typeof infra !== 'undefined' && infra ? infra : {
+      provider: { total: 0, aktif: 0, baru_bulan_ini: 0 },
+      tiang:    { total: 0, berizin: 0, belum_berizin: 0 },
+      kabel:    { total_m: 0, udara_m: 0, tanam_m: 0 }
+    }) %>
   };
 
   (function () {
@@ -360,15 +355,16 @@
     }).join(''));
 
     // ---------- sebaran per provider ----------
-    var P = DASHBOARD.provider_teratas;
-    var maxT = Math.max.apply(null, P.map(function (x) { return x.tiang; })) || 1;
-    var maxK = Math.max.apply(null, P.map(function (x) { return x.kabel_m; })) || 1;
+    var P = DASHBOARD.infra.provider_teratas || [];
+    $('#dash-prov-jml').text(fmt(P.length));
+    var maxT = Math.max.apply(null, [1].concat(P.map(function (x) { return x.tiang; })));
+    var maxK = Math.max.apply(null, [1].concat(P.map(function (x) { return x.kabel_m; })));
     $('#dash-prov').html(
       '<div class="prov-row hd"><span>#</span><span>Provider</span><span>Jumlah Tiang</span><span>Panjang Kabel</span></div>' +
       P.map(function (x, i) {
         return '<div class="prov-row">' +
           '<div class="prov-rank">' + (i + 1) + '</div>' +
-          '<div class="prov-name">' + x.nama + '</div>' +
+          '<div class="prov-name">' + $('<div>').text(x.nama || '-').html() + '</div>' +
           '<div class="prov-bar"><div class="trk"><i style="--d:' + (0.08 * i) + 's;background:linear-gradient(90deg,#ff9f43,#ff6b6b)" data-w="' + (x.tiang / maxT * 100) + '"></i></div>' +
             '<span class="v">' + fmt(x.tiang) + ' unit</span></div>' +
           '<div class="prov-bar"><div class="trk"><i style="--d:' + (0.08 * i + 0.1) + 's;background:linear-gradient(90deg,#1fb5ad,#3abaf4)" data-w="' + (x.kabel_m / maxK * 100) + '"></i></div>' +

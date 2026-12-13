@@ -157,8 +157,79 @@ app.get('/backoffice', cek_login_all,async function (req, res) {
   if (req.user && req.user[0] && Number(req.user[0].is_admin) === 2) {
     return res.redirect('/dashboard_perusahaan');
   }
-  res.render('content-backoffice/index',{user:req.user[0], });
+  var hitung = {};
+  var infra = null;
+  try { hitung = await hitungTahapPerizinan(); } catch (err) { console.log(err); }
+  try { infra = await hitungInfrastruktur(); } catch (err) { console.log(err); }
+  res.render('content-backoffice/index',{user:req.user[0], hitung: hitung, infra: infra});
 });
+
+// Ringkasan infrastruktur jaringan utilitas untuk kartu dashboard.
+// - provider: terdaftar = master provider; aktif = punya data tiang / kabel
+// - tiang: unit = jumlah_tia (min. 1 per titik, sama dengan laporan); berizin = hasil permohonan yang disetujui (permohonan_id terisi)
+// - kabel: panjang = panjang x jumlah kabel (sama dengan laporan); jr_* hanya penanda kategori
+//   udara = jr_atk15cm / jr_atl15cm, tanam = jr_btk15cm / jr_btl15cm
+async function hitungInfrastruktur() {
+  var ada = function (k) { return `IFNULL(${k}, '') <> ''`; };
+  var unitTiang = `IFNULL(NULLIF(jumlah_tia, 0), 1)`;
+  var pjgKabel = `IFNULL(panjang, 0) * IFNULL(NULLIF(jumlah, 0), 1)`;
+  var [[prov]] = await sql_enak.raw(`
+    SELECT COUNT(*) AS total,
+           SUM(EXISTS (SELECT 1 FROM tiang t WHERE t.provider_id = p.provider_id AND t.deletedAt IS NULL)
+            OR EXISTS (SELECT 1 FROM kabel k WHERE k.provider_id = p.provider_id AND k.deletedAt IS NULL)) AS aktif,
+           SUM(p.insertedAt >= DATE_FORMAT(CURDATE(), '%Y-%m-01')) AS baru_bulan_ini
+      FROM provider p
+     WHERE p.deletedAt IS NULL`);
+  var [[tiang]] = await sql_enak.raw(`
+    SELECT SUM(${unitTiang}) AS total,
+           SUM(IF(permohonan_id IS NOT NULL, ${unitTiang}, 0)) AS berizin
+      FROM tiang WHERE deletedAt IS NULL`);
+  var [[kabel]] = await sql_enak.raw(`
+    SELECT SUM(${pjgKabel}) AS total_m,
+           SUM(IF(${ada('jr_atk15cm')} OR ${ada('jr_atl15cm')}, ${pjgKabel}, 0)) AS udara_m,
+           SUM(IF(${ada('jr_btk15cm')} OR ${ada('jr_btl15cm')}, ${pjgKabel}, 0)) AS tanam_m
+      FROM kabel WHERE deletedAt IS NULL`);
+  // Semua provider terdaftar, urut jumlah tiang lalu panjang kabel (provider tanpa data tetap tampil)
+  var [teratas] = await sql_enak.raw(`
+    SELECT p.provider AS nama, IFNULL(t.tiang, 0) AS tiang, IFNULL(k.kabel_m, 0) AS kabel_m
+      FROM provider p
+      LEFT JOIN (SELECT provider_id, SUM(${unitTiang}) AS tiang FROM tiang WHERE deletedAt IS NULL GROUP BY provider_id) t
+             ON t.provider_id = p.provider_id
+      LEFT JOIN (SELECT provider_id, SUM(${pjgKabel}) AS kabel_m FROM kabel WHERE deletedAt IS NULL GROUP BY provider_id) k
+             ON k.provider_id = p.provider_id
+     WHERE p.deletedAt IS NULL
+     ORDER BY tiang DESC, kabel_m DESC, p.provider ASC`);
+  var n = function (v) { return Number(v) || 0; };
+  return {
+    provider_teratas: teratas.map(function (r) { return { nama: r.nama, tiang: n(r.tiang), kabel_m: n(r.kabel_m) }; }),
+    provider: { total: n(prov.total), aktif: n(prov.aktif), baru_bulan_ini: n(prov.baru_bulan_ini) },
+    tiang: { total: n(tiang.total), berizin: n(tiang.berizin), belum_berizin: n(tiang.total) - n(tiang.berizin) },
+    kabel: { total_m: n(kabel.total_m), udara_m: n(kabel.udara_m), tanam_m: n(kabel.tanam_m) }
+  };
+}
+
+// Jumlah permohonan per tahap untuk kartu dashboard, per jenis_izin.
+// Filter tiap kolom sama dengan daftar di halaman tujuan kartunya (isine/manajemen_perizinan.js).
+async function hitungTahapPerizinan() {
+  var [rows] = await sql_enak.raw(`
+    SELECT jenis_izin,
+           SUM(status_provider = 'menunggu')                                                       AS verifikasi_provider,
+           SUM(status <> 'draft')                                                                  AS masuk,
+           SUM(tahap = 'verifikasi' AND status IN ('diajukan', 'revisi'))                          AS verifikasi,
+           SUM(tahap = 'peninjauan_lapangan' AND status = 'diajukan')                              AS peninjauan,
+           SUM(tahap IN ('persetujuan_prinsip', 'verifikasi_persyaratan') AND status = 'diajukan') AS prinsip,
+           SUM(status = 'disetujui')                                                               AS terbit
+      FROM permohonan
+     WHERE deletedAt IS NULL
+     GROUP BY jenis_izin`);
+  var hasil = {};
+  rows.forEach(function (r) {
+    var o = {};
+    Object.keys(r).forEach(function (k) { if (k !== 'jenis_izin') o[k] = Number(r[k]) || 0; });
+    hasil[r.jenis_izin] = o;
+  });
+  return hasil;
+}
 app.get('/login_user', function (req, res) {
    var captcha = svgCaptcha.createMathExpr({mathMin:1,mathMax:9,mathOperator:'+'});
     req.session.captcha = captcha.text;
