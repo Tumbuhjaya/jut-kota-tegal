@@ -4,7 +4,7 @@
     <section class="section">
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
-          <h1>Izin Pemanfaatan Rumija<%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
+          <h1>Izin Jaringan Utilitas <%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -37,6 +37,7 @@
                       <tr>
                         <th class="text-center" rowspan="2">No.</th>
                         <th class="text-center" rowspan="2">Option</th>
+                        <th class="text-center" rowspan="2" style="min-width: 120px;">Status</th>
                         <th class="text-center" rowspan="2">Tanggal Permohonan</th>
                         <th class="text-center" rowspan="2">Pemohon</th>
                         <% if (jenis_izin.kode === 'jaringan_utilitas') { %>
@@ -44,7 +45,7 @@
                         <% } %>
                         <th class="text-center" colspan="<%= jenis_izin.kode === 'jaringan_utilitas' ? 4 : (jenis_izin.pakai_retribusi ? 3 : 2) %>">Total</th>
                         <th class="text-center" rowspan="2">Nomor SK</th>
-                        <th class="text-center" rowspan="2" style="min-width: 120px;">Status</th>
+                        
                         
                       </tr>
                       <tr>
@@ -108,22 +109,22 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="judulSewa">Buat Draft Perjanjian Sewa</h5>
+        <h5 class="modal-title" id="judulSewa">Buat Draft PKS</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
       </div>
       <div class="modal-body">
         <div class="row">
           <div class="col-md-6 form-group">
-            <label for="tanggal_perjanjian">Tanggal Perjanjian Sewa</label>
+            <label for="tanggal_perjanjian">Tanggal Perjanjian Kerjasama </label>
             <input type="date" class="form-control" id="tanggal_perjanjian">
           </div>
           <div class="col-md-6 form-group">
-            <label for="no_perjanjian">Nomor Perjanjian Sewa</label>
+            <label for="no_perjanjian">Nomor Perjanjian Kerjasama </label>
             <input type="text" class="form-control" id="no_perjanjian">
           </div>
         </div>
         <div class="form-group mb-0">
-          <label for="isi_perjanjian">Ketentuan Perjanjian Sewa</label>
+          <label for="isi_perjanjian">Ketentuan Perjanjian Kerjasama </label>
           <textarea id="isi_perjanjian" class="form-control" rows="5"></textarea>
           <small class="text-muted d-block mt-1">
             Isi dengan <b>Pasal 5 s.d. Pasal 10</b> (lanjutan BAB II Pelaksanaan, setelah tabel objek perjanjian Pasal 4). Pasal lainnya sudah otomatis tercetak sesuai format perjanjian.
@@ -257,14 +258,14 @@
     return '<div class="btn-group dropdown w-100 mt-2">' +
       '<button type="button" class="btn btn-' + kelas + ' btn-sm dropdown-toggle w-100" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false">' +
       '<i class="fas fa-' + ikon + ' mr-1"></i>' + label + '</button>' +
-      '<div class="dropdown-menu dropdown-menu-right" style="min-width: 230px;">' + items + '</div></div>';
+      '<div class="dropdown-menu" style="min-width: 230px;">' + items + '</div></div>';
   }
   function aksiPenerbitan(r) {
     var id = r.permohonan_id, penerbitan = tahapPenerbitan(r), disetujui = r.status === 'disetujui';
     var adaSewa = Number(r.ada_sewa), sewaTtd = Number(r.ada_sewa_ttd);
-    var belumSewa = 'Buat draft perjanjian sewa terlebih dahulu';
-    var belumTtd = 'Upload perjanjian sewa yang sudah ditandatangani terlebih dahulu';
-    var sewaFinal = 'Perjanjian sewa sudah final (izin disetujui)';
+    var belumSewa = 'Buat draft PKS terlebih dahulu';
+    var belumTtd = 'Upload PKS yang sudah ditandatangani terlebih dahulu';
+    var sewaFinal = 'PKS terbit';
     var sewa = itemDropdown('pen-square', (adaSewa ? 'Ubah' : 'Buat') + ' Draft', 'bukaSewa(' + id + ')', penerbitan, sewaFinal) +
       itemDropdown('print', 'Cetak Draft', '<%= base %>/perjanjian_sewa/cetak/' + id, adaSewa, belumSewa) +
       itemDropdown('file-upload', 'Upload File TTD', "bukaUpload('sewa', " + id + ')', penerbitan && adaSewa, penerbitan ? belumSewa : sewaFinal) +
@@ -278,7 +279,7 @@
       itemDropdown('print', 'Cetak Draft', '<%= base %>/cetak_sk/' + id, adaDraftSk, belumDraftSk) +
       itemDropdown('file-upload', 'Upload File TTD', "bukaUpload('sk', " + id + ')', bisaUploadSk, belumDraftSk) +
       (Number(r.ada_sk_ttd) ? '<div class="dropdown-divider"></div>' + itemDropdown('file-signature', 'Lihat File TTD', '<%= base %>/izin/file/' + id, true) : '');
-    return dropdown('warning', 'file-alt', 'Perjanjian Sewa', sewa) +
+    return dropdown('warning', 'file-alt', 'PKS', sewa) +
       dropdown('primary', 'file-contract', 'SK Izin', sk);
   }
   // Keterangan langkah berikutnya di bawah badge status
@@ -332,6 +333,16 @@
             if (tahapPenerbitan(r) || r.status === 'disetujui') html += aksiPenerbitan(r);
             return html;
         } },
+        { "data": null, "render": function (r) {
+            // Permohonan yang sedang berjalan: tampilkan tahapnya
+            var langkah = langkahPenerbitan(r);
+            langkah = langkah ? '<br/><small class="text-muted">' + langkah + '</small>' : '';
+            if (r.status === 'diajukan' && TAHAP[r.tahap]) {
+              return '<span class="badge badge-' + (r.tahap === 'penerbitan_izin' ? 'primary' : 'info') + '">' + TAHAP[r.tahap] + '</span>' + langkah + alertTerlambat(r) + keteranganJaminan(r);
+            }
+            var s = STATUS[r.status] || { label: r.status, badge: 'light' };
+            return '<span class="badge badge-' + s.badge + '">' + s.label + '</span>' + langkah + keteranganJaminan(r);
+        } },
         { "data": 'diajukanAt', "render": function (d) { return d ? moment(d).format('DD/MM/YYYY HH:mm') : '<i>belum diajukan</i>'; } },
         // { "data": null, "render": function (r) {
         //     return esc(r.nama_vendor || r.username_vendor) + (Number(r.diisi_admin) ? '<br/><span class="badge badge-light">diisi admin</span>' : '');
@@ -350,16 +361,7 @@
         <% if (jenis_izin.pakai_retribusi) { %>{ "data": 'retribusi', "className": 'text-right', "render": rupiah },<% } %>
         <% } %>
         { "data": 'no_sk', "render": function (d) { return esc(d || '-'); } },
-        { "data": null, "render": function (r) {
-            // Permohonan yang sedang berjalan: tampilkan tahapnya
-            var langkah = langkahPenerbitan(r);
-            langkah = langkah ? '<br/><small class="text-muted">' + langkah + '</small>' : '';
-            if (r.status === 'diajukan' && TAHAP[r.tahap]) {
-              return '<span class="badge badge-' + (r.tahap === 'penerbitan_izin' ? 'primary' : 'info') + '">' + TAHAP[r.tahap] + '</span>' + langkah + alertTerlambat(r) + keteranganJaminan(r);
-            }
-            var s = STATUS[r.status] || { label: r.status, badge: 'light' };
-            return '<span class="badge badge-' + s.badge + '">' + s.label + '</span>' + langkah + keteranganJaminan(r);
-        } },
+        
         
     ],
     "columnDefs": [
@@ -427,7 +429,7 @@
     id_aktif = id;
     $.get(rooturl + '<%= base %>/data/' + id).done(function (res) {
       var ps = res.data.perjanjian_sewa || {};
-      $('#judulSewa').text((res.data.perjanjian_sewa ? 'Ubah' : 'Buat') + ' Draft Perjanjian Sewa');
+      $('#judulSewa').text((res.data.perjanjian_sewa ? 'Ubah' : 'Buat') + ' Draft PKS');
       $('#no_perjanjian').val(ps.no_perjanjian || '');
       $('#tanggal_perjanjian').val(ps.tanggal_perjanjian ? moment(ps.tanggal_perjanjian).format('YYYY-MM-DD') : '');
       CKEDITOR.instances.isi_perjanjian.setData(ps.isi || '');

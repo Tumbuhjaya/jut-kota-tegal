@@ -6,10 +6,10 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
+    <meta name="description" content="Portal Data Pemanfaatan Bagian Jalan Terpadu Kota Tegal, Izin Pembangunan/Penempatan Jaringan Utilitas, Izin Pembangunan/Penempatan Iklan Media Informasi, Rekomendasi Rencana Jalan Akses Pada Bagian-Bagian Jalan">
+    <meta name="author" content="Pemerintah Kota Tegal, Dinas Pekerjaam Umum dan Penataan Ruang Kota Tegal">
     <link rel="shortcut icon" href="<%= rooturl %>/images/template/shortcut_icon.ico">
-    <title>Database Jaringan Utilitas Telekomunikasi Kota Tegal</title>
+    <title>Portal Data Pemanfaatan Bagian Jalan Terpadu Kota Tegal</title>
 
     <link href="<%= rooturl %>/stylesheets/template/css/bootstrap.css" rel="stylesheet">
     <link href="<%= rooturl %>/stylesheets/template/css/style.css" rel="stylesheet">
@@ -21,9 +21,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@x.x.x/dist/select2-bootstrap4.min.css">
     <link href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap4.min.css" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css">
-    <link href="<%= rooturl %>/plugins/slick/slick.css" rel="stylesheet">
-    <link href="<%= rooturl %>/plugins/slick/slick-theme.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
     
     
     <script src="<%= rooturl %>/javascripts/template/jquery.min.js"></script>
@@ -52,12 +52,12 @@
             #17c3ff 100.000%);
         }
 
-        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+       
 
         /* ================================================================
             BODY
             ================================================================ */
-        html, body { height: 100%; }
+        html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px;font-weight:500}
 
         body {
             min-height: 100vh;
@@ -76,6 +76,10 @@
         @keyframes gradientShift {
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
+        }
+
+        .custom-title{
+            font-family: "Blinker", sans-serif !important;
         }
 
         /* ============================================================
@@ -654,8 +658,8 @@
         <!-- ═══ MENU WRAPPER ═══ -->
         <main class="perizinan-wrap">
             <div class="menu-panel">
-                <h4 style="text-align: center;">Pilih Jenis Izin</h4>
-                <p style="text-align: center;">Silakan pilih salah satu jenis izin pemanfaatan ruang milik jalan di bawah untuk melanjutkan</p>
+                <h3 style="text-align: center;font-weight: bold;color:#FFC000" class="custom-title">Izin Pemanfaatan Bagian Jalan Kota Tegal</h3>
+                <p style="text-align: center;">Silakan pilih salah satu jenis perizinan yang akan anda ajukan</p>
                 <!-- <div class="menu-panel-head">
                     <div>
                         <h2 style="text-align: center;">Pilih Jenis Izin</h2>
@@ -664,49 +668,51 @@
                     <div class="head-icon"><i class="fas fa-th-large"></i></div>
                 </div> -->
 
-                <nav class="menu-grid cols-3">
+                <nav class="menu-grid cols-3 mt-5">
                     <a href="/perizinan/jaringan_utilitas" class="menu-card">
-                        <span class="card-no">01</span>
-                        <div>
+                        <!-- <span class="card-no">01</span> -->
+                        <div style="padding-bottom:30px;">
                             <div class="card-icon"><i class="fas fa-network-wired"></i></div>
-                            <h3 class="card-title">Izin Jaringan Utilitas</h3>
-                            <p class="card-desc">Tiang, kabel &amp; jaringan utilitas di ruang milik jalan.</p>
+                            <h3 class="card-title custom-title" style="color:#FFC000"><span style="font-size: 32px;">Perizinan</span> Pembangunan/Penempatan Jaringan Utilitas</h3>
+                            <p class="card-desc">Pemasangan jaringan telekomunikasi (tiang & kabel) pada bagian-bagian jalan.</p>
                         </div>
-                        <span class="card-cta">Masuk <i class="fas fa-arrow-right"></i></span>
+                        <span class="card-cta">Ajukan Permohonan Izin <i class="fas fa-arrow-right"></i></span>
+
                     </a>
 
                     <a href="/perizinan/reklame" class="menu-card">
-                        <span class="card-no">02</span>
-                        <div>
+                        <!-- <span class="card-no">02</span> -->
+                        <div style="padding-bottom:30px;">
                             <div class="card-icon"><i class="fas fa-ad"></i></div>
-                            <h3 class="card-title">Izin Reklame / Papan Iklan</h3>
-                            <p class="card-desc">Pemasangan papan reklame &amp; media iklan luar ruang.</p>
+                            <h3 class="card-title custom-title" style="color:#FFC000"><span style="font-size: 32px;">Perizinan</span> Pembangunan/Penempatan Iklan Media Informasi</h3>
+                            <p class="card-desc">Pemasangan iklan & media informasi pada bagian-bagian jalan.</p>
                         </div>
-                        <span class="card-cta">Masuk <i class="fas fa-arrow-right"></i></span>
+                        <span class="card-cta">Ajukan Permohonan Izin <i class="fas fa-arrow-right"></i></span>
                     </a>
 
                     <a href="/perizinan/pembukaan_jalan" class="menu-card">
-                        <span class="card-no">03</span>
-                        <div>
+                        <!-- <span class="card-no">03</span> -->
+                        <div style="padding-bottom:30px;">
                             <div class="card-icon"><i class="fas fa-road"></i></div>
-                            <h3 class="card-title">Izin Pembukaan Jalan</h3>
-                            <p class="card-desc">Pembukaan jalan / akses masuk persil (pribadi &amp; usaha) pada ruang milik jalan.</p>
+                            <h3 class="card-title custom-title" style="color:#FFC000"><span style="font-size: 32px;">Perizinan</span> <br/>Penggunaan Bagian-Bagian Jalan</h3>
+                            <p class="card-desc">Rekomendasi rencana jalan akses masuk/bukaan pada bagian-bagian jalan.</p>
                         </div>
-                        <span class="card-cta">Masuk <i class="fas fa-arrow-right"></i></span>
-                    </a>
-                </nav>
-            </div>
-
-            <!-- <div class="row mt-5">
-                <div class="col-12">
-                    <div style="width: 100%;display: flex;justify-content: center;">
-                        <a href="/dokumen/MANUAL_BOOK_PROVIDER_TEGAL.pdf" target="_blank" class="btn btn-outline-warning btn-lg"><i class="fas fa-download"></i> Download Manual Book</a>
-                    </div>
+                        <span class="card-cta">Ajukan Permohonan Izin <i class="fas fa-arrow-right"></i></span>
+                        
+                        </a>
+                    </nav>
                 </div>
-            </div> -->
-        </main>
 
-    <% include ../template/footer.ejs %>
+                <!-- <div class="row mt-5">
+                    <div class="col-12">
+                        <div style="width: 100%;display: flex;justify-content: center;">
+                            <a href="/dokumen/MANUAL_BOOK_PROVIDER_TEGAL.pdf" target="_blank" class="btn btn-outline-warning btn-lg"><i class="fas fa-download"></i> Download Manual Book</a>
+                        </div>
+                    </div>
+                </div> -->
+            </main>
+
+        <% include ../template/footer.ejs %>
     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
     <script src="<%= rooturl %>/javascripts/template/bootstrap.bundle.js"></script>
     <!-- Plugins This Page -->

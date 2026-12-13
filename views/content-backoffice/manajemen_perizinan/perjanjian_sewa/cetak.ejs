@@ -37,6 +37,9 @@
   var namaPerusahaan = perusahaan.nama_perusahaan || p.provider || (p.vendor ? (p.vendor.fullname || p.vendor.username) : '') || titik;
   var jabatanTtd = judulKata(k.jabatan_ttd || '');
   var tgl = ps.tanggal_perjanjian ? new Date(ps.tanggal_perjanjian) : null;
+  // Masa berlaku perjanjian (Pasal 18): tanggal perjanjian + 5 tahun, tanggal yang sama -> "9 April 2031"
+  var tglAkhir = tgl ? new Date(tgl.getFullYear() + 5, tgl.getMonth(), tgl.getDate()) : null;
+  var teksTglAkhir = tglAkhir ? tglAkhir.getDate() + ' ' + BULAN[tglAkhir.getMonth()] + ' ' + tglAkhir.getFullYear() : isian;
   // "Pada hari ini Kamis tanggal Sembilan bulan April tahun dua ribu dua puluh enam (09-04-2026)"
   var kalimatTanggal = tgl
     ? 'Pada hari ini ' + HARI[tgl.getDay()] + ' tanggal ' + kapital(terbilang(tgl.getDate())) + ' bulan ' + BULAN[tgl.getMonth()] +
@@ -45,6 +48,26 @@
   // Reklame tanpa retribusi terhitung: nilai sewa diisi manual setelah dicetak
   var totalRp = REKLAME ? 'Rp ' + isian : 'Rp ' + angka(total.retribusi) + ',-';
   var totalKata = REKLAME ? isian : kapital(judulKata(total.terbilang || ''));
+
+  // Jaminan dari data persetujuan prinsip (kolom <kode>_bank/_nomor/_nominal/_tgl_awal/_tgl_akhir); kosong -> isian titik-titik
+  var pp = (typeof persetujuan !== 'undefined' && persetujuan) || {};
+  function tglIndo(t) { if (!t) return isian; var d = new Date(t); return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
+  function jaminan(kode) {
+    var nominal = pp[kode + '_nominal'];
+    var ada = nominal !== null && nominal !== undefined && nominal !== '';
+    return {
+      bank: pp[kode + '_bank'] ? esc(pp[kode + '_bank']) : isian,
+      nomor: pp[kode + '_nomor'] ? esc(pp[kode + '_nomor']) : isian,
+      nominal: ada ? angka(nominal) : isian,
+      nominal_rp: ada ? 'Rp ' + angka(nominal) : isian,
+      terbilang: ada ? judulKata(terbilang(nominal) + ' rupiah') : isian,
+      tgl_awal: tglIndo(pp[kode + '_tgl_awal']),
+      tgl_akhir: tglIndo(pp[kode + '_tgl_akhir'])
+    };
+  }
+  var jPelaksanaan = jaminan('jaminan_pelaksanaan');
+  var jPemeliharaan = jaminan('jaminan_pemeliharaan');
+  var jAsuransi = jaminan('asuransi_pihak_ketiga');
 
   // No. ruas "33.76.758" -> 3 kolom seperti format perjanjian; selain itu digabung 1 sel
   function selNoRuas(no) {
@@ -220,9 +243,9 @@
       <li>Peraturan Daerah Kota Tegal No 4 Tahun 2025 tentang Perubahan atas Peraturan Daerah No 1 Tahun 2024 tentang Pajak Daerah dan Retribusi Daerah;</li>
       <li>Peraturan Wali Kota Tegal Nomor 11 Tahun 2024 tentang Tata Cara Pelaksanaan Pemungutan Retribusi Pemanfaatan Aset Daerah;</li>
       <li>Keputusan Walikota Tegal Nomor 600/055/2023 tentang Penetapan Ruas Jalan Menurut Statusnya Sebagai Jalan Kota di Kota Tegal;</li>
-      <li>Jaminan Pelaksanaan sebesar Rp. <%= isian %> (<%= isian %>) yang berlaku mulai tanggal <%= isian %> sampai dengan <%= isian %>;</li>
-      <li>Jaminan Pemeliharaan sebesar Rp. <%= isian %> (<%= isian %>) yang berlaku mulai tanggal <%= isian %> sampai dengan <%= isian %>;</li>
-      <li>Asuransi kerugian pihak ketiga (Polis Asuransi <i>Public Liability</i>), dengan nilai pertanggungan sebesar Rp. <%= isian %> (<%= isian %>) per ruas jalan, yang berlaku mulai tanggal <%= isian %> sampai dengan <%= isian %>.</li>
+      <li>Jaminan Pelaksanaan sebesar Rp. <%= jPelaksanaan.nominal %> (<%= jPelaksanaan.terbilang %>) yang berlaku mulai tanggal <%= jPelaksanaan.tgl_awal %> sampai dengan <%= jPelaksanaan.tgl_akhir %>;</li>
+      <li>Jaminan Pemeliharaan sebesar Rp. <%= jPemeliharaan.nominal %> (<%= jPemeliharaan.terbilang %>) yang berlaku mulai tanggal <%= jPemeliharaan.tgl_awal %> sampai dengan <%= jPemeliharaan.tgl_akhir %>;</li>
+      <li>Asuransi kerugian pihak ketiga (Polis Asuransi <i>Public Liability</i>), dengan nilai pertanggungan sebesar Rp. <%= jAsuransi.nominal %> (<%= jAsuransi.terbilang %>) per ruas jalan, yang berlaku mulai tanggal <%= jAsuransi.tgl_awal %> sampai dengan <%= jAsuransi.tgl_akhir %>.</li>
     </ol>
     <p>Berdasarkan hal-hal yang telah diuraikan di atas, Para Pihak sepakat untuk mengikatkan diri dalam suatu Perjanjian Kerjasama Pemanfaatan Ruang Milik Jalan (selanjutnya disebut sebagai Perjanjian) dengan syarat-syarat dan ketentuan-ketentuan sebagai berikut :</p>
 
@@ -341,7 +364,7 @@
 
     <div class="pasal">Pasal 18</div>
     <ol class="ayat">
-      <li>Perjanjian ini berlaku terhitung sejak ditandatangani oleh Para Pihak, sampai dengan tanggal <%= isian %>;</li>
+      <li>Perjanjian ini berlaku terhitung sejak ditandatangani oleh Para Pihak, sampai dengan tanggal <%= teksTglAkhir %>;</li>
       <li>Perjanjian ini dengan sendirinya tidak berlaku setelah jangka waktunya berakhir dan tidak diperpanjang masa berlakunya oleh Para Pihak.</li>
       <li>Jangka waktu berlakunya Perjanjian ini dapat diperpanjang berdasarkan persetujuan Para Pihak, dengan terlebih dahulu Pihak yang bermaksud memperpanjang mengajukan permohonan kepada Pihak lainnya paling lambat 45 (empat puluh lima) hari sebelum berakhir jangka waktunya.</li>
       <li>Perjanjian ini dapat diakhiri sebelum jangka waktunya berakhir sebagaimana dimaksud pada ayat (1) berdasarkan kesepakatan Para Pihak, sebagaimana dimaksud dalam Pasal 19.</li>
@@ -400,8 +423,8 @@
 
     <div class="pasal">Pasal 28</div>
     <ol class="ayat">
-      <li>Pihak Kedua menyerahkan Jaminan Pelaksanaan kepada Pihak Kesatu berupa Bank Garansi yang diterbitkan oleh <%= isian %>, Nomor : <%= isian %>, tanggal <%= isian %> dengan nilai jaminan Rp <%= isian %> (<%= isian %>).</li>
-      <li>Jaminan Pelaksanaan sebagaimana dimaksud pada ayat (1) berlaku sampai dengan tanggal <%= isian %>, dapat diperpanjang jika diperlukan berdasarkan pertimbangan Pihak Kesatu.</li>
+      <li>Pihak Kedua menyerahkan Jaminan Pelaksanaan kepada Pihak Kesatu berupa Bank Garansi yang diterbitkan oleh <%- jPelaksanaan.bank %>, Nomor : <%- jPelaksanaan.nomor %>, tanggal <%= jPelaksanaan.tgl_awal %> dengan nilai jaminan Rp <%= jPelaksanaan.nominal %> (<%= jPelaksanaan.terbilang %>).</li>
+      <li>Jaminan Pelaksanaan sebagaimana dimaksud pada ayat (1) berlaku sampai dengan tanggal <%= jPelaksanaan.tgl_akhir %>, dapat diperpanjang jika diperlukan berdasarkan pertimbangan Pihak Kesatu.</li>
     </ol>
 
     <div class="pasal">Pasal 29</div>
@@ -412,8 +435,8 @@
 
     <div class="pasal">Pasal 30</div>
     <ol class="ayat">
-      <li>Pihak Kedua menyerahkan Jaminan Pemeliharaan kepada Pihak Kesatu yang diterbitkan oleh <%= isian %>, Nomor: <%= isian %>, tanggal <%= isian %> dengan nilai jaminan <%= isian %> (<%= isian %>).</li>
-      <li>Jaminan Pemeliharaan sebagaimana dimaksud pada ayat (1) berlaku sampai dengan tanggal <%= isian %> dapat diperpanjang jika diperlukan berdasarkan pertimbangan Pihak Kesatu.</li>
+      <li>Pihak Kedua menyerahkan Jaminan Pemeliharaan kepada Pihak Kesatu yang diterbitkan oleh <%- jPemeliharaan.bank %>, Nomor: <%- jPemeliharaan.nomor %>, tanggal <%= jPemeliharaan.tgl_awal %> dengan nilai jaminan <%= jPemeliharaan.nominal_rp %> (<%= jPemeliharaan.terbilang %>).</li>
+      <li>Jaminan Pemeliharaan sebagaimana dimaksud pada ayat (1) berlaku sampai dengan tanggal <%= jPemeliharaan.tgl_akhir %> dapat diperpanjang jika diperlukan berdasarkan pertimbangan Pihak Kesatu.</li>
     </ol>
 
     <div class="pasal">Pasal 31</div>
@@ -424,8 +447,8 @@
 
     <div class="pasal">Pasal 32</div>
     <ol class="ayat">
-      <li>Pihak Kedua menyerahkan Asuransi Kerugian Pihak Ketiga (Polis Asuransi <i>Public Liability</i>) kepada Pihak Kesatu berupa Polis Asuransi yang diterbitkan oleh <%= isian %> Nomor Polis: <%= isian %> tanggal <%= isian %> dengan nilai pertanggungan Rp. <%= isian %> (<%= isian %>) Per Ruas Jalan.</li>
-      <li>Asuransi Kerugian Pihak Ketiga sebagaimana dimaksud pada ayat (1) berlaku mulai tanggal <%= isian %> sampai dengan <%= isian %> dapat diperpanjang jika diperlukan berdasarkan pertimbangan pihak kesatu.</li>
+      <li>Pihak Kedua menyerahkan Asuransi Kerugian Pihak Ketiga (Polis Asuransi <i>Public Liability</i>) kepada Pihak Kesatu berupa Polis Asuransi yang diterbitkan oleh <%- jAsuransi.bank %> Nomor Polis: <%- jAsuransi.nomor %> tanggal <%= jAsuransi.tgl_awal %> dengan nilai pertanggungan Rp. <%= jAsuransi.nominal %> (<%= jAsuransi.terbilang %>) Per Ruas Jalan.</li>
+      <li>Asuransi Kerugian Pihak Ketiga sebagaimana dimaksud pada ayat (1) berlaku mulai tanggal <%= jAsuransi.tgl_awal %> sampai dengan <%= jAsuransi.tgl_akhir %> dapat diperpanjang jika diperlukan berdasarkan pertimbangan pihak kesatu.</li>
     </ol>
 
     <div class="pasal">Pasal 33</div>

@@ -5,7 +5,7 @@
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
           <% var PROVIDER = jenis_izin.pakai_provider; %>
-          <h1><%= PROVIDER ? 'Verifikasi Provider & Persyaratan' : 'Verifikasi Persyaratan Awal (Reklame)' %></h1>
+          <h1><%= PROVIDER ? 'Permohonan Izin Jaringan Utilitas' : 'Permohonan Izin Iklan & Media Informasi' %></h1>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="#">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -17,20 +17,20 @@
         <div class="row">
           <div class="col-lg-12 col-xl-12">
             <div class="card">
-              <div class="card-header">
+              <!-- <div class="card-header">
                 <small class="text-muted"><i>Periksa dokumen persyaratan<%= PROVIDER ? ' dan pilihkan provider yang sesuai' : '' %> agar pemohon bisa melanjutkan pengisian ruas jalan.</i></small>
-              </div>
+              </div> -->
               <div class="card-body">
                 <div class="table-responsive">
-                  <table class="table table-bordered table-striped table-hover" id="list-data">
+                  <table class="table table-bordered table-striped table-hover w-100" id="list-data">
                     <thead>
                       <tr>
                         <th class="text-center">No.</th>
-                        <th class="text-center">Tanggal<br/>Diusulkan</th>
-                        <th class="text-center">Vendor</th>
+                        <th class="text-center">Tanggal Permohonan</th>
+                        <!-- <th class="text-center">Vendor</th> -->
                         <th class="text-center">Pemohon</th>
                         <% if (PROVIDER) { %>
-                        <th class="text-center">Provider Diketik Pemohon</th>
+                        <th class="text-center">Provider (Versi Pemohon)</th>
                         <% } %>
                         <th class="text-center">Option</th>
                       </tr>
@@ -50,40 +50,63 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title"><%= PROVIDER ? 'Verifikasi Provider & Persyaratan' : 'Verifikasi Persyaratan' %></h5>
+          <h5 class="modal-title"><%= PROVIDER ? 'Verifikasi Permohonan Izin Jaringan Utilitas' : 'Verifikasi Permohonan Izin Iklan & Media Informasi' %></h5>
           <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
         </div>
         <div class="modal-body">
-          <h6>Pemohon / Penanggung Jawab</h6>
-          <table class="table table-sm table-borderless mb-2">
-            <tbody id="m_pemohon"></tbody>
-          </table>
-          <h6>Dokumen Persyaratan</h6>
-          <table class="table table-sm table-bordered">
-            <tbody id="m_dokumen"></tbody>
-          </table>
-          <hr>
+          <div class="row">
+            <div class="col-12">
+              <h5 class="custom-title" style="color: #FFC000;"><i class="far fa-user" style="font-size: 1.25rem;"></i> Informasi Pemohon</h5>
+              <hr>
+              <table class="table table-sm table-borderless mb-2">
+                <tbody id="m_pemohon"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <div class="col-12">
+              <h5 class="custom-title" style="color: #FFC000;"><i class="far fa-file-alt" style="font-size: 1.25rem"></i> Dokumen Syarat Perizinan</h5>
+              <hr>
+              <table class="table table-sm table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th style="width: 60%;">Dokumen</th>
+                    <th style="width: 40%;">File Dokumen</th>
+                  </tr>
+                </thead>
+                <tbody id="m_dokumen"></tbody>
+              </table>
+            </div>
+          </div>
+          
           <% if (PROVIDER) { %>
-          <div class="form-group">
-            <label>Provider diketik pemohon</label>
-            <input type="text" class="form-control" id="m_usulan" readonly>
-          </div>
-          <div class="form-group">
-            <label for="m_provider_id">Pilih Provider</label>
-            <select id="m_provider_id" class="form-control" style="width: 100%;">
-              <option value="">-- Pilih Provider --</option>
-            </select>
-          </div>
+            <div class="row mt-3">
+              <div class="col-12">
+                <h5 class="custom-title" style="color: #FFC000;"><i class="far fa-building" style="font-size: 1.25rem;"></i> Informasi Provider</h5>
+                <hr>
+                <div class="form-group">
+                  <label>Provider (Versi Pemohon)</label>
+                  <input type="text" class="form-control" id="m_usulan" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="m_provider_id">Pilih Provider</label>
+                  <select id="m_provider_id" class="form-control" style="width: 100%;">
+                    <option value="">-- Pilih Provider --</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          
           <hr>
           <% } %>
           <div class="form-group mb-0">
-            <label for="m_keterangan">Keterangan (wajib jika ditolak)</label>
+            <label for="m_keterangan">Keterangan (wajib diisi jika permohonan ditolak)</label>
             <textarea id="m_keterangan" class="form-control" rows="3" maxlength="500" placeholder="Contoh: provider tidak terdaftar / dokumen KTP tidak terbaca, mohon upload ulang"></textarea>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-danger" onclick="tolak()"><i class="fas fa-times"></i>&nbsp; Tolak</button>
-          <button type="button" class="btn btn-primary" onclick="verifikasi()"><i class="fas fa-check"></i>&nbsp; Verifikasi</button>
+          <button type="button" class="btn btn-success" onclick="verifikasi()"><i class="fas fa-check"></i>&nbsp; Setujui</button>
         </div>
       </div>
     </div>
@@ -124,6 +147,7 @@
           "sInfoEmpty":    "Menampilkan 0 sampai 0 dari 0 entri",
           "sInfoFiltered": "(disaring dari _MAX_ entri keseluruhan)",
           "sInfoPostFix":  "",
+          "sSearch":       "Cari :",
           "sUrl":          "",
           "oPaginate": {
             "sFirst":    "Pertama",
@@ -137,8 +161,8 @@
       "ajax": { url: API + 'list', type: 'POST' },
       "columns": [
         { "data": null, "defaultContent": '', "className": 'text-center' },
-        { "data": 'provider_diusulkanAt', "render": function (d) { return d ? moment(d).format('DD/MM/YYYY HH:mm') : '-'; } },
-        { "data": null, "render": function (r) { return esc(r.nama_vendor || r.username_vendor); } },
+        { "data": 'provider_diusulkanAt', "className": 'text-center', "render": function (d) { return d ? moment(d).format('DD/MM/YYYY HH:mm') : '-'; } },
+        // { "data": null, "render": function (r) { return esc(r.nama_vendor || r.username_vendor); } },
         { "data": 'nama_pemohon', "render": esc },
         <% if (PROVIDER) { %>
         { "data": 'provider_usulan', "render": function (d) { return '<b>' + esc(d) + '</b>'; } },
@@ -149,7 +173,9 @@
       ],
       "columnDefs": [
         { "width": "30px", "targets": 0},
-        { "width": "80px", "targets": <%= PROVIDER ? 5 : 4 %> }
+        { "width": "160px", "targets": 1},
+        { "width": "80px", "targets": 4},
+        // { "width": "80px", "targets": <%= PROVIDER ? 5 : 4 %> }
       ],
     });
 
@@ -177,7 +203,7 @@
           var d = res.data;
           $('#m_pemohon').html(
             [['Nama', d.pemohon.nama], ['Jabatan', d.pemohon.jabatan], ['No. Telepon', d.pemohon.telp], ['Email', d.pemohon.email]]
-              .map(function (x) { return '<tr><td style="width: 130px;">' + x[0] + '</td><td>: ' + esc(x[1]) + '</td></tr>'; }).join(''));
+              .map(function (x) { return '<tr><td style="width: 100px;text-align: left;">' + x[0] + '</td><td style="text-align: left;">: ' + esc(x[1]) + '</td></tr>'; }).join(''));
           var perJenis = {};
           d.dokumen.forEach(function (x) { perJenis[x.jenis_dokumen] = x; });
           $('#m_dokumen').html(Object.keys(d.jenis_dokumen).map(function (j) {
@@ -186,7 +212,7 @@
             var file = x
               ? '<a href="' + rooturl + '<%= base %>/dokumen/' + x.permohonan_dokumen_id + '" target="_blank"><i class="fas fa-file"></i> ' + esc(x.nama_asli) + '</a>'
               : '<span class="' + (wajib ? 'text-danger' : 'text-muted') + '"><i>Belum diupload' + (wajib ? '' : ' (opsional)') + '</i></span>';
-            return '<tr><td>' + esc(d.jenis_dokumen[j]) + '</td><td style="width: 40%;">' + file + '</td></tr>';
+            return '<tr><td style="text-align: left;">' + esc(d.jenis_dokumen[j]) + '</td><td style="width: 40%;text-align: left;">' + file + '</td></tr>';
           }).join(''));
         })
         .fail(function (xhr) { $('#m_pemohon, #m_dokumen').html('<tr><td class="text-danger">' + esc(pesanGagal(xhr, 'Gagal memuat data')) + '</td></tr>'); });

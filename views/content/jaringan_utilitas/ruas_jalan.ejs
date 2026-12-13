@@ -6,10 +6,10 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
+    <meta name="description" content="Portal Data Pemanfaatan Bagian Jalan Terpadu Kota Tegal, Izin Pembangunan/Penempatan Jaringan Utilitas, Izin Pembangunan/Penempatan Iklan Media Informasi, Rekomendasi Rencana Jalan Akses Pada Bagian-Bagian Jalan">
+    <meta name="author" content="Pemerintah Kota Tegal, Dinas Pekerjaam Umum dan Penataan Ruang Kota Tegal">
     <link rel="shortcut icon" href="<%= rooturl %>/images/template/shortcut_icon.ico">
-    <title>Database Jaringan Utilitas Telekomunikasi Kota Tegal</title>
+    <title>Portal Data Pemanfaatan Bagian Jalan Terpadu Kota Tegal</title>
 
     <link href="<%= rooturl %>/stylesheets/template/css/bootstrap.css" rel="stylesheet">
     <link href="<%= rooturl %>/stylesheets/template/css/style.css" rel="stylesheet">
@@ -23,7 +23,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css">
     <link href="<%= rooturl %>/plugins/slick/slick.css" rel="stylesheet">
     <link href="<%= rooturl %>/plugins/slick/slick-theme.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" />
     
     <script src="<%= rooturl %>/javascripts/template/jquery.min.js"></script>
@@ -55,11 +57,13 @@
             #17c3ff 100.000%);
         }
 
-        * { font-family: "Blinker", sans-serif;font-weight: 600; }
+        /* * { font-family: "Blinker", sans-serif;font-weight: 600; } */
 
         /* ================================================================
             BODY — Gradient + Perspective Grid Tech
             ================================================================ */
+        html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px;}
+        
         body {
             min-height: 100vh;
             overflow-x: hidden;
@@ -69,13 +73,17 @@
             background-size: 200% 200%;
             animation: gradientShift 15s ease infinite;
             background-attachment: fixed;
-            font-size: 14px;
+            /* font-size: 14px; */
             color:#0c1e35
         }
 
         @keyframes gradientShift {
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
+        }
+
+        .custom-title{
+            font-family: "Blinker", sans-serif !important;
         }
 
         /* ============================================================
@@ -463,17 +471,9 @@
             font-weight: 600;
         }
 
-        th{
-            /* padding:0 10px !important; */
-            padding-top:5px !important;
-            padding-bottom:5px !important;
-            font-size: 12px;
-        }
-
-        td{
-             padding-top:5px !important;
-            padding-bottom:5px !important;
-            font-size: 12px;
+        th,td{
+            padding:10px !important;
+            font-size: 14px;
         }
     </style>
 </head>
@@ -521,14 +521,14 @@
                             <div class="shortcut-content">
                                 <div class="row">
                                     <div class="col-12">
-                                        <h6 style="font-size: 24px"><strong>Data Ruas Jalan</h6>
+                                        <h6 style="font-size: 24px" class="custom-title"><strong>Digitasi Lokasi Izin</strong></h6>
                                         <ul class="list-inline mb-0">
                                             <li class="list-inline-item"><a href="/perizinan/shortcut" style="color: #0c1e35;font-weight: 300;">Beranda</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
                                             <li class="list-inline-item"><a href="<%= url_kembali %>" style="color: #0c1e35;font-weight: 300;">Data Permohonan Izin</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
 
-                                            <li class="list-inline-item"><span style="color: #0c1e35;">Ruas Jalan</span></li>
+                                            <li class="list-inline-item"><span style="color: #0c1e35;">Digitasi Peta</span></li>
                                         </ul>
                                         <hr>
                                     </div>
@@ -563,17 +563,19 @@
                                 </div>
                                 <% } %>
 
-                                <div class="row mt-3">
+                                <div class="row">
                                     <div class="col-12 col-lg-12 col-xl-12">
-                                        <div class="alert alert-success" role="alert">
+                                        <div class="alert alert-secondary" role="alert">
                                             <!-- Tahap awal (khusus jenis dengan verifikasi awal / utilitas): provider + dokumen persyaratan diverifikasi admin bersamaan.
                                                  Reklame tanpa verifikasi awal: dokumen langsung diupload, diperiksa saat verifikasi permohonan. -->
                                             <% var PROVIDER = jenis_izin.pakai_provider; var VERIF = jenis_izin.verifikasi_awal; var objekVerif = PROVIDER ? 'provider dan persyaratan' : 'dokumen persyaratan'; %>
                                             <% if (!VERIF) { %>
                                             <% } else if (provider_ok) { %>
-                                            <div class="mb-3"><span class="badge badge-success"><i class="fas fa-check-circle"></i>&nbsp; <%= PROVIDER ? 'Provider & persyaratan' : 'Dokumen persyaratan' %> terverifikasi</span></div>
+                                            <div class="mb-3"><span class="badge badge-success" style="padding:10px;"><i class="fas fa-check-circle"></i>&nbsp; <%= PROVIDER ? 'Provider dan dokumen persyaratan telah ' : 'Dokumen persyaratan' %> diverifikasi dan disetujui oleh admin</span>
+                                                <hr>
+                                            </div>
                                             <% } else if (permohonan.status_provider === 'menunggu') { %>
-                                            <div class="alert alert-warning py-2" role="alert">
+                                            <div class="alert alert-danger py-2" role="alert">
                                                 <i class="fas fa-hourglass-half"></i>&nbsp; <strong>Menunggu verifikasi admin.</strong>
                                                 Pengisian ruas jalan terbuka setelah <%= objekVerif %> terverifikasi.
                                             </div>
@@ -598,25 +600,31 @@
                                             <% } %>
 
                                             <div class="form-group<%= bisa_isi_awal ? '' : ' mb-0' %>">
-                                                <label for="">Persyaratan Teknis</label><br/>
-                                                <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#modalSyarat">
-                                                <i class="fas <%= bisa_isi_awal ? 'fa-plus' : 'fa-eye' %>"></i>&nbsp;&nbsp;<%= bisa_isi_awal ? 'Upload' : 'Lihat' %>
+                                                <label for="">Syarat Perizinan</label><br/>
+                                                <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#modalSyarat">
+                                                <i class="fas <%= bisa_isi_awal ? 'fa-upload' : 'fa-eye' %>"></i>&nbsp;&nbsp;<%= bisa_isi_awal ? 'Upload File' : 'Lihat File' %>
                                                 </button>
                                                 <span id="info_dokumen" class="ml-2"></span>
                                             </div>
 
                                             <% if (VERIF && bisa_isi_awal) { %>
-                                            <hr>
-                                            <button type="button" class="btn btn-gradient" id="btn_verifikasi_provider" onclick="verifikasiProvider()"><i class="fas fa-check"></i>&nbsp; Verifikasi</button>
-                                            <small class="text-muted ml-2"><i><%= PROVIDER ? 'Provider dan dokumen' : 'Dokumen' %> persyaratan akan diverifikasi oleh admin.</i></small>
+                                            <!-- <small class="text-muted"><i><%= PROVIDER ? 'Provider dan dokumen' : 'Dokumen' %> persyaratan akan diverifikasi oleh admin setelah tombol Verifikasi di bawah diklik.</i></small> -->
                                             <% } %>
                                         </div>
                                     </div>
                                 </div>
                                 <% if (provider_ok) { %>
-                                <div class="row mt-3">
+                                <div class="row">
                                     <div class="col-12">
-                                        <div class="table-responsive">
+                                        <label for="" style="line-height: 0px;">Digitasi Lokasi Tiang dan Kabel Berdasarkan Ruas Jalan</label><br/>
+                                        <% if (jenis_izin.kode === 'pembukaan_jalan') { %>
+                                            <small class="text-muted" style="color:#dc3545 !important"><i>Ruas jalan yang tidak anda pilih, dianggap lokasi perizinan berada <b>di luar ruas jalan yang telah disediakan oleh sistem </b>. Luas tiap kategori akses (M&sup2;) otomatis mengikuti hasil digitasi titik akses jika ruas sudah didigitasi; retribusi = luas &times; tarif kategori ruas.</i></small>
+                                            <% } else if (jenis_izin.pakai_retribusi) { %>
+                                            <small class="text-muted" style="color:#dc3545 !important"><i>Ruas jalan yang tidak anda pilih, dianggap lokasi perizinan berada <b>di luar ruas jalan yang telah disediakan oleh sistem </b>. Jumlah tiang &amp; panjang kabel tiap kategori otomatis mengikuti hasil digitasi (kategori dipilih saat digitasi) jika ruas sudah didigitasi.</i></small>
+                                            <% } else { %>
+                                            <small class="text-muted" style="color:#dc3545 !important"><i>Ruas jalan yang tidak anda pilih, dianggap lokasi perizinan berada <b>di luar ruas jalan yang telah disediakan oleh sistem </b>. Simpan baris ruas, lalu klik tombol <i class="fas fa-map-pin"></i> untuk menandai titik reklame di peta; jumlah titik mengikuti hasil digitasi.</i></small>
+                                            <% } %>
+                                        <div class="table-responsive mt-3">
                                             <table class="table table-bordered table-striped table-hover table-primary table-sm">
                                                 <thead>
                                                     <tr>
@@ -671,13 +679,7 @@
                                             <div class="w-100-flex" style="justify-content: flex-start;flex-wrap: wrap;align-items: flex-start;margin-bottom: 15px;">
                                                 <button type="button" class="btn btn-gradient-yellow btn-sm" onclick="tambahBaris()"><i class="fas fa-plus"></i> &nbsp;&nbsp;Tambah Baris Tabel</button>
                                             </div>
-                                            <% if (jenis_izin.kode === 'pembukaan_jalan') { %>
-                                            <small class="text-muted"><i>Ruas jalan yang dikosongkan dianggap <b>di luar ruas</b>. Luas tiap kategori akses (M&sup2;) otomatis mengikuti hasil digitasi titik akses jika ruas sudah didigitasi; retribusi = luas &times; tarif kategori ruas.</i></small>
-                                            <% } else if (jenis_izin.pakai_retribusi) { %>
-                                            <small class="text-muted"><i>Ruas jalan yang dikosongkan dianggap <b>di luar ruas</b>. Jumlah tiang &amp; panjang kabel tiap kategori otomatis mengikuti hasil digitasi (kategori dipilih saat digitasi) jika ruas sudah didigitasi.</i></small>
-                                            <% } else { %>
-                                            <small class="text-muted"><i>Ruas jalan yang dikosongkan dianggap <b>di luar ruas</b>. Simpan baris ruas, lalu klik tombol <i class="fas fa-map-pin"></i> untuk menandai titik reklame di peta; jumlah titik mengikuti hasil digitasi.</i></small>
-                                            <% } %>
+                                            
                                             <% } %>
                                         </div>
                                     </div>
@@ -688,10 +690,13 @@
                                     <div class="col-12">
                                         <hr>
                                         <div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;gap: 10px;">
-                                            <a href="<%= url_kembali %>" class="btn btn-secondary" style="padding: 0.85rem 40px;border-radius: 12px;"><i class="fas fa-arrow-left"></i>&nbsp;&nbsp;Kembali</a>
+                                            <a href="<%= url_kembali %>" class="btn btn-secondary" style="padding: 0.85rem 40px;border-radius: 6px;"><i class="fas fa-arrow-left"></i>&nbsp;&nbsp;Kembali</a>
+                                            <% if (VERIF && bisa_isi_awal) { %>
+                                            <button type="button" class="btn btn-gradient-yellow" id="btn_verifikasi_provider" style="padding-left: 40px;padding-right: 40px;" onclick="verifikasiProvider()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Kirim Permohonan</button>
+                                            <% } %>
                                             <% if (bisa_ubah && provider_ok) { %>
-                                            <button type="button" class="btn btn-gradient" style="padding-left: 90px;padding-right: 90px;" onclick="simpan(true)"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button>
-                                            <button type="button" class="btn btn-gradient-yellow" style="padding-left: 40px;padding-right: 40px;" onclick="ajukan()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Ajukan Permohonan</button>
+                                            <button type="button" class="btn btn-gradient" style="padding-left: 90px;padding-right: 90px;" onclick="simpan(true)"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan Draft Digitasi Lokasi Perizinan</button>
+                                            <button type="button" class="btn btn-gradient-yellow" style="padding-left: 40px;padding-right: 40px;" onclick="ajukan()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Kirim Digitasi Lokasi Perizinan</button>
                                             <% } %>
                                         </div>
                                     </div>
@@ -709,7 +714,7 @@
         <div class="modal-dialog modal-lg">
             <form class="modal-content" id="form-syarat" enctype="multipart/form-data">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Syarat Administratif & Teknis</h5>
+                <h5 class="modal-title custom-title" id="exampleModalLabel"><strong>Syarat Perizinan</strong></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
                 </button>
@@ -721,7 +726,7 @@
                                 <div class="row mt-3">
                                     <div class="col-12">
                                         <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
-                                            <h6 style="font-size: 20px;font-weight: 600;">Informasi Pemohon/Penanggung Jawab (Vendor)</h6>
+                                            <h6 style="font-size: 20px;font-weight: bold;" class="custom-title">Informasi Pemohon/Penanggung Jawab (Vendor)</h6>
                                             <hr>
                                         </div>
                                     </div>
@@ -751,7 +756,7 @@
                                 <div class="row mt-3">
                                     <div class="col-12">
                                         <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
-                                            <h6 style="font-size: 20px;font-weight: 600;">Persyaratan Administrasi</h6>
+                                            <h6 style="font-size: 20px;font-weight: bold;" class="custom-title">Persyaratan Administrasi</h6>
                                             <hr>
                                         </div>
                                     </div>
@@ -789,6 +794,10 @@
                                             </div>
                                             <small class="form-text text-muted"><i>Dalam hal surat permohonan tidak ditanda tangani oleh penanggungjawab perusahaan</i></small>
                                             <small class="form-text dok-info" data-jenis="surat_kuasa"></small>
+
+                                            <a href="/dokumen/01. Surat Permohonan Izin Form A.1.docx" target="_blank" style="text-decoration: none;">
+                                                <span class="badge badge-dark" style="padding: 5px 10px;margin-top:5px"><i class="fas fa-download"></i>&nbsp;&nbsp;Unduh dokumen contoh surat kuasa pengurusan</span>
+                                            </a>
                                         </div>
 
                                         <hr>
@@ -801,8 +810,12 @@
                                             </div>
                                             <small class="form-text text-muted"><i>Di atas kertas bermaterai sesuai peraturan yang berlaku</i></small>
                                             <small class="form-text dok-info" data-jenis="pernyataan_kesanggupan"></small>
+
+                                            <a href="/dokumen/02. Surat Pernyataan Form A.2.docx" target="_blank" style="text-decoration: none;">
+                                                <span class="badge badge-dark" style="padding: 5px 10px;margin-top:5px"><i class="fas fa-download"></i>&nbsp;&nbsp;Unduh dokumen contoh surat pernyataan kesanggupan  memenuhi dan mematuhi semua persyaratan</span>
+                                            </a>
                                         </div>
-<% if (jenis_izin.pakai_retribusi) { %>
+                                        <% if (jenis_izin.pakai_retribusi) { %>
 
                                         <hr>
 
@@ -813,15 +826,19 @@
                                                 <label class="custom-file-label" for="pernyataan_retribusi">Pilih File</label>
                                             </div>
                                             <small class="form-text dok-info" data-jenis="pernyataan_retribusi"></small>
+
+                                            <a href="/dokumen/02.a  Surat Pernyataan Pembayaran Retribusi.docx" target="_blank" style="text-decoration: none;">
+                                                <span class="badge badge-dark" style="padding: 5px 10px;margin-top:5px"><i class="fas fa-download"></i>&nbsp;&nbsp;Unduh dokumen contoh surat pernyataan kesanggupan pembayaran retribusi</span>
+                                            </a>
                                         </div>
-<% } %>
+                                    <% } %>
                                     </div>
                                 </div>
 
                                 <div class="row mt-3">
                                     <div class="col-12">
                                         <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
-                                            <h6 style="font-size: 20px;font-weight: 600;">Persyaratan Teknis</h6>
+                                            <h6 style="font-size: 20px;font-weight: bold;" class="custom-title">Persyaratan Teknis</h6>
                                             <hr>
                                         </div>
                                     </div>
@@ -848,6 +865,10 @@
                                             </div>
                                             <small class="form-text text-muted"><i>Gambar Konstruksi dan bahan Konstruksi <%= jenis_izin.kode === 'jaringan_utilitas' ? 'bangunan dan jaringan utilitas' : jenis_izin.objek %></i></small>
                                             <small class="form-text dok-info" data-jenis="rencana_teknis"></small>
+
+                                            <a href="#" target="_blank" style="text-decoration: none;">
+                                                <span class="badge badge-dark" style="padding: 5px 10px;margin-top:5px"><i class="fas fa-download"></i>&nbsp;&nbsp;Unduh dokumen contoh rencana teknis</span>
+                                            </a>
                                         </div>
 
                                         <hr>
@@ -859,6 +880,10 @@
                                                 <label class="custom-file-label" for="jadwal_pelaksanaan">Pilih File</label>
                                             </div>
                                             <small class="form-text dok-info" data-jenis="jadwal_pelaksanaan"></small>
+
+                                            <a href="/dokumen/03.a Jadwal Waktu Pelaksanaan.xlsx" target="_blank" style="text-decoration: none;">
+                                                <span class="badge badge-dark" style="padding: 5px 10px;margin-top:5px"><i class="fas fa-download"></i>&nbsp;&nbsp;Unduh dokumen contoh jadwal pelaksanaan</span>
+                                            </a>
                                         </div>
 
                                         <hr>
@@ -870,6 +895,10 @@
                                                 <label class="custom-file-label" for="rencana_anggaran">Pilih File</label>
                                             </div>
                                             <small class="form-text dok-info" data-jenis="rencana_anggaran"></small>
+
+                                            <a href="/dokumen/03.b Rencana Anggaran Biaya (RAB).xlsx" target="_blank" style="text-decoration: none;">
+                                                <span class="badge badge-dark" style="padding: 5px 10px;margin-top:5px"><i class="fas fa-download"></i>&nbsp;&nbsp;Unduh dokumen contoh rencana anggaran biaya</span>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -879,9 +908,9 @@
             </div>
             <div class="modal-footer">
                 <small class="text-muted mr-auto"><i>Format PDF / JPG / PNG, maks. 10 MB per file</i></small>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary fw-600" data-dismiss="modal">Tutup</button>
                 <% if (bisa_isi_awal) { %>
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="submit" class="btn btn-primary fw-600">Simpan</button>
                 <% } %>
             </div>
             </form>
@@ -961,7 +990,7 @@
                     JENIS_DIGITASI.map(function (j) { return TOMBOL_DIGITASI[j]; }).join('') +
                     (BISA_UBAH ? '<button type="button" class="btn btn-danger btn-hapus" title="Hapus"><i class="fas fa-trash"></i></button>' : '') +
                 '</div></td>' +
-                '<td><select class="form-control pilih-ruas" ' + dis + '><option value="' + idRuasLain + '">-- Di luar ruas (Jalan Lain) --</option>' + opsiRuas + '</select></td>' +
+                '<td><select class="form-control pilih-ruas" ' + dis + '><option value="' + idRuasLain + '">-- Di luar ruas jalan (Jalan Lain) --</option>' + opsiRuas + '</select></td>' +
                 '<td class="text-center c-prov"></td>' +
                 '<td class="text-center c-kab"></td>' +
                 '<td class="text-center c-no"></td>' +
@@ -1055,9 +1084,9 @@
             var nama = PAKAI_PROVIDER ? $.trim($('#provider_usulan').val()) : '';
             if (PAKAI_PROVIDER && !nama) return swal('Belum diisi', 'Ketik nama provider terlebih dahulu', 'warning');
             var yakin = await swal({
-                title: 'Verifikasi',
-                text: (PAKAI_PROVIDER ? 'Provider "' + nama + '" dan dokumen' : 'Dokumen') +
-                    ' persyaratan akan dikirim ke admin untuk diverifikasi. Selama diverifikasi data tidak bisa diubah. Lanjutkan?',
+                title: 'Kirim Permohonan Izin',
+                text: (PAKAI_PROVIDER ? 'Data perizinan Anda dengan provider "' + nama + '" dan dokumen' : 'Dokumen') +
+                    ' persyaratan akan dikirim ke admin dinas untuk dilakukan proses verifikasi permohonan. Pastikan data yang Anda inputkan sudah benar karena selama proses verifikasi oleh admin dinas data permohonan izin Anda tidak bisa diubah. Lanjutkan?',
                 icon: 'info', buttons: ['Batal', 'Kirim']
             });
             if (!yakin) return;
@@ -1068,12 +1097,20 @@
                 contentType: 'application/json',
                 data: JSON.stringify({ provider_usulan: nama })
             }).done(function () {
-                swal('Berhasil', (PAKAI_PROVIDER ? 'Provider dan persyaratan' : 'Dokumen persyaratan') + ' dikirim ke admin untuk diverifikasi', 'success').then(function () {
+                swal({
+                    title: 'Data Permohonan Izin Berhasil Dikirim',
+                    text: 'Admin dinas akan memberikan pemberitahuan terkait dengan permohonan Anda ini melalui email yang Anda daftarkan',
+                    icon: 'success'
+                }).then(function () {
                     window.location.reload();
                 });
             }).fail(function (xhr) {
                 $('#btn_verifikasi_provider').prop('disabled', false);
-                swal('Belum lengkap', pesanGagal(xhr, 'Gagal mengirim verifikasi'), 'warning');
+                swal({
+                    title: 'Data Belum Lengkap',
+                    text: pesanGagal(xhr, 'Data permohonan izin gagal dikirimkan ke admin dinas. Silakan periksa kembali data persyaratan perizinan Anda.'),
+                    icon: 'warning'
+                });
             });
         }
 
@@ -1138,19 +1175,29 @@
 
         async function ajukan() {
             var yakin = await swal({
-                title: 'Ajukan Permohonan',
-                text: 'Setelah diajukan, data tidak bisa diubah sampai diproses admin. Lanjutkan?',
-                icon: 'info', buttons: ['Batal', 'Ajukan']
+                title: 'Kirim Digitasi Lokasi Izin',
+                text: 'Data digitasi lokasi izin akan diverifikasi oleh admin dinas terlebih dahulu sebelum dilanjutkan ke tahap selanjutnya.',
+                icon: 'info', buttons: ['Batal', 'Kirim']
             });
             if (!yakin) return;
             if (!(await simpan(false))) return;
             $.post(API + 'ajukan/' + ID_PERMOHONAN)
                 .done(function () {
-                    swal('Berhasil', 'Permohonan berhasil diajukan', 'success').then(function () {
+                    swal({
+                        title: 'Data Digitasi Lokasi Izin Berhasil Dikirim',
+                        text: 'Admin dinas akan memberikan pemberitahuan terkait hasil verifikasi data digitasi lokasi izin Anda ini melalui email yang Anda daftarkan',
+                        icon: 'success'
+                    }).then(function () {
                         window.location.href = URL_KEMBALI;
                     });
                 })
-                .fail(function (xhr) { swal('Belum lengkap', pesanGagal(xhr, 'Gagal mengajukan permohonan'), 'warning'); });
+                .fail(function (xhr) {
+                    swal({
+                        title: 'Gagal',
+                        text: pesanGagal(xhr, 'Data digitasi lokasi izin gagal dikirimkan ke admin dinas. Silakan periksa kembali data digitasi lokasi izin Anda.'),
+                        icon: 'warning'
+                    });
+                });
         }
 
         // ---------------- dokumen persyaratan ----------------

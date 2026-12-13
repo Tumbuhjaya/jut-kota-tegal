@@ -36,6 +36,10 @@
   var slot = (b.foto || []).slice();
   if (!slot.length) slot = [null, null];
   if (slot.length % 2) slot.push(null);
+  // 1 halaman A4 muat 3 baris foto (6 foto); sisanya lanjut ke halaman berikutnya agar tidak terpotong
+  var FOTO_PER_HALAMAN = 6;
+  var halaman_foto = [];
+  for (var h = 0; h < slot.length; h += FOTO_PER_HALAMAN) halaman_foto.push(slot.slice(h, h + FOTO_PER_HALAMAN));
 %>
 <!DOCTYPE html>
 <html lang="id">
@@ -167,7 +171,8 @@
     </table>
   </div>
 
-  <!-- ===================== HALAMAN 2 : LAMPIRAN ===================== -->
+  <!-- ===================== HALAMAN 2 dst : LAMPIRAN ===================== -->
+  <% halaman_foto.forEach(function (foto_hal, hal) { %>
   <div class="kertas">
     <div class="lampiran-judul">
       <div>LAMPIRAN</div>
@@ -177,9 +182,9 @@
     </div>
 
     <table class="foto">
-      <% for (var r = 0; r < slot.length; r += 2) { %>
+      <% for (var r = 0; r < foto_hal.length; r += 2) { %>
       <tr>
-        <% [slot[r], slot[r + 1]].forEach(function (f) { %>
+        <% [foto_hal[r], foto_hal[r + 1]].forEach(function (f) { %>
         <td>
           <% if (f) { %>
           <img src="<%= base %>/peninjauan_lapangan/foto/<%= p.permohonan_id %>/<%= f.urutan %>?v=<%= f.permohonan_peninjauan_foto_id %>" alt="Foto <%= f.urutan %>">
@@ -190,5 +195,6 @@
       <% } %>
     </table>
   </div>
+  <% }) %>
 </body>
 </html>

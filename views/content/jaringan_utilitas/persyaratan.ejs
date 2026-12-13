@@ -6,10 +6,10 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
+    <meta name="description" content="Portal Data Pemanfaatan Bagian Jalan Terpadu Kota Tegal, Izin Pembangunan/Penempatan Jaringan Utilitas, Izin Pembangunan/Penempatan Iklan Media Informasi, Rekomendasi Rencana Jalan Akses Pada Bagian-Bagian Jalan">
+    <meta name="author" content="Pemerintah Kota Tegal, Dinas Pekerjaam Umum dan Penataan Ruang Kota Tegal">
     <link rel="shortcut icon" href="<%= rooturl %>/images/template/shortcut_icon.ico">
-    <title>Database Jaringan Utilitas Telekomunikasi Kota Tegal</title>
+    <title>Portal Data Pemanfaatan Bagian Jalan Terpadu Kota Tegal</title>
 
     <link href="<%= rooturl %>/stylesheets/template/css/bootstrap.css" rel="stylesheet">
     <link href="<%= rooturl %>/stylesheets/template/css/style.css" rel="stylesheet">
@@ -23,7 +23,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css">
     <link href="<%= rooturl %>/plugins/slick/slick.css" rel="stylesheet">
     <link href="<%= rooturl %>/plugins/slick/slick-theme.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" />
     
     <script src="<%= rooturl %>/javascripts/template/jquery.min.js"></script>
@@ -55,11 +57,13 @@
             #17c3ff 100.000%);
         }
 
-        * { font-family: "Blinker", sans-serif;font-weight: 600; }
+        
 
         /* ================================================================
             BODY — Gradient + Perspective Grid Tech
             ================================================================ */
+        html, body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px}
+        
         body {
             min-height: 100vh;
             overflow-x: hidden;
@@ -69,13 +73,16 @@
             background-size: 200% 200%;
             animation: gradientShift 15s ease infinite;
             background-attachment: fixed;
-            font-size: 16px;
             color:#0c1e35
         }
 
         @keyframes gradientShift {
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
+        }
+
+        .custom-title{
+            font-family: "Blinker", sans-serif !important;
         }
 
         /* ============================================================
@@ -462,6 +469,10 @@
         .fw-600{
             font-weight: 600;
         }
+
+        th,td{
+            font-size: 16px !important;
+        }
     </style>
 </head>
 
@@ -508,13 +519,13 @@
                             <div class="shortcut-content">
                                 <div class="row">
                                     <div class="col-12">
-                                        <h6 style="font-size: 24px"><strong>Kelengkapan Persyaratan Persetujuan Prinsip</strong></h6>
+                                        <h6 style="font-size: 24px" class="custom-title"><strong>Persyaratan Persetujuan Prinsip</strong></h6>
                                         <ul class="list-inline mb-0">
                                             <li class="list-inline-item"><a href="/perizinan/shortcut" style="color: #0c1e35;font-weight: 300;">Beranda</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
                                             <li class="list-inline-item"><a href="<%= base %>" style="color: #0c1e35;font-weight: 300;">Data Permohonan Izin</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
-                                            <li class="list-inline-item"><span style="color: #0c1e35;">Persyaratan Persetujuan Prinsip</span></li>
+                                            <li class="list-inline-item"><span style="color: #FFC000;" class="font-weight-bold">Persyaratan Persetujuan Prinsip</span></li>
                                         </ul>
                                         <hr>
                                     </div>
@@ -524,21 +535,42 @@
                                    function dua(n) { return (n < 10 ? '0' : '') + n; }
                                    function tgl(t, jam) { if (!t) return '-'; var d = new Date(t); return dua(d.getDate()) + '/' + dua(d.getMonth() + 1) + '/' + d.getFullYear() + (jam ? ' ' + dua(d.getHours()) + ':' + dua(d.getMinutes()) : ''); } %>
                                 <div class="row">
-                                    <div class="col-12 col-lg-6">
+                                    <div class="col-12 col-lg-5">
                                         <table class="table table-sm table-borderless mb-3">
-                                            <tr><td style="width: 200px;">No. Permohonan</td><td>: <%= permohonan.permohonan_id %></td></tr>
-                                            <% if (jenis_izin.pakai_provider) { %><tr><td>Provider</td><td>: <%= provider %></td></tr><% } %>
-                                            <tr><td>No. Persetujuan Prinsip</td><td>: <%= pp.no_pp || '-' %></td></tr>
-                                            <tr><td>Tgl. Persetujuan Prinsip</td><td>: <%= tgl(pp.tanggal_pp) %></td></tr>
+                                            <tr>
+                                                <td style="width: 200px;">Tgl. Permohonan</td>
+                                                <td style="width: 15px;">:</td>
+                                                <td><%= tgl(permohonan.diajukanAt || permohonan.insertedAt) %></td>
+                                            </tr>
+                                            <% if (jenis_izin.pakai_provider) { %>
+                                                <tr>
+                                                    <td>Provider</td>
+                                                    <td>:</td>
+                                                    <td><%= provider %></td>
+                                                </tr>
+                                            <% } %>
+                                            <tr>
+                                                <td>No. Persetujuan Prinsip</td>
+                                                <td>:</td>      
+                                                <td><%= pp.no_pp || '-' %></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Tgl. Persetujuan Prinsip</td>
+                                                <td>:</td>
+                                                <td><%= tgl(pp.tanggal_pp) %></td>
+                                            </tr>
                                         </table>
-                                        <% if (pp.file_ttd) { %>
-                                            <a href="<%= base %>/persyaratan/file/pp/<%= permohonan.permohonan_id %>" class="btn btn-success fw-600 mb-3"><i class="fas fa-file-signature"></i>&nbsp;&nbsp;Download Persetujuan Prinsip</a>
-                                        <% } %>
+                                        
                                     </div>
-                                    <div class="col-12 col-lg-6">
-                                        <div class="alert alert-warning">
+                                    <div class="col-12 col-lg-7">
+                                        <div class="alert alert-danger">
                                             Persetujuan prinsip ini <strong>&ldquo;BUKAN IZIN&rdquo;</strong> dan pemohon dilarang melakukan kegiatan apapun
-                                            sebelum Izin Pemanfaatan Ruang Milik Jalan Kota diterbitkan.
+                                            sebelum Izin Pemanfaatan Ruang Milik Jalan Kota diterbitkan.<br/><br/>
+                                            Apabila pemohon tidak melengkapi persyaratan sebagaimana dimaksud diatas <strong>&ldquo;dalam jangka waktu paling lama 28 (dua puluh delapan) hari kerja&rdquo;</strong> sejak persetujuan prinsip ini diterbitkan, maka persetujuan prinsip ini dinyatakan <strong>&ldquo;tidak berlaku.&rdquo;</strong><br/><br/>
+
+                                            <% if (pp.file_ttd) { %>
+                                            <a href="<%= base %>/persyaratan/file/pp/<%= permohonan.permohonan_id %>" class="btn btn-success fw-600 mb-3"><i class="fas fa-file-signature"></i>&nbsp;&nbsp;Download Dokumen Persetujuan Prinsip</a>
+                                        <% } %>
                                         </div>
                                     </div>
                                 </div>
@@ -548,9 +580,11 @@
                                 <% } else { %>
                                     <div class="row">
                                         <div class="col-12">
+                                            <hr>
                                             <label><strong>Persyaratan yang harus dilengkapi</strong></label>
                                             <!-- persyaratan = HTML CKEditor isian administrator -->
                                             <div class="border rounded p-3 mb-3" style="background: #fafafa;"><%- pp.persyaratan || '<i class="text-muted">Lihat dokumen persetujuan prinsip</i>' %></div>
+                                            <hr>
                                         </div>
                                     </div>
 
@@ -561,28 +595,20 @@
                                         </div>
                                     <% } %>
 
-                                    <% if (pp.file_persyaratan) { %>
-                                        <p class="mb-2">
-                                            Persyaratan terakhir dikirim:
-                                            <a href="<%= base %>/persyaratan/file/zip/<%= permohonan.permohonan_id %>"><i class="fas fa-file-archive"></i> <%= pp.nama_asli_persyaratan %></a>
-                                            <% if (pp.uploadPersyaratanAt) { %>
-                                                <span class="badge badge-info">Menunggu verifikasi (<%= tgl(pp.uploadPersyaratanAt, true) %>)</span>
-                                            <% } %>
-                                        </p>
-                                    <% } %>
+                                    
 
                                     <% if (bisa_kirim) { %>
                                         <div class="row">
                                             <div class="col-12 col-lg-8">
                                                 <div class="form-group">
-                                                    <label for="file_zip"><strong><%= pp.file_persyaratan ? 'Kirim Ulang' : 'Kirim' %> Kelengkapan Persyaratan</strong></label>
+                                                    <label for="file_zip"><strong><%= pp.file_persyaratan ? 'Kirim Ulang' : 'Kirim' %> Kelengkapan Persyaratan</strong> <span class="text-danger" title="Wajib diisi">*</span></label>
                                                     <div class="custom-file">
-                                                        <input type="file" class="custom-file-input" id="file_zip" accept=".zip">
+                                                        <input type="file" class="custom-file-input" id="file_zip" accept=".zip" required>
                                                         <label class="custom-file-label" for="file_zip">Pilih File ZIP</label>
                                                     </div>
                                                     <small class="text-muted">Gabungkan seluruh dokumen persyaratan dalam satu file ZIP, maksimal <%= maks_mb %> MB.<%= pp.file_persyaratan ? ' File baru akan menggantikan kiriman sebelumnya.' : '' %></small>
                                                 </div>
-                                                <button type="button" class="btn btn-primary fw-600" id="btn-kirim" onclick="kirim()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Kirim Persyaratan</button>
+                                                
                                             </div>
                                         </div>
                                     <% } else if (pp.persyaratanAt) { %>
@@ -592,8 +618,24 @@
                                     <% } %>
                                 <% } %>
 
+                                <% if (pp.file_persyaratan) { %>
+                                        <div class="alert alert-warning" role="alert">
+                                            Persyaratan terakhir dikirim:
+                                            <a href="<%= base %>/persyaratan/file/zip/<%= permohonan.permohonan_id %>"><i class="fas fa-file-archive"></i> <%= pp.nama_asli_persyaratan %></a>
+                                            <% if (pp.uploadPersyaratanAt) { %>
+                                                <span class="badge badge-info">Menunggu verifikasi (<%= tgl(pp.uploadPersyaratanAt, true) %>)</span>
+                                            <% } %>
+                                        </div>
+
+                                    <% } %>
                                 <hr>
-                                <a href="<%= base %>" class="btn btn-secondary fw-600"><i class="fas fa-arrow-left"></i>&nbsp;&nbsp;Kembali</a>
+                                <div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;gap: 10px;">
+                                    <a href="<%= base %>" class="btn btn-secondary" style="padding: 0.85rem 40px;border-radius: 6px;"><i class="fas fa-arrow-left"></i>&nbsp;&nbsp;Kembali</a>
+                                    <button type="button" class="btn btn-gradient" style="padding-left: 40px;padding-right: 40px;border-radius: 6px;" id="btn-kirim" onclick="kirim()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Kirim Persyaratan</button>
+                                </div>
+
+                               
+                                
                             </div>
                         </div>
                     </div>
@@ -616,8 +658,8 @@
             if (!/\.zip$/i.test(f.name)) return swal('Format salah', 'File persyaratan harus berformat ZIP', 'warning');
             if (f.size > MAKS_MB * 1024 * 1024) return swal('File terlalu besar', 'Ukuran file maksimal ' + MAKS_MB + ' MB', 'warning');
             const yakin = await swal({
-                title: 'Kirim Persyaratan',
-                text: 'Persyaratan akan dikirim untuk diverifikasi petugas. Lanjutkan?',
+                title: 'Kirim Dokumen Persyaratan ?',
+                text: 'Pastikan semua dokumen yang Anda unggah sudah lengkap dan benar. Dokumen akan dikirimkan ke sistem untuk proses verifikasi. Lanjutkan ?',
                 icon: 'warning', buttons: ['Tidak', 'Ya']
             });
             if (!yakin) return;
@@ -632,9 +674,17 @@
                 processData: false,
                 contentType: false
             }).done(function () {
-                swal('Berhasil', 'Persyaratan berhasil dikirim dan menunggu verifikasi', 'success').then(function () { location.reload(); });
+                swal({
+                    title: 'Dokumen Berhasil Terkirim',
+                    text: 'Terima kasih. Dokumen persyaratan Anda telah kami terima dan akan diverifikasi oleh petugas kami terlebih dahulu. Hasil verifikasi akan dikirimkan melalui email Anda.',
+                    icon: 'success'
+                }).then(function () { location.reload(); });
             }).fail(function (xhr) {
-                swal('Gagal', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal mengirim persyaratan', 'error');
+                swal({
+                    title: 'Gagal',
+                    text: (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal mengirim persyaratan',
+                    icon: 'error'
+                });
                 $('#btn-kirim').prop('disabled', false);
             });
         }

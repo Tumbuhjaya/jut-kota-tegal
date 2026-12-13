@@ -20,7 +20,7 @@
               </div>
               <div class="card-body">
                 <div class="table-responsive">
-                  <table class="table table-bordered table-striped table-hover" id="list-data">
+                  <table class="table table-bordered table-striped table-hover w-100" id="list-data">
                     <thead>
                       <tr>
                         <th class="text-center" rowspan="2">No.</th>
@@ -171,12 +171,12 @@
             <div class="row">
                 <div class="col-12">
                     <div class="form-group">
-                        <label for="file_ttd">Upload BA yang sudah ditandatangani </label>
+                        <label for="file_ttd">Upload BA peninjauan lapangan yang sudah ditandatangani </label>
                         <div class="custom-file">
                             <input type="file" class="custom-file-input" id="file_ttd" accept=".pdf,.jpg,.jpeg,.png">
                             <label class="custom-file-label" for="file_ttd">Pilih File</label>
                         </div>
-                        <small class="text-muted">Setelah diupload, permohonan lanjut ke tahap Persetujuan Prinsip.</small>
+                        <small class="text-muted">Setelah diupload, data permohonan izin dilanjutkan ke tahap Persetujuan Prinsip.</small>
                     </div>
                 </div>
             </div>
@@ -377,9 +377,9 @@
 
     async function simpanUpload() {
       var f = $('#file_ttd')[0].files[0];
-      if (!f) return swal('Pilih file', 'File BA yang sudah ditandatangani wajib dipilih', 'warning');
+      if (!f) return swal('File berita acara peninjuan lapangan belum Anda Upload', 'File Berita Acara peninjauan lapangan yang sudah ditandatangani wajib upload terlebih dahulu untuk melanjutkan ke tahapan berikutnya', 'warning');
       const yakin = await swal({
-        title: 'Upload BA', text: 'Permohonan akan dilanjutkan ke tahap Persetujuan Prinsip dan BA dikirim ke email pemohon. Lanjutkan?',
+        title: 'Upload Berita Acara Peninjauan Lapangan', text: 'Permohonan akan dilanjutkan ke tahap Persetujuan Prinsip dan file berita acara peninjauan lapangan yang sudah ditanda tangani akan dikirim ke email pemohon. Lanjutkan?',
         icon: 'warning', buttons: ['Tidak', 'Ya']
       });
       if (!yakin) return;
@@ -395,7 +395,7 @@
         contentType: false
       }).done(function () {
         $('#modalUpload').modal('hide');
-        swal('Berhasil', 'BA berhasil diupload, permohonan lanjut ke tahap Persetujuan Prinsip', 'success');
+        swal('Berhasil', 'Data permohonan perizinan dilanjutkan ke tahap Persetujuan Prinsip', 'success');
         data_table.ajax.reload();
       }).fail(function (xhr) {
         pesanGagal(xhr, 'Gagal mengupload berita acara');
