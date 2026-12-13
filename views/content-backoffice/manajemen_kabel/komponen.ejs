@@ -1,0 +1,151 @@
+<div class="section-body">
+  <div class="row">
+    <div class="col-12 col-lg-12 col-xl-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group row mb-0">
+            <div class="col-12">
+              <h4>Jalur Kabel</h4>
+              <hr>
+            </div>
+          </div>
+          <div class="form-group row mb-0">
+            <div class="col-12 col-lg-8">
+              <div style="width: 100%;height: 440px;background-color: rgba(0,0,0,0.6);" id="map"></div>
+              <small class="form-text text-muted">Gambar jalur kabel dengan tombol garis di kiri atas peta. Jalur yang sudah ada bisa diubah dengan tombol edit.</small>
+            </div>
+
+            <div class="col-12 col-lg-4">
+              <div class="alert alert-secondary" role="alert">
+                <div class="form-group">
+                  <label for="panjang">Panjang Kabel (meter)</label>
+                  <input type="number" min="0" step="0.01" class="form-control" id="panjang">
+                  <small class="form-text text-muted">Terisi otomatis dari jalur yang digambar, bisa disesuaikan.</small>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="hapusJalur()"><i class="fas fa-trash"></i> Hapus jalur</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group row mb-0">
+            <div class="col-12">
+              <h4>Informasi Kabel</h4>
+              <hr>
+            </div>
+          </div>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Ruas Jalan</label>
+            <div class="col-sm-10">
+              <select class="form-control select2" id="kode_ruas">
+                <option value="">-- Pilih --</option>
+              </select>
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Kecamatan</label>
+            <div class="col-sm-10">
+              <select class="form-control select2" id="kd_kec">
+                <option value="">-- Otomatis dari lokasi --</option>
+              </select>
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Kelurahan</label>
+            <div class="col-sm-10">
+              <select class="form-control select2" id="kd_kel">
+                <option value="">-- Otomatis dari lokasi --</option>
+              </select>
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Provider</label>
+            <div class="col-sm-10">
+              <select class="form-control select2" id="provider_id">
+                <option value="">-- Pilih --</option>
+              </select>
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Kategori Kabel</label>
+            <div class="col-sm-10">
+              <select class="form-control" id="kategori">
+                <option value="">-- Pilih --</option>
+                <option value="jr_atk15cm">Atas tanah, diameter &le; 15 cm</option>
+                <option value="jr_atl15cm">Atas tanah, diameter &gt; 15 cm</option>
+                <option value="jr_btk15cm">Bawah tanah, diameter &le; 15 cm</option>
+                <option value="jr_btl15cm">Bawah tanah, diameter &gt; 15 cm</option>
+              </select>
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Kode GPS Pangkal</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="kode_gps_p">
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Kode GPS Ujung</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="kode_gps_u">
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Jumlah Kabel</label>
+            <div class="col-sm-10">
+              <input type="number" min="1" class="form-control" id="jumlah" value="1">
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Ciri Kabel</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="ciri_kabel">
+            </div>
+          </div>
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Surveyor</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" id="surveyor">
+            </div>
+          </div>
+          <hr>
+
+          <% ['kode_foto', 'kode_fot_1'].forEach(function (f, i) { %>
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Upload Foto Dokumentasi <%= i + 1 %></label>
+            <div class="col-sm-10">
+              <input type="file" class="form-control" id="<%= f %>" accept="image/*">
+              <div id="lihat_<%= f %>"></div>
+            </div>
+          </div>
+          <hr>
+          <% }) %>
+
+          <div class="form-group row mb-0">
+            <div class="col-sm-10 offset-sm-2" id="button_submit">
+              <button class="btn btn-primary" onclick="submit()">Simpan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

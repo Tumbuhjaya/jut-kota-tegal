@@ -1,0 +1,122 @@
+<script type="text/javascript">
+  var rooturl = ''
+  // 0 = tambah data, selain itu id tiang yang diedit
+  var ID_EDIT = <%= typeof id !== 'undefined' ? id : 0 %>
+  var daftar_kelurahan = []
+
+  var map = L.map('map', { center: [-6.87, 109.13], zoom: 14 })
+  var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 21, maxNativeZoom: 19 }).addTo(map)
+  var satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 21, maxNativeZoom: 19 })
+  L.control.layers({ 'Open Street Map': osm, 'Citra Satelit': satelit }).addTo(map)
+  var marker = null
+
+  function pasangMarker(lat, lng) {
+    if (marker) {
+      marker.setLatLng([lat, lng])
+    } else {
+      marker = L.marker([lat, lng], { draggable: true }).addTo(map)
+      marker.on('dragend', function () { isiKoordinat(marker.getLatLng()) })
+    }
+    isiKoordinat(marker.getLatLng())
+  }
+
+  function isiKoordinat(latlng) {
+    $('#lat').val(latlng.lat.toFixed(9))
+    $('#lng').val(latlng.lng.toFixed(9))
+  }
+
+  function keKoordinat() {
+    var lat = parseFloat($('#lat').val()), lng = parseFloat($('#lng').val())
+    if (isNaN(lat) || isNaN(lng)) return swal({ title: 'Koordinat tidak valid', text: 'Isi longitude dan latitude dengan angka', icon: 'warning' })
+    pasangMarker(lat, lng)
+    map.setView([lat, lng], 18)
+  }
+
+  map.on('click', function (e) { pasangMarker(e.latlng.lat, e.latlng.lng) })
+
+  function isiKelurahan(kec_id, terpilih) {
+    $('#kd_kel').empty().append('<option value="">-- Otomatis dari lokasi --</option>')
+    daftar_kelurahan.filter(function (k) { return !kec_id || k.kec_id == kec_id }).forEach(function (k) {
+      $('#kd_kel').append(`<option value="${k.id}">${k.desa}</option>`)
+    })
+    $('#kd_kel').val(terpilih || '').trigger('change')
+  }
+
+  $('#kd_kec').on('change', function () {
+    if ($('#kd_kel').data('kec') != this.value) isiKelurahan(this.value)
+    $('#kd_kel').data('kec', this.value)
+  })
+
+  window.onload = async function () {
+    let [ruas, kec, kel, provider] = await Promise.all([
+      $.post('/api/list_ruas'), $.post('/api/list_kecamatan'), $.post('/api/list_kelurahan'), $.post('/provider/list')
+    ])
+    ruas.data.forEach(function (r) { $('#kode_ruas').append(`<option value="${r.no}">${r.no} - ${r.nm_ruas}</option>`) })
+    kec.data.forEach(function (k) { $('#kd_kec').append(`<option value="${k.id_kec}">${k.kecamatan}</option>`) })
+    provider.data.forEach(function (p) { $('#provider_id').append(`<option value="${p.provider_id}">${p.provider}</option>`) })
+    daftar_kelurahan = kel.data
+    isiKelurahan()
+
+    if (!ID_EDIT) return
+    let hasil = await $.get(rooturl + '/manajemen_tiang/detail/' + ID_EDIT)
+    let d = hasil.data
+    $('#kode_ruas').val(d.kode_ruas).trigger('change')
+    $('#kd_kec').val(d.kd_kec || '').trigger('change')
+    isiKelurahan(d.kd_kec, d.kd_kel)
+    $('#provider_id').val(d.provider_id || '').trigger('change')
+    $('#kategori').val(d.t_l30cm ? 't_l30cm' : d.t_k30cm ? 't_k30cm' : '')
+    ;['kode_gps', 'jumlah_tia', 'kondisi', 'ciri_tiang', 'surveyor'].forEach(function (k) { $('#' + k).val(d[k]) })
+    ;['kd_foto_1', 'kd_foto_2', 'kd_foto_3'].forEach(function (f) {
+      if (d[f]) $('#lihat_' + f).html(`<div style="width: 30%;border:2px dashed #6777ef;padding: 5px;margin-top: 15px;border-radius: 0.25rem;"><img src="/foto/${encodeURIComponent(d[f])}" alt="" class="w-100" style="border-radius: 0.25rem;"></div>`)
+    })
+    if (d.lat != null && d.lng != null) {
+      pasangMarker(d.lat, d.lng)
+      map.setView([d.lat, d.lng], 18)
+    }
+  }
+
+  async function submit() {
+    if (!$('#lat').val() || !$('#lng').val()) return swal({ title: 'Lokasi belum diisi', text: 'Klik peta untuk menentukan lokasi tiang', icon: 'warning' })
+    if (!$('#kategori').val()) return swal({ title: 'Kategori belum dipilih', text: 'Pilih kategori diameter tiang', icon: 'warning' })
+
+    const lanjut = await swal({
+      title: ID_EDIT ? 'Edit Data' : 'Tambah Data',
+      text: ID_EDIT ? 'Apakah anda akan mengedit data ini?' : 'Apakah anda akan menambahkan data ini?',
+      icon: 'warning',
+      dangerMode: true,
+      buttons: ['Tidak', 'Ya'],
+    })
+    if (!lanjut) return
+
+    $('#button_submit').html('<button class="btn btn-primary btn-embossed" disabled>Simpan</button>')
+
+    let formData = new FormData()
+    if (ID_EDIT) formData.append('id', ID_EDIT)
+    ;['lat', 'lng', 'kode_ruas', 'kd_kec', 'kd_kel', 'provider_id', 'kategori', 'kode_gps', 'jumlah_tia', 'kondisi', 'ciri_tiang', 'surveyor'].forEach(function (k) {
+      formData.append(k, $('#' + k).val() || '')
+    })
+    ;['kd_foto_1', 'kd_foto_2', 'kd_foto_3'].forEach(function (f) {
+      if ($('#' + f)[0].files[0]) formData.append(f, $('#' + f)[0].files[0])
+    })
+
+    $.ajax({
+      type: 'POST',
+      enctype: 'multipart/form-data',
+      url: rooturl + '/manajemen_tiang/simpan',
+      data: formData,
+      processData: false,
+      contentType: false,
+      // jQuery 3.2 mengabaikan callback berupa async function, jadi pakai function biasa
+      success: function () {
+        let teks = ID_EDIT ? text_edit : text_insert
+        swal({ title: teks.title, text: teks.text, icon: teks.icon }).then(function () {
+          window.location.href = rooturl + '/manajemen_tiang'
+        })
+      },
+      error: function (xhr) {
+        $('#button_submit').html('<button class="btn btn-primary" onclick="submit()">Simpan</button>')
+        swal({ title: text_error.title, text: (xhr.responseJSON && xhr.responseJSON.message) || text_error.text, icon: text_error.icon })
+      }
+    })
+  }
+</script>

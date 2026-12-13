@@ -1,0 +1,133 @@
+<script type="text/javascript">
+  var rooturl = ''
+  // 0 = tambah data, selain itu id kabel yang diedit
+  var ID_EDIT = <%= typeof id !== 'undefined' ? id : 0 %>
+  var daftar_kelurahan = []
+
+  var map = L.map('map', { center: [-6.87, 109.13], zoom: 14 })
+  var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 21, maxNativeZoom: 19 }).addTo(map)
+  var satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 21, maxNativeZoom: 19 })
+  L.control.layers({ 'Open Street Map': osm, 'Citra Satelit': satelit }).addTo(map)
+
+  // Satu kabel = satu garis; menggambar garis baru menggantikan garis lama
+  var jalur = new L.FeatureGroup().addTo(map)
+  var GAYA_JALUR = { color: '#e3342f', weight: 4 }
+  map.addControl(new L.Control.Draw({
+    draw: { polyline: { shapeOptions: GAYA_JALUR }, polygon: false, rectangle: false, circle: false, marker: false, circlemarker: false },
+    edit: { featureGroup: jalur, remove: false }
+  }))
+  map.on('draw:created', function (e) {
+    jalur.clearLayers()
+    jalur.addLayer(e.layer)
+    hitungPanjang()
+  })
+  map.on('draw:edited', hitungPanjang)
+
+  function garis() {
+    return jalur.getLayers()[0] || null
+  }
+
+  function hitungPanjang() {
+    var g = garis()
+    if (!g) return $('#panjang').val('')
+    var titik = g.getLatLngs(), total = 0
+    for (var i = 1; i < titik.length; i++) total += titik[i - 1].distanceTo(titik[i])
+    $('#panjang').val(total.toFixed(2))
+  }
+
+  function hapusJalur() {
+    jalur.clearLayers()
+    hitungPanjang()
+  }
+
+  function toWKT(layer) {
+    return 'LINESTRING(' + layer.getLatLngs().map(function (p) { return p.lng + ' ' + p.lat }).join(', ') + ')'
+  }
+
+  function isiKelurahan(kec_id, terpilih) {
+    $('#kd_kel').empty().append('<option value="">-- Otomatis dari lokasi --</option>')
+    daftar_kelurahan.filter(function (k) { return !kec_id || k.kec_id == kec_id }).forEach(function (k) {
+      $('#kd_kel').append(`<option value="${k.id}">${k.desa}</option>`)
+    })
+    $('#kd_kel').val(terpilih || '').trigger('change')
+  }
+
+  $('#kd_kec').on('change', function () {
+    if ($('#kd_kel').data('kec') != this.value) isiKelurahan(this.value)
+    $('#kd_kel').data('kec', this.value)
+  })
+
+  window.onload = async function () {
+    let [ruas, kec, kel, provider] = await Promise.all([
+      $.post('/api/list_ruas'), $.post('/api/list_kecamatan'), $.post('/api/list_kelurahan'), $.post('/provider/list')
+    ])
+    ruas.data.forEach(function (r) { $('#kode_ruas').append(`<option value="${r.no}">${r.no} - ${r.nm_ruas}</option>`) })
+    kec.data.forEach(function (k) { $('#kd_kec').append(`<option value="${k.id_kec}">${k.kecamatan}</option>`) })
+    provider.data.forEach(function (p) { $('#provider_id').append(`<option value="${p.provider_id}">${p.provider}</option>`) })
+    daftar_kelurahan = kel.data
+    isiKelurahan()
+
+    if (!ID_EDIT) return
+    let hasil = await $.get(rooturl + '/manajemen_kabel/detail/' + ID_EDIT)
+    let d = hasil.data
+    $('#kode_ruas').val(d.kode_ruas).trigger('change')
+    $('#kd_kec').val(d.kd_kec || '').trigger('change')
+    isiKelurahan(d.kd_kec, d.kd_kel)
+    $('#provider_id').val(d.provider_id || '').trigger('change')
+    $('#kategori').val(['jr_atk15cm', 'jr_atl15cm', 'jr_btk15cm', 'jr_btl15cm'].find(function (k) { return d[k] }) || '')
+    ;['kode_gps_p', 'kode_gps_u', 'jumlah', 'ciri_kabel', 'surveyor', 'panjang'].forEach(function (k) { $('#' + k).val(d[k]) })
+    ;['kode_foto', 'kode_fot_1'].forEach(function (f) {
+      if (d[f]) $('#lihat_' + f).html(`<div style="width: 30%;border:2px dashed #6777ef;padding: 5px;margin-top: 15px;border-radius: 0.25rem;"><img src="/foto/${encodeURIComponent(d[f])}" alt="" class="w-100" style="border-radius: 0.25rem;"></div>`)
+    })
+    if (d.geojson && d.geojson.type === 'LineString') {
+      jalur.addLayer(L.polyline(d.geojson.coordinates.map(function (c) { return [c[1], c[0]] }), GAYA_JALUR))
+      map.fitBounds(jalur.getBounds(), { maxZoom: 19 })
+    }
+  }
+
+  async function submit() {
+    if (!garis()) return swal({ title: 'Jalur belum digambar', text: 'Gambar jalur kabel di peta terlebih dahulu', icon: 'warning' })
+    if (!$('#kategori').val()) return swal({ title: 'Kategori belum dipilih', text: 'Pilih kategori kabel', icon: 'warning' })
+
+    const lanjut = await swal({
+      title: ID_EDIT ? 'Edit Data' : 'Tambah Data',
+      text: ID_EDIT ? 'Apakah anda akan mengedit data ini?' : 'Apakah anda akan menambahkan data ini?',
+      icon: 'warning',
+      dangerMode: true,
+      buttons: ['Tidak', 'Ya'],
+    })
+    if (!lanjut) return
+
+    $('#button_submit').html('<button class="btn btn-primary btn-embossed" disabled>Simpan</button>')
+
+    let formData = new FormData()
+    if (ID_EDIT) formData.append('id', ID_EDIT)
+    formData.append('wkt', toWKT(garis()))
+    ;['kode_ruas', 'kd_kec', 'kd_kel', 'provider_id', 'kategori', 'kode_gps_p', 'kode_gps_u', 'jumlah', 'panjang', 'ciri_kabel', 'surveyor'].forEach(function (k) {
+      formData.append(k, $('#' + k).val() || '')
+    })
+    ;['kode_foto', 'kode_fot_1'].forEach(function (f) {
+      if ($('#' + f)[0].files[0]) formData.append(f, $('#' + f)[0].files[0])
+    })
+
+    $.ajax({
+      type: 'POST',
+      enctype: 'multipart/form-data',
+      url: rooturl + '/manajemen_kabel/simpan',
+      data: formData,
+      processData: false,
+      contentType: false,
+      // jQuery 3.2 mengabaikan callback berupa async function, jadi pakai function biasa
+      success: function () {
+        let teks = ID_EDIT ? text_edit : text_insert
+        swal({ title: teks.title, text: teks.text, icon: teks.icon }).then(function () {
+          window.location.href = rooturl + '/manajemen_kabel'
+        })
+      },
+      error: function (xhr) {
+        $('#button_submit').html('<button class="btn btn-primary" onclick="submit()">Simpan</button>')
+        swal({ title: text_error.title, text: (xhr.responseJSON && xhr.responseJSON.message) || text_error.text, icon: text_error.icon })
+      }
+    })
+  }
+</script>
