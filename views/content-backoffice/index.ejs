@@ -1,28 +1,228 @@
 <% include ../template-backoffice/header.ejs %>
+<style>
+  /* ================= DASHBOARD PERIZINAN ================= */
+  .dash { --c1: #6777ef; --c2: #3abaf4; --c3: #ffa426; --c4: #63ed7a; --c5: #fc544b; --ink: #34395e; --muted: #98a6ad; }
+  .dash * { box-sizing: border-box; }
+
+  /* animasi umum */
+  @keyframes dashFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes dashFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18px, -14px) scale(1.06); } }
+  @keyframes dashShine { from { left: -60%; } to { left: 130%; } }
+  @keyframes dashPulse { 0% { box-shadow: 0 0 0 0 rgba(99, 237, 122, .6); } 70% { box-shadow: 0 0 0 10px rgba(99, 237, 122, 0); } 100% { box-shadow: 0 0 0 0 rgba(99, 237, 122, 0); } }
+  @keyframes dashFlow { from { background-position: 0 0; } to { background-position: 40px 0; } }
+  .dash .reveal { opacity: 0; }
+  .dash .reveal.on { animation: dashFadeUp .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0s); }
+
+  /* hero */
+  .dash-hero { position: relative; overflow: hidden; border-radius: 14px; padding: 28px 30px; margin-bottom: 26px; color: #fff;
+               background: linear-gradient(120deg, #4b5bdc 0%, #6777ef 45%, #3abaf4 100%); box-shadow: 0 12px 30px rgba(103, 119, 239, .35); }
+  .dash-hero .blob { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .12); animation: dashFloat 9s ease-in-out infinite; }
+  .dash-hero .b1 { width: 220px; height: 220px; right: -40px; top: -70px; }
+  .dash-hero .b2 { width: 140px; height: 140px; right: 180px; bottom: -70px; animation-duration: 12s; animation-delay: -3s; }
+  .dash-hero .b3 { width: 70px; height: 70px; right: 120px; top: 30px; animation-duration: 7s; animation-delay: -5s; }
+  .dash-hero h2 { font-size: 24px; font-weight: 700; margin: 0 0 6px; color: #fff; position: relative; }
+  .dash-hero p { margin: 0; opacity: .9; max-width: 620px; position: relative; }
+  .dash-hero .meta { position: relative; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .dash-hero .chip { background: rgba(255, 255, 255, .18); backdrop-filter: blur(4px); border-radius: 30px; padding: 6px 14px; font-size: 12px; font-weight: 600; }
+  .dash-hero .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #63ed7a; margin-right: 6px; animation: dashPulse 2s infinite; }
+
+  /* kartu statistik */
+  .dash-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-bottom: 26px; }
+  @media (max-width: 1399px) { .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Baris dengan 4 tahap (izin penggunaan bagian jalan) memenuhi lebar di layar besar */
+  @media (min-width: 1400px) { .dash-stats.empat { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 991px)  { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 575px)  { .dash-stats { grid-template-columns: 1fr; } }
+  .stat { position: relative; overflow: hidden; background: #fff; border-radius: 14px; padding: 20px 20px 18px; color: inherit;
+          box-shadow: 0 4px 18px rgba(52, 57, 94, .07); transition: transform .3s ease, box-shadow .3s ease; display: block; text-decoration: none !important; }
+  .stat:hover { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(52, 57, 94, .14); }
+  .stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ac); }
+  .stat::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; transform: skewX(-20deg);
+                 background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent); }
+  .stat:hover::after { animation: dashShine .8s ease; }
+  .stat .ico { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+               color: var(--ac); background: #f2f4fd; background: color-mix(in srgb, var(--ac) 14%, #fff); transition: transform .4s ease; }
+  .stat:hover .ico { transform: rotate(-8deg) scale(1.1); }
+  .stat .top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .stat .step { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .5px; }
+  .stat .val { font-size: 32px; font-weight: 800; color: var(--ink); line-height: 1; margin: 16px 0 6px; }
+  .stat .lbl { font-size: 13px; font-weight: 600; color: #6c757d; min-height: 38px; line-height: 1.45; }
+  .stat .trend { margin-top: 12px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .stat .trend.up { color: #47c363; } .stat .trend.down { color: #fc544b; }
+  .stat .trend span { color: var(--muted); font-weight: 500; }
+  .stat .bar { height: 5px; border-radius: 5px; background: #f1f3f9; margin-top: 12px; overflow: hidden; }
+  .stat .bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: var(--ac); transition: width 1.4s cubic-bezier(.2, .7, .2, 1); }
+
+  /* panel umum */
+  .panel { background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(52, 57, 94, .07); padding: 22px 24px; margin-bottom: 26px; height: calc(100% - 26px); }
+  .panel-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .panel-h h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .panel-h small { color: var(--muted); }
+
+  /* alur tahapan (pipeline) */
+  .pipe { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 6px; }
+  .pipe .node { flex: 1 1 0; min-width: 130px; text-align: center; position: relative; }
+  .pipe .circle { width: 62px; height: 62px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                  font-size: 22px; color: #fff; background: var(--ac); box-shadow: 0 8px 18px color-mix(in srgb, var(--ac) 40%, transparent);
+                  position: relative; z-index: 1; transform: scale(0); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); transition-delay: var(--d, 0s); }
+  .pipe.on .circle { transform: scale(1); }
+  .pipe .node:not(:last-child)::after { content: ''; position: absolute; top: 30px; left: calc(50% + 34px); right: calc(-50% + 34px); height: 4px; border-radius: 4px;
+                  background: repeating-linear-gradient(90deg, #d7dcf5 0 10px, transparent 10px 20px); animation: dashFlow 1s linear infinite; }
+  .pipe .n { font-size: 20px; font-weight: 800; color: var(--ink); }
+  .pipe .t { font-size: 12px; color: #6c757d; font-weight: 600; }
+  .pipe .conv { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: #f1f3f9; color: #6777ef; }
+
+  /* grafik batang bulanan */
+  .chart { display: flex; align-items: flex-end; gap: 12px; height: 220px; padding: 10px 4px 0; border-bottom: 1px dashed #e4e6fc; }
+  .chart .col-b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .chart .pair { display: flex; align-items: flex-end; gap: 4px; height: 100%; width: 100%; justify-content: center; }
+  .chart .b { width: 40%; max-width: 18px; border-radius: 6px 6px 0 0; height: 0; transition: height 1.1s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); position: relative; cursor: pointer; }
+  .chart .b.p { background: linear-gradient(180deg, #8a96f5, #6777ef); }
+  .chart .b.s { background: linear-gradient(180deg, #8ff2a1, #47c363); }
+  .chart .b:hover { filter: brightness(1.1); }
+  .chart .b .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%) translateY(4px); background: var(--ink); color: #fff;
+                   font-size: 11px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: .2s; }
+  .chart .b:hover .tip { opacity: 1; transform: translateX(-50%); }
+  .chart-x { display: flex; gap: 12px; padding: 8px 4px 0; }
+  .chart-x span { flex: 1; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .legend-d { display: flex; gap: 14px; font-size: 12px; color: #6c757d; font-weight: 600; }
+  .legend-d i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* donut komposisi status */
+  .donut-wrap { display: flex; flex-direction: column; align-items: center; }
+  .donut { --p: 0; width: 170px; height: 170px; border-radius: 50%; position: relative; background: conic-gradient(var(--seg, #e9ecef 0 360deg));
+           -webkit-mask: radial-gradient(farthest-side, transparent 62%, #000 63%); mask: radial-gradient(farthest-side, transparent 62%, #000 63%);
+           transform: rotate(-90deg) scale(.6); opacity: 0; transition: transform 1s cubic-bezier(.3, 1.4, .5, 1), opacity .6s; }
+  .donut.on { transform: rotate(0) scale(1); opacity: 1; }
+  .donut-box { position: relative; }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .donut-center b { font-size: 26px; font-weight: 800; color: var(--ink); line-height: 1; }
+  .donut-center small { color: var(--muted); font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .donut-leg { width: 100%; margin-top: 18px; }
+  .donut-leg div { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f4f5fb; color: #6c757d; }
+  .donut-leg div:last-child { border-bottom: 0; }
+  .donut-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+  .donut-leg b { color: var(--ink); }
+
+  /* aktivitas terbaru */
+  .act { list-style: none; margin: 0; padding: 0; position: relative; }
+  .act::before { content: ''; position: absolute; left: 17px; top: 6px; bottom: 6px; width: 2px; background: #eef0fb; }
+  .act li { position: relative; display: flex; gap: 14px; padding: 8px 0 14px; }
+  .act .ai { flex: 0 0 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: var(--ac); font-size: 14px; z-index: 1;
+             box-shadow: 0 0 0 4px #fff; }
+  .act .at { font-size: 13px; color: var(--ink); font-weight: 600; line-height: 1.4; }
+  .act .at span { color: #6c757d; font-weight: 500; }
+  .act .aw { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* infrastruktur jaringan utilitas */
+  .sec-title { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .sec-title h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+  .sec-title .line { flex: 1; height: 2px; background: linear-gradient(90deg, #e4e6fc, transparent); }
+  .infra { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 26px; }
+  @media (max-width: 991px) { .infra { grid-template-columns: 1fr; } }
+  .infra-card { position: relative; overflow: hidden; border-radius: 16px; padding: 22px 24px; color: #fff; min-height: 170px;
+                background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 12px 28px var(--sh);
+                transition: transform .35s ease, box-shadow .35s ease; text-decoration: none !important; display: block; }
+  .infra-card:hover { transform: translateY(-6px) scale(1.01); color: #fff; }
+  .infra-card .bg-ico { position: absolute; right: -14px; bottom: -22px; font-size: 120px; opacity: .14; transform: rotate(-12deg); transition: transform .6s ease; }
+  .infra-card:hover .bg-ico { transform: rotate(0) scale(1.08); }
+  .infra-card .ring { position: absolute; width: 180px; height: 180px; border-radius: 50%; border: 22px solid rgba(255, 255, 255, .08); right: -60px; top: -80px;
+                      animation: dashFloat 10s ease-in-out infinite; }
+  .infra-card .head { display: flex; align-items: center; gap: 12px; position: relative; }
+  .infra-card .head .ic { width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .2); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  .infra-card .head .tl { font-size: 13px; font-weight: 600; opacity: .95; line-height: 1.35; }
+  .infra-card .big { position: relative; margin-top: 18px; font-size: 38px; font-weight: 800; line-height: 1; }
+  .infra-card .big small { font-size: 16px; font-weight: 600; opacity: .85; margin-left: 4px; }
+  .infra-card .sub { position: relative; margin-top: 10px; font-size: 12px; opacity: .9; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .infra-card .sub b { font-weight: 700; }
+
+  /* sebaran per provider */
+  .prov-table { width: 100%; }
+  .prov-row { display: grid; grid-template-columns: 34px minmax(140px, 1.3fr) 2fr 2fr; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f4f5fb; }
+  .prov-row:last-child { border-bottom: 0; }
+  .prov-row.hd { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; padding-top: 0; }
+  .prov-rank { width: 30px; height: 30px; border-radius: 8px; background: #f1f3f9; color: #6777ef; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .prov-row:nth-child(2) .prov-rank { background: #ffa426; color: #fff; }
+  .prov-row:nth-child(3) .prov-rank { background: #b8c2cc; color: #fff; }
+  .prov-row:nth-child(4) .prov-rank { background: #cd7f32; color: #fff; }
+  .prov-name { font-weight: 700; color: var(--ink); font-size: 13px; }
+  .prov-bar { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: var(--ink); }
+  .prov-bar .trk { flex: 1; height: 8px; border-radius: 8px; background: #f1f3f9; overflow: hidden; }
+  .prov-bar .trk i { display: block; height: 100%; width: 0; border-radius: 8px; transition: width 1.3s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+  .prov-bar .v { min-width: 78px; text-align: right; }
+  @media (max-width: 767px) {
+    .prov-row { grid-template-columns: 34px 1fr; }
+    .prov-row .prov-bar { grid-column: 2; }
+    .prov-row.hd { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dash *, .dash *::before, .dash *::after { animation: none !important; transition: none !important; }
+    .dash .reveal { opacity: 1; }
+  }
+</style>
+
 <!-- Main Content -->
   <div class="main-content">
     <section class="section">
       <div class="section-header">
-        <h1>Dashboards</h1>
+        <h1>Dashboard</h1>
       </div>
 
-      <div class="section-body">
+      <div class="section-body dash">
+
+        <!-- ===== Hero ===== -->
+        <div class="dash-hero reveal" style="--d:0s">
+          <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+          <h2>Selamat datang, <%= (user && (user.fullname || user.username)) || 'Administrator' %> 👋</h2>
+          <p>Ringkasan perizinan pemanfaatan ruang milik jalan (Rumija) untuk jaringan utilitas — mulai dari pendaftaran akun hingga penerbitan izin.</p>
+          <div class="meta">
+            <span class="chip"><span class="dot"></span>Sistem aktif</span>
+            <span class="chip"><i class="far fa-calendar-alt"></i>&nbsp; <span id="dash-tanggal"></span></span>
+            <span class="chip"><i class="fas fa-sync-alt"></i>&nbsp; Data contoh (belum terhubung backend)</span>
+          </div>
+        </div>
+
+        <!-- ===== Kartu statistik (diisi JS dari DASHBOARD.stat) ===== -->
+        <div class="sec-title reveal" style="--d:.05s">
+          <h3><i class="fas fa-tasks text-primary"></i>&nbsp; Izin Jaringan Utilitas</h3>
+          <span class="line"></span>
+        </div>
+        <div class="dash-stats" id="dash-stats"></div>
+
+        <!-- ===== Kartu statistik izin iklan & media informasi (diisi JS dari DASHBOARD.stat_reklame) ===== -->
+        <div class="sec-title reveal" style="--d:.1s">
+          <h3><i class="fas fa-ad text-primary"></i>&nbsp; Izin Iklan &amp; Media Informasi</h3>
+          <span class="line"></span>
+        </div>
+        <div class="dash-stats" id="dash-stats-reklame"></div>
+
+        <!-- ===== Kartu statistik izin penggunaan bagian jalan (diisi JS dari DASHBOARD.stat_pembukaan_jalan) ===== -->
+        <div class="sec-title reveal" style="--d:.15s">
+          <h3><i class="fas fa-road text-primary"></i>&nbsp; Izin Penggunaan Bagian Jalan</h3>
+          <span class="line"></span>
+        </div>
+        <div class="dash-stats empat" id="dash-stats-pembukaan-jalan"></div>
+
+        <!-- ===== Infrastruktur jaringan utilitas (diisi JS dari DASHBOARD.infra) ===== -->
+        <div class="sec-title reveal" style="--d:.15s">
+          <h3><i class="fas fa-network-wired text-primary"></i>&nbsp; Infrastruktur Jaringan Utilitas</h3>
+          <span class="line"></span>
+        </div>
+        <div class="infra" id="dash-infra"></div>
+
         <div class="row">
-          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-            <div class="card">
-              <div class="card-header">
-                
+          <div class="col-12">
+            <div class="panel reveal" style="--d:.2s; height:auto;">
+              <div class="panel-h">
+                <h4><i class="fas fa-broadcast-tower text-primary"></i>&nbsp; Sebaran Tiang &amp; Kabel per Provider</h4>
+                <small>5 provider teratas</small>
               </div>
-              <div class="card-body">
-                <div class="row">
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                      <div style="width: 100%;height: 500px;" id=""></div>
-                  </div>
-                </div>
-              </div>
+              <div class="prov-table" id="dash-prov"></div>
             </div>
           </div>
         </div>
+
       </div>
     </section>
   </div>
@@ -32,1644 +232,180 @@
     </div>
     <div class="footer-right">
       <% include ../template-backoffice/copyright-right.ejs %>
-          
     </div>
   </footer>
 <% include ../template-backoffice/footer.ejs %>
 
 <script type="text/javascript">
-function toWKT (layer) { 
-                          var lng, lat, coords = []; 
-                         if (layer instanceof L.Polygon || layer instanceof L.Polyline) { 
-                           var latlngs = layer.getLatLngs(); 
-                         for (var i = 0; i < latlngs.length; i++) { 
-                             var latlngs1 = latlngs[i]; 
-                             if (latlngs1.length){ 
-                             for (var j = 0; j < latlngs1.length; j++) { 
-                               coords.push(latlngs1[j].lng + " " + latlngs1[j].lat); 
-                               if (j === 0) { 
-                                 lng = latlngs1[j].lng; 
-                                 lat = latlngs1[j].lat; 
-                               } 
-                             }} 
-                             else 
-                             { 
-                               coords.push(latlngs[i].lng + " " + latlngs[i].lat); 
-                               if (i === 0) { 
-                                 lng = latlngs[i].lng; 
-                                 lat = latlngs[i].lat; 
-                               }} 
-                         }; 
-                           if (layer instanceof L.Polygon) { 
-                             return "POLYGON((" + coords.join(",") + "," + lng + " " + lat + "))"; 
-                           } else if (layer instanceof L.Polyline) { 
-                             return "LINESTRING(" + coords.join(",") + ")"; 
-                           } 
-                         } else if (layer instanceof L.Marker) { 
-                           return "POINT(" + layer.getLatLng().lng + " " + layer.getLatLng().lat + ")"; 
-                         } 
-                       }; 
-                    $(document).ready(function() { 
-                      $.ajax({
-                          type: "GET",
-                          url: root + "peta/list_kecamatan",
-                          dataType: 'json',
-                          success: function(data) {
-                            console.log(data,root + "peta/list_kecamatan");
-                            
-                            $('#kecamatan_filter').empty();
-                            $('#kecamatan_filter').append('<option value="">-- Pilih Kecamatan --</option>');
-                            $.each(data.data, function(index, item) {
-                              $('#kecamatan_filter').append('<option value="'+item.id_kec+'">'+item.kecamatan+'</option>');
-                            });
-                          }
-                        });
-                         $('#kecamatan_filter').change(function(){
-                          var selected = $(this).val();
-                          if(selected == ""){
-                            $('#desa_filter').empty();
-                            $('#desa_filter').append('<option value="">-- Pilih Desa --</option>');
-                            return;
-                          }
-                          var id_kec = selected.split('|')[0];
-                          $.ajax({
-                            type: "GET",
-                            url: root + "peta/list_desa_by_kec/"+id_kec,
-                            dataType: 'json',
-                            success: function(data) {
-                              $('#desa_filter').empty();
-                              $('#desa_filter').append('<option value="">-- Pilih Desa --</option>');
-                              $.each(data.data, function(index, item) {
-                                $('#desa_filter').append('<option value="'+item.id_desa+'">'+item.namobj+'</option>');
-                              });
-                            }
-                          });
-                        });
+  /* =====================================================================
+   * DATA DUMMY — nanti cukup ganti isi objek ini dengan respon backend.
+   * ===================================================================== */
+  var DASHBOARD = {
+    stat: [
+      { 
+        kode: 'akun', 
+        label: 'Permohonan Masuk', 
+        nilai: 128, 
+        icon: 'fas fa-user-plus',
+        warna: '#6777ef', 
+        url: '/manajemen_perizinan/provider' 
+      },
+      { 
+        kode: 'permohonan',  
+        nilai: 86, 
+        label: 'Digitasi Lokasi Izin',  
+        icon: 'fas fa-file-import', 
+        warna: '#3abaf4', 
+        url: '/manajemen_perizinan/permohonan' 
+      },
+      { 
+        kode: 'peninjauan',  
+        label: 'Peninjauan Lapangan',  
+        nilai: 54,  
+        icon: 'fas fa-hard-hat',       
+        warna: '#ffa426', 
+        url: '/manajemen_perizinan/peninjauan_lapangan' 
+      },
+      { 
+        kode: 'prinsip',     
+        label: 'Persetujuan Prinsip',               
+        nilai: 37,  
+        trend: -2.4, 
+        icon: 'fas fa-file-signature', 
+        warna: '#fc544b', 
+        url: '/manajemen_perizinan/persetujuan_prinsip' 
+      },
+      { 
+        kode: 'izin',        
+        label: 'Izin Terbit',           
+        nilai: 21,  
+        trend: 15.0, 
+        icon: 'fas fa-award',          
+        warna: '#47c363', 
+        url: '/manajemen_perizinan' 
+      }
+    ],
+    // Tahapan izin iklan & media informasi (reklame): tahap sama dengan jaringan utilitas
+    stat_reklame: [
+      { kode: 'akun',       label: 'Permohonan Masuk',     nilai: 64, icon: 'fas fa-user-plus',      warna: '#6777ef', url: '/manajemen_reklame/permohonan' },
+      { kode: 'permohonan', label: 'Digitasi Lokasi Izin', nilai: 41, icon: 'fas fa-file-import',    warna: '#3abaf4', url: '/manajemen_reklame/permohonan' },
+      { kode: 'peninjauan', label: 'Peninjauan Lapangan',  nilai: 28, icon: 'fas fa-hard-hat',       warna: '#ffa426', url: '/manajemen_reklame/peninjauan_lapangan' },
+      { kode: 'prinsip',    label: 'Persetujuan Prinsip',  nilai: 17, icon: 'fas fa-file-signature', warna: '#fc544b', url: '/manajemen_reklame/persetujuan_prinsip' },
+      { kode: 'izin',       label: 'Izin Terbit',          nilai: 9,  icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_reklame' }
+    ],
+    // Tahapan izin penggunaan bagian jalan (pembukaan jalan / akses): 4 tahap, diakhiri rekomendasi izin
+    stat_pembukaan_jalan: [
+      { kode: 'akun',        label: 'Permohonan Masuk',     nilai: 42, icon: 'fas fa-user-plus',   warna: '#6777ef', url: '/manajemen_pembukaan_jalan/permohonan' },
+      { kode: 'permohonan',  label: 'Digitasi Lokasi Izin', nilai: 30, icon: 'fas fa-file-import', warna: '#3abaf4', url: '/manajemen_pembukaan_jalan/permohonan' },
+      { kode: 'peninjauan',  label: 'Peninjauan Lapangan',  nilai: 19, icon: 'fas fa-hard-hat',    warna: '#ffa426', url: '/manajemen_pembukaan_jalan/peninjauan_lapangan' },
+      { kode: 'rekomendasi', label: 'Rekomendasi Izin',     nilai: 11, icon: 'fas fa-award',       warna: '#47c363', url: '/manajemen_pembukaan_jalan' }
+    ],
+    // Infrastruktur terdaftar: provider, tiang (unit), kabel (meter)
+    infra: {
+      provider: { total: 24, aktif: 19, baru_bulan_ini: 2 },
+      tiang:    { total: 15840, berizin: 9320, belum_berizin: 6520 },
+      kabel:    { total_m: 428650.75, udara_m: 361200.5, tanam_m: 67450.25 }
+    },
+    provider_teratas: [
+      { nama: 'PT. Telkom Indonesia',      tiang: 4820, kabel_m: 128400.5 },
+      { nama: 'PT. Media Cepat Indonesia', tiang: 2910, kabel_m: 84320.25 },
+      { nama: 'PT. Iconnet',               tiang: 2140, kabel_m: 61250 },
+      { nama: 'PT. Lintasarta',            tiang: 1560, kabel_m: 42780.75 },
+      { nama: 'PT. Fiberstar',             tiang: 1190, kabel_m: 35610 }
+    ]
+  };
 
-                        // $.ajax({ 
-                        //   type : "GET", 
-                        //   async : false, 
-                        //   global : false, 
-                        //   url : root + "peta/json_kec", 
-                        //   dataType : 'json', 
-                        //   success: function (data) { 
-                        //    $("#kabupaten").empty(); 
-                        //     $("#kabupaten").append('<option value="">Pilih Kecamatan / Kota</option>') 
-                        //  $.each(data, function(){ 
-                        //       $("#kabupaten").append('<option value="'+ this.kecamatan +'">'+ this.kecamatan +'</option>') 
-                        //   }) 
-                             
-                        //   } 
-                        // }); 
-                         
-                           $("#parsepeta").on("click", function () { 
-                            drawnItems.clearLayers(); 
-                            inputan_koordinat =""; 
-                            end_koordinat = ""; 
-                          var tableHtml=$('table.order-list')  // tableHtml is a jQuery of the table 
-         
-                          tableHtml.find('tbody > tr').each(function(){  
-                                
-                                               if(inputan_koordinat==""){ 
-                                 end_koordinat= ''+$(this).find('input[name^="x"]').val() +' '+$(this).find('input[name^="y"]').val() 
-                                } 
-                                              inputan_koordinat = inputan_koordinat+''+$(this).find('input[name^="x"]').val() +' '+$(this).find('input[name^="y"]').val()+','; 
-                          }); 
-                        inputan_koordinat = inputan_koordinat + end_koordinat; 
-                          console.log(inputan_koordinat); 
-                         layer_parse=   omnivore.wkt.parse('POLYGON(('+inputan_koordinat+'))'); 
-         
-                         $('#SHAPE').val('POLYGON(('+inputan_koordinat+'))'); 
-                               layer_parse.eachLayer(function (layer) { 
-         
-                                                  var bounds = layer.getBounds(); 
-                                    //         // Get center of bounds 
-                                             var center = bounds.getCenter(); 
-                                     
-         
-                                   drawnItems.addLayer(layer); 
-                                  }) 
-                          }); 
-                                 $("#reset_peta").on("click", function () { 
-                                 drawnItems.clearLayers(); 
-                                   
-                                       
-                                                       $('#myTable tbody').html('<tr><td><input type="text" name="x[]" style="width:100%"/></td><td><input type="text" name="y[]" style="width:100%"/></td><td><a class="deleteRow" style="width:100%"></a></td> </tr>'); 
-                                                        $('#wkt_inputan').empty(); 
-                                  
-                                }); 
-                                   $("#addrow").on("click", function () { 
-         
-                               counter = $('#myTable tr').length - 2; 
-         
-                               var newRow = $("<tr>"); 
-                               var cols = ""; 
-         
-                               cols += '<td><input type="text" name="x[]" style="width:100%"/></td>'; 
-                               cols += '<td><input type="text" name="y[]" style="width:100%"/></td>'; 
-         
-                               cols += '<td><input type="button" class="ibtnDel"  value="Hapus" style="width:100%"></td>'; 
-                               newRow.append(cols); 
-                             //  if (counter == 4) $('#addrow').attr('disabled', true).prop('value', "You've reached the limit"); 
-                               $("table.order-list").append(newRow); 
-                               counter++; 
-                               $("table.order-list").on("click", ".ibtnDel", function (event) { 
-                                   $(this).closest("tr").remove(); 
-                                
-                                    
-                                   counter -= 1 
-                                   $('#addrow').attr('disabled', false).prop('value', "Tambah Koordinat"); 
-                               }); 
-                               //  var price = +row.find('input[name^="price"]').val(); 
-                           }); 
-                         
-                    }); 
-                  
-         
-                     var warna_total = ['#ffffff','#ffffff']; 
-                          var labels = ['','']; 
-                           var wkt = new Wkt.Wkt(); 
-                      function onLocationFound(e) { 
-                          var radius = e.accuracy / 2; 
-                           
-                          if(center == 0 ){ 
-                            map.setView(e.latlng, 13); 
-                            center++; 
-                          } 
-                         //   var koordinat = {latlng:{lat: ye, lng: xe}}; 
-                          
-                             
-                         //console.log(koordinat) 
-                          clickHandler(e) 
-                          // iht_layer.eachLayer(function (layer) { 
-                          //   layer_lat_long = layer.getLatLng(); 
-                          //   layer_lat = layer.getLatLng().lat; 
-                          //   layer_lng = layer.getLatLng().lng; 
-         
-                          //   // jarak ke point saat ini dalam meter 
-                          //   var posisi_kita_lat = e.latlng.lat; 
-                          //   var posisi_kita_lng = e.latlng.lng; 
-         
-                          //   jarak = layer_lat_long.distanceTo(e.latlng); 
-         
-                          //   var popupContent = getPopup( layer, posisi_kita_lat, posisi_kita_lng, layer_lat, layer_lng ); 
-                          //   layer.bindPopup(popupContent, popupOptions); 
-                          //   if(jarak > 30000){ 
-                          //      // layer.setOpacity(0); 
-                          //      // layer.unbindPopup(); 
-                          //   } 
-                          // }); 
-                        } 
-                       
-         
-                         
-                        function ke_lokasi(x_awal, y_awal, x_akhir, y_akhir){ 
-                          map.closePopup(); 
-                          console.log(x_awal+ ' , ' +y_awal+ ' ; ' +x_akhir + ' , ' + y_akhir) 
-         
-                          if(navigasi!=null){ 
-                            navigasi.spliceWaypoints(navigasi.getWaypoints().length - 1, 1, L.latLng(x_akhir, y_akhir));    
-                          } 
-                          else{ 
-                            navigasi =  L.Routing.control({ 
-                              // waypointIcon : 
-                              // waypoints : [L.latLng(x_awal, y_awal), L.latLng(x_akhir, y_akhir)] 
-                              plan: L.Routing.plan([ 
-                                  L.latLng(x_awal, y_awal), 
-                                  L.latLng(x_akhir, y_akhir) 
-                              ],  
-                              { 
-                                createMarker: function(i, wp) { 
-                                  return L.marker(wp.latLng, { 
-                                    draggable: false, 
-                                    icon: routeIcon 
-                                  }); 
-                                } 
-                                // geocoder: L.Control.Geocoder.nominatim(), 
-                                // routeWhileDragging: true 
-                              }) 
-                            }); 
-                            navigasi.addTo(map); 
-                            console.log(navigasi.getPlan()); 
-                            $('.leaflet-routing-container').append('<a href="#" id="tutup_navigasi" onclick="tutup_navigasi()">BATAL</a>'); 
-                          } 
-                        } 
-                         
-                        function tutup_navigasi() { 
-                          if(navigasi!=null){ 
-                            navigasi.spliceWaypoints(0, 2); 
-                            $('.leaflet-routing-container').hide(); 
-                            navigasi = null; 
-                          } 
-                        } 
-         
-                        function tambah_titik(x, y, id_jalan){ 
-         
-                          map.panTo(new L.LatLng(x, y)); 
-                          map.setZoom(16); 
-         
-                          jalan_layer.eachLayer(function (layer) { 
-                            if ( layer.feature.properties.id_jalan == id_jalan ) { 
-                              console.log(layer.feature.properties) 
-                              layer.openPopup(); 
-                            }; 
-                          }); 
-                        } 
-         
-                        $('#cari').click(function(){ 
-                          var xe =  $('#xe').val(); 
-                          var ye = $('#ye').val(); 
-                            map.panTo(new L.LatLng(ye, xe)); 
-                          map.setZoom(16); 
-                          var koordinat = {latlng:{lat: ye, lng: xe}}; 
-                          
-                             
-                         //console.log(koordinat) 
-                          clickHandler(koordinat) 
-                        }) 
-         
-         
-                        /** 
-                         *  
-                         *  Variables Initialization 
-                         *  
-                         */ 
-                        var kabupaten_layer; 
-                        var iht_layer = null; 
-                        var source = null; 
-                        var marker; 
-                        var lingkaran; 
-                        var center = 0; 
-                        var navigasi=null; 
-                        var kabupaten_layer; 
-                        var marker_search=''; 
-         
-                        /** 
-                         *  
-                         *  Layer Styling 
-                         *  
-                         */ 
-                        var sembunyi = { 
-                          color : "transparent", 
-                          weight : 1, 
-                          opacity : 0, 
-                          fillOpacity : 0 
-                        }; 
-                         
-                         var style_kabupaten = { 
-                              color : "yellow",  
-                              weight : 3,  
-                              opacity : 1,  
-                              fillOpacity  : 0, 
-                              dashArray : 3 
-                            }; 
-                                var style_sk_jalan = { 
-                              color : "blue",  
-                              weight : 3,  
-                              opacity : 1,  
-                              fillOpacity  : 0, 
-                            }; 
-                         var style_gambar = { 
-                              color : "blue",  
-                              weight : 2,  
-                              opacity : 1,  
-                              fillOpacity  : 0 
-                               
-                            }; 
-                             var style_desa = { 
-                              color : "red",  
-                              weight : 1,  
-                              opacity : 1,  
-                              fillOpacity  : 0, 
-                              dashArray : 3 
-                            }; 
-                
-                      
-                       
-         
-                        var style_kabupaten_gelap = { 
-                          color : "#000",  
-                          weight : 1,  
-                          opacity : 1,  
-                          fillOpacity  : 0, 
-                          dashArray : 3 
-                        }; 
-                         
-                        var popupOptions = { 
-                          maxWidth : '450', 
-                          minWidth : '250', 
-                          className : 'custom', 
-                          closeOnClick : true 
-                        }; 
-         
-                        /** 
-                         *  
-                         *  Map initialization 
-                         *  
-                        . The Longitude of Kota Pati is  
-                         */ 
-                        var southWest = L.latLng(-7.7228245, 111.2106116), 
-                          northEast = L.latLng(-7.5578955, 111.3991254), 
-                          bounds = L.latLngBounds(southWest, northEast); 
-                        var map = L.map('map', { 
-                            center: [ -7.653612465060216, 111.32634662536874], 
-                            // maxBounds: bounds, 
-                            zoom: 12, 
-                            minZoom:2, 
-                            maxZoom:22, 
-                            fullscreenControl: true, 
-                            fullscreenControlOptions: { 
-                              position: 'topleft' 
-                            } 
-                        }); 
-         
-         
-                        //ngilangi garis putih 
-                 
-         
-         
-         
-                          function clickHandler(e) { 
-                          
-               //  var clickBounds = L.latLngBounds(e.latlng, e.latlng); 
-         
-               //  var intersectingFeatures = []; 
-               //    for (var l in map._layers) { 
-               //    var overlay = map._layers[l]; 
-               //    if (overlay._layers) { 
-               //      for (var f in overlay._layers) { 
-               //        var feature = overlay._layers[f]; 
-               //        var bounds; 
-               //        if (feature.getBounds) bounds = feature.getBounds(); 
-               //        else if (feature._latlng) { 
-               //          bounds = L.latLngBounds(feature._latlng, feature._latlng); 
-               //        } 
-               //        if (bounds && clickBounds.intersects(bounds)) { 
-               //          intersectingFeatures.push(feature); 
-               //        } 
-               //      } 
-               //    } 
-               //  } 
-               // intersectingFeatures.map(function(o) { 
-               //    console.log(o) 
-               //  }) 
-               //  var html = "Found features: " + intersectingFeatures.length + "<br/>" + intersectingFeatures.map(function(o) { 
-               //    return o.feature 
-               //  }).join('<br/>'); 
-               $('#xe').val(e.latlng.lng)  
-               $('#ye').val(e.latlng.lat)  
-              var html =""; 
-                
-                html = html + "</br></br>Pola Ruang RTRW : </br>" 
-               $.ajax({ 
-                        type : "GET", 
-                        async : false, 
-                        global : false, 
-                        url : root + "peta/list_polaruang?x="+e.latlng.lng+"&y="+e.latlng.lat, 
-                        dataType : 'json', 
-                        success: function (data) { 
-                       // console.log(data) 
-                       $.each(data, function(){ 
-                            html = html + this.rencana_tg+"</br>"; 
-                        }) 
-                           
-                        } 
-                      }); 
-         
-               html = html + "</br>Koordinat : </br>" 
-                html = html + "</br>"+e.latlng.lng+" "+e.latlng.lat+"</br>" 
-         
-                 
-                    
-                map.openPopup(html, e.latlng); 
-              } 
-         
-         
-         
-         
-         
-                        // map.fitBounds(bounds); 
-         
-                        var google_roadmap    = L.gridLayer.googleMutant({ 
-                                                                        type: 'roadmap', 
-                                                                        styles: [ 
-                                                                                    {elementType: 'geometry', stylers: [{color: '#242f3e'}]}, 
-                                                                                    {elementType: 'labels.text.stroke', stylers: [{color: '#242f3e'}]}, 
-                                                                                    {elementType: 'labels.text.fill', stylers: [{color: '#746855'}]}, 
-                                                                                    { 
-                                                                                      featureType: 'administrative.locality', 
-                                                                                      elementType: 'labels.text.fill', 
-                                                                                      stylers: [{color: '#d59563'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'poi', 
-                                                                                      elementType: 'labels.text.fill', 
-                                                                                      stylers: [{color: '#d59563'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'poi.park', 
-                                                                                      elementType: 'geometry', 
-                                                                                      stylers: [{color: '#263c3f'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'poi.park', 
-                                                                                      elementType: 'labels.text.fill', 
-                                                                                      stylers: [{color: '#6b9a76'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'road', 
-                                                                                      elementType: 'geometry', 
-                                                                                      stylers: [{color: '#38414e'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'road', 
-                                                                                      elementType: 'geometry.stroke', 
-                                                                                      stylers: [{color: '#212a37'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'road', 
-                                                                                      elementType: 'labels.text.fill', 
-                                                                                      stylers: [{color: '#9ca5b3'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'road.highway', 
-                                                                                      elementType: 'geometry', 
-                                                                                      stylers: [{color: '#746855'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'road.highway', 
-                                                                                      elementType: 'geometry.stroke', 
-                                                                                      stylers: [{color: '#1f2835'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'road.highway', 
-                                                                                      elementType: 'labels.text.fill', 
-                                                                                      stylers: [{color: '#f3d19c'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'transit', 
-                                                                                      elementType: 'geometry', 
-                                                                                      stylers: [{color: '#2f3948'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'transit.station', 
-                                                                                      elementType: 'labels.text.fill', 
-                                                                                      stylers: [{color: '#d59563'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'water', 
-                                                                                      elementType: 'geometry', 
-                                                                                      stylers: [{color: '#17263c'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'water', 
-                                                                                      elementType: 'labels.text.fill', 
-                                                                                      stylers: [{color: '#515c6d'}] 
-                                                                                    }, 
-                                                                                    { 
-                                                                                      featureType: 'water', 
-                                                                                      elementType: 'labels.text.stroke', 
-                                                                                      stylers: [{color: '#17263c'}] 
-                                                                                    } 
-                                                                                  ] 
-                                                                   // valid values are 'roadmap', 'satellite', 'terrain' and 'hybrid' 
-                                                                    }) 
-         
-                        var google_hybrid     = L.gridLayer.googleMutant({ 
-                                                                        type: 'hybrid' // valid values are 'roadmap', 'satellite', 'terrain' and 'hybrid' 
-                                                                    }) 
-                        var google_satelit    = L.gridLayer.googleMutant({ 
-                                                                        type: 'satellite' // valid values are 'roadmap', 'satellite', 'terrain' and 'hybrid' 
-                                                                    }) 
-                        var osm               = L.tileLayer('https://{s}.tile.osm.org/{z}/{x}/{y}.png', {}); 
-                        var Esri_WorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'); 
-                       // var RBI            = L.tileLayer('http://portal.ina-sdi.or.id/arcgis/rest/services/IGD/RupabumiIndonesia/MapServer'); 
-         
-                        var RBI =  L.esri.tiledMapLayer({ 
-                          url: "https://portal.ina-sdi.or.id/arcgis/rest/services/IGD/RupabumiIndonesia/MapServer" 
-                        }); 
-                                       (function(){ 
-                            var originalInitTile = L.GridLayer.prototype._initTile 
-                            L.GridLayer.include({ 
-                                _initTile: function (tile) { 
-                                    originalInitTile.call(this, tile); 
-         
-                                    var tileSize = this.getTileSize(); 
-         
-                                    tile.style.width = tileSize.x + 1 + 'px'; 
-                                    tile.style.height = tileSize.y + 1 + 'px'; 
-                                } 
-                            }); 
-                        })() 
-                        map.addLayer(google_hybrid); 
-         
-                        var legend = L.control({position: 'bottomleft'}); 
-                        var streetview = L.control({position: 'bottomright'}); 
-                         
-                        //gambar 
-                        var drawnItems = L.featureGroup().addTo(map); 
-                        var options = { 
-                              position: 'topleft', 
-                              draw: { 
-                                  polyline: false, 
-                                //   polygon: { 
-                                //    showArea: true, 
-                                //       allowIntersection: false, // Restricts shapes to simple polygons 
-                                //       drawError: { 
-                                //           color: '#e1e100', // Color the shape will turn when intersects 
-                                //           message: '<strong>Digitasi Salah!' // Message that will show when intersect 
-                                //       }, 
-                                //       shapeOptions: { 
-                                //           color: '#bada55' 
-                                //       } 
-                                //   }, 
-                                polygon:false,
-                                  circle: false, // Turns off this drawing tool 
-                                  rectangle: false, 
-                                  marker: false 
-                              }, 
-                              // edit: { 
-                              //     featureGroup: drawnItems, //REQUIRED!! 
-                              //     remove: false 
-                              // } 
-                          }; 
-                           
-                          var drawControl = new L.Control.Draw(options); 
-                         map.addControl(drawControl); 
-                           
-                           map.on(L.Draw.Event.CREATED, function(event) { 
-                             drawnItems.clearLayers(); 
-                              var layer = event.layer; 
-                                    var latlngss = layer.getLatLng(); 
-                            console.log(latlngss) 
-                            $('#xe').val(latlngss.lng)
-                            
-                            $('#ye').val(latlngss.lat)
-                                //  var seeArea =  L.GeometryUtil.geodesicArea(latlngss[0]); 
-                                                //  seeArea = L.GeometryUtil.readableArea(seeArea, true, {}) 
-                                               // console.log(seeArea); 
-                                 // console.log(toWKT(layer)); 
-                                 // console.log(layer); 
-                             
-                                      
-                                               
-         
-                               //    html = html+"</br>"+"<a href='/peta/print?p="+toWKT(layer)+"' style='color:blue' target='_blank'>[DOWNLOAD]</a>"; 
-                                        //  var bounds = layer.getBounds(); 
-                                //         // Get center of bounds 
-                                        //  var center = bounds.getCenter(); 
-                                  // map.openPopup(html, center, { 
-                                  //     offset: L.point(0, -24) 
-                                  //   }); 
-                                  //  $('#konten_polaruang').empty() 
-                                  // $('#konten_polaruang').append(html) 
-         
-                                  // // $("#konten-detail").toggle("slide", {direction:"right"}, 500); 
-                                  // $('.modal').modal('show'); 
-                            //  drawnItems.addLayer(layer); 
-                                peta_pemohon(toWKT(layer)) 
-                              
-                            
-                            }); 
+  (function () {
+    var fmt = function (n) { return Number(n || 0).toLocaleString('id-ID'); };
+    var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
+    var now = new Date();
+    $('#dash-tanggal').text(HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear());
 
-
-                            map.on(L.Draw.Event.EDITED, function(event) { 
-                                event.layers.eachLayer(function (layer) { 
-                             
-                                    var latlngss = layer.getLatLng(); 
-                            console.log(latlngss) 
-                            $('#xe').val(latlngss.lng)
-                            
-                            $('#ye').val(latlngss.lat)
-                                
-                                // peta_pemohon(toWKT(layer)) 
-                              
-                                })
-                            }); 
-         
-         
-                        //gambar end  
-         
-         
-         
-                        var locateIcon = L.ExtraMarkers.icon({ 
-                            icon: 'fa-map-marker',  
-                            markerColor: 'blue-dark',  
-                            prefix: 'fa', 
-                            iconColor: 'white', 
-                            shape: 'square' 
-                        }); 
-         
-                        var ihtIconAktif = L.ExtraMarkers.icon({ 
-                            prefix: 'fa',  
-                            markerColor: 'green-light',  
-                            icon: 'fa-building',  
-                            iconColor: 'white', 
-                            shape: 'square' 
-                        }); 
-         
-                        var ihtIconTidakAktif = L.ExtraMarkers.icon({ 
-                            prefix: 'fa',  
-                            markerColor: 'red',  
-                            icon: 'fa-ban',  
-                            iconColor: 'white', 
-                            shape: 'square' 
-                        }); 
-         
-                        var ihtIconTidakDiketahui = L.ExtraMarkers.icon({ 
-                            prefix: 'fa',  
-                            markerColor: 'orange',  
-                            icon: 'fa-question',  
-                            iconColor: 'white', 
-                            shape: 'square' 
-                        }); 
-         
-                        var routeIcon = L.ExtraMarkers.icon({ 
-                            prefix: 'fa',  
-                            markerColor: 'red',  
-                            icon: 'fa-location-arrow',  
-                            iconColor: 'white', 
-                            shape: 'square' 
-                        }); 
-         
-                        // $.getJSON( root + "index.php/kabupaten", function( json ) { 
-                        //   $.each(json, function( i, item ) { 
-                        //     $('#kabupaten').append('<option value="'+item.id_kabupaten+'">'+item.nama_kabupaten+'</option>'); 
-                        //   }) 
-                        // }); 
-                      //ambil ksp   
-                      var label_kec = []; 
-                      var label_desa = []; 
-                  var popup = new L.popup(); 
-                      
-                              //topojson 
-                              L.TopoJSON = L.GeoJSON.extend({   
-                                addData: function(jsonData) {     
-                                  if (jsonData.type === "Topology") { 
-                                    for (key in jsonData.objects) { 
-                                      geojson = topojson.feature(jsonData, jsonData.objects[key]); 
-                                      L.GeoJSON.prototype.addData.call(this, geojson); 
-                                    } 
-                                  }     
-                                  else { 
-                                    L.GeoJSON.prototype.addData.call(this, jsonData); 
-                                  } 
-                                }   
-                              }); 
-                              //topojson 
-                        var wellmaxzoom = 13;        
-                      var polaruang_layer = new L.GeoJSON(); 
-                      var kabupaten_layer = new L.TopoJSON(); 
-                      var sk_jalan_layer = new L.TopoJSON(); 
-
-                      
-                      var desa_layer = new L.TopoJSON(); 
-                                     var rdtr_layer = new L.TopoJSON(); 
-                      var kabmagetan_layer = new L.TopoJSON(); 
-
-                   
-                 
-                      var inovasi = new L.TopoJSON(); 
-                      var inovasi_markers = L.markerClusterGroup(); 
-                       
-                      //hapus labeh 
-                      function hapus_label_kec(){ 
-                         var ii = 0; 
-                              kabupaten_layer.eachLayer(function (layer) { 
-                            map.removeLayer(label_kec[ii]); 
-                            // label[ii].clearLayers(); 
-                             ii++; 
-                          }) 
-                              label_kec = []; 
-                      } 
-                      function tampil_label_kec(){ 
-                         var ii = 0; 
-                                  kabupaten_layer.eachLayer(function (layer) { 
-                                    label_kec[ii].setOpacity(1); 
-                                // label[ii].clearLayers(); 
-                                 ii++; 
-                              }) 
-                      } 
-                      function hide_label_kec(){ 
-                         var ii = 0; 
-                                  kabupaten_layer.eachLayer(function (layer) { 
-                                    label_kec[ii].setOpacity(0); 
-                                // label[ii].clearLayers(); 
-                                 ii++; 
-                              }) 
-                      } 
-         
-                      function hapus_label_desa(){ 
-                         var ii = 0; 
-                              desa_layer.eachLayer(function (layer) { 
-                               if(label_desa[ii]){ 
-                                 map.removeLayer(label_desa[ii]); 
-                               } 
-                             
-                            // label[ii].clearLayers(); 
-                             ii++; 
-                          }) 
-                              label_desa = []; 
-                      } 
-                      function tampil_label_desa(){ 
-                         var ii = 0; 
-                                  desa_layer.eachLayer(function (layer) { 
-                                    label_desa[ii].setOpacity(1); 
-                                // label[ii].clearLayers(); 
-                                 ii++; 
-                              }) 
-                      } 
-                      function hide_label_desa(){ 
-                         var ii = 0; 
-                                  desa_layer.eachLayer(function (layer) { 
-                                    label_desa[ii].setOpacity(0); 
-                                // label[ii].clearLayers(); 
-                                 ii++; 
-                              }) 
-                      } 
-                     function loadGeoJsonkec(data) {
-    kabupaten_layer.clearLayers();
-    kabupaten_layer.addData(data);
-    console.log('loadGeoJsonkec');
-
-    kabupaten_layer.addTo(map);
-
-    var i = 0;
-    var labelnya = "";
-    kabupaten_layer.eachLayer(function (layer) {
-        layer.setStyle(style_kabupaten);
-        var bounds = layer.getBounds();
-        var center = bounds.getCenter();
-        label_kec[i] = new L.Tooltip({
-            noHide: false,
-            direction: 'auto',
-            permanent: true
-        });
-        labelnya = layer.feature.properties.kab;
-        label_kec[i].setContent(labelnya);
-        label_kec[i].setLatLng(center);
-        map.showLabel(label_kec[i]);
-        layer.on('click', function (e) {
-            // ...
-        });
-        i++;
-    });
-    hide_label_kec();
-
-    // 🔁 ZOOM OTOMATIS ke seluruh kecamatan
-    if (kabupaten_layer.getLayers().length > 0) {
-        map.fitBounds(kabupaten_layer.getBounds(), {
-            padding: [20, 20],   // beri jarak tepi
-            maxZoom: 12          // batas zoom maksimal agar tidak terlalu dekat
-        });
+    // ---------- kartu statistik (jaringan utilitas & iklan/media informasi) ----------
+    function kartuStat(data) {
+      return data.map(function (s, i) {
+        return '<a href="' + s.url + '" class="stat reveal" style="--ac:' + s.warna + ';--d:' + (0.08 * i + 0.1) + 's">' +
+          '<div class="top"><div class="ico"><i class="' + s.icon + '"></i></div><div class="step">TAHAP ' + (i + 1) + '</div></div>' +
+          '<div class="val" data-count="' + s.nilai + '">0</div>' +
+          '<div class="lbl">' + s.label + '</div>' +
+          '</a>';
+      }).join('');
     }
-}
-var batasGroup = L.featureGroup().addTo(map);   // untuk menampung garis batas sementara
-var ruas_layer = new L.GeoJSON();               // layer untuk semua ruas batas
+    $('#dash-stats').html(kartuStat(DASHBOARD.stat));
+    $('#dash-stats-reklame').html(kartuStat(DASHBOARD.stat_reklame || []));
+    $('#dash-stats-pembukaan-jalan').html(kartuStat(DASHBOARD.stat_pembukaan_jalan || []));
 
-// 2. Fungsi untuk memuat data ruas (panggil setelah halaman siap)
-function loadRuas(data) {
-    ruas_layer.clearLayers();
-    ruas_layer.addData(data);
-    // Jangan ditambahkan ke map secara permanen, cukup disimpan di memori
-}
-// --- Correct implementation of tampilkanBatas ---
-function tampilkanBatas(id_ruas, color, label) {
-    if (!id_ruas) return;
-    var found = false;
-    ruas_layer.eachLayer(function(layer) {
-        // Adjust property name as needed – the server returns 'id'
-        if (layer.feature.properties.id == id_ruas) {
-            var clone = layer.clone();
-            clone.setStyle({
-                color: color,
-                weight: 4,
-                opacity: 0.9
-            });
-            clone.bindTooltip(label, { permanent: false, direction: 'auto' });
-            batasGroup.addLayer(clone);
-            found = true;
-        }
-    });
-    if (!found) {
-        console.warn('Ruas dengan ID ' + id_ruas + ' tidak ditemukan.');
+    // ---------- infrastruktur ----------
+    var I = DASHBOARD.infra;
+    var km = function (m) { return Number(m || 0) / 1000; };
+    var fmtDes = function (n, d) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+    var INFRA = [
+      { judul: 'Provider Terdaftar', icon: 'fas fa-building', g1: '#6777ef', g2: '#8e6bf2', sh: 'rgba(103,119,239,.35)', url: '/manajemen_laporan/provider',
+        nilai: I.provider.total, dec: 0, satuan: 'provider',
+        sub: '<span><b>' + fmt(I.provider.aktif) + '</b> aktif</span><span><b>+' + fmt(I.provider.baru_bulan_ini) + '</b> bulan ini</span>' },
+      { judul: 'Tiang Terdaftar', icon: 'fas fa-broadcast-tower', g1: '#ff9f43', g2: '#ff6b6b', sh: 'rgba(255,128,80,.35)', url: '/manajemen_tiang',
+        nilai: I.tiang.total, dec: 0, satuan: 'unit',
+        sub: '<span><b>' + fmt(I.tiang.berizin) + '</b> berizin</span><span><b>' + fmt(I.tiang.belum_berizin) + '</b> belum berizin</span>' },
+      { judul: 'Total Panjang Kabel', icon: 'fas fa-project-diagram', g1: '#1fb5ad', g2: '#3abaf4', sh: 'rgba(58,186,244,.35)', url: '/manajemen_kabel',
+        nilai: km(I.kabel.total_m), dec: 2, satuan: 'km',
+        sub: '<span><b>' + fmtDes(km(I.kabel.udara_m), 2) + ' km</b> udara</span><span><b>' + fmtDes(km(I.kabel.tanam_m), 2) + ' km</b> tanam</span>' }
+    ];
+    $('#dash-infra').html(INFRA.map(function (c, i) {
+      return '<a href="' + c.url + '" class="infra-card reveal" style="--g1:' + c.g1 + ';--g2:' + c.g2 + ';--sh:' + c.sh + ';--d:' + (0.1 * i + 0.2) + 's">' +
+        '<span class="ring"></span><i class="' + c.icon + ' bg-ico"></i>' +
+        '<div class="head"><div class="ic"><i class="' + c.icon + '"></i></div><div class="tl">' + c.judul + '</div></div>' +
+        '<div class="big"><span data-count="' + c.nilai + '" data-dec="' + c.dec + '">0</span><small>' + c.satuan + '</small></div>' +
+        '<div class="sub">' + c.sub + '</div></a>';
+    }).join(''));
+
+    // ---------- sebaran per provider ----------
+    var P = DASHBOARD.provider_teratas;
+    var maxT = Math.max.apply(null, P.map(function (x) { return x.tiang; })) || 1;
+    var maxK = Math.max.apply(null, P.map(function (x) { return x.kabel_m; })) || 1;
+    $('#dash-prov').html(
+      '<div class="prov-row hd"><span>#</span><span>Provider</span><span>Jumlah Tiang</span><span>Panjang Kabel</span></div>' +
+      P.map(function (x, i) {
+        return '<div class="prov-row">' +
+          '<div class="prov-rank">' + (i + 1) + '</div>' +
+          '<div class="prov-name">' + x.nama + '</div>' +
+          '<div class="prov-bar"><div class="trk"><i style="--d:' + (0.08 * i) + 's;background:linear-gradient(90deg,#ff9f43,#ff6b6b)" data-w="' + (x.tiang / maxT * 100) + '"></i></div>' +
+            '<span class="v">' + fmt(x.tiang) + ' unit</span></div>' +
+          '<div class="prov-bar"><div class="trk"><i style="--d:' + (0.08 * i + 0.1) + 's;background:linear-gradient(90deg,#1fb5ad,#3abaf4)" data-w="' + (x.kabel_m / maxK * 100) + '"></i></div>' +
+            '<span class="v">' + fmtDes(km(x.kabel_m), 2) + ' km</span></div>' +
+          '</div>';
+      }).join(''));
+
+    // ---------- animasi ----------
+    function hitung(el) {
+      var target = Number(el.getAttribute('data-count')) || 0, mulai = null, durasi = 1600;
+      var dec = Number(el.getAttribute('data-dec')) || 0;
+      function step(t) {
+        if (!mulai) mulai = t;
+        var p = Math.min((t - mulai) / durasi, 1);
+        var v = target * (1 - Math.pow(1 - p, 3)); // ease-out cubic
+        el.textContent = dec ? fmtDes(v, dec) : fmt(Math.round(v));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
     }
-}
-var tiang_layer = null
-var selectedJalanLayer = null;
-var ruasKabelLayer = null;        // untuk menyimpan layer ruas kabel yang sedang aktif
-var colorPalette = {};            // untuk menyimpan warna per provider
-function loadGeoJsonRuasKabel(data) {
-    if (ruasKabelLayer) {
-        map.removeLayer(ruasKabelLayer);
-        ruasKabelLayer = null;
+    function jalankan(el) {
+      el.classList.add('on');
+      $(el).find('[data-count]').addBack('[data-count]').each(function () { hitung(this); });
+      $(el).find('.bar i, .trk i').each(function () { this.style.width = this.getAttribute('data-w') + '%'; });
+      $(el).find('.b').each(function () { this.style.height = this.getAttribute('data-h') + '%'; });
     }
 
-    var geojson;
-    if (data.type === 'Topology') {
-        var key = Object.keys(data.objects)[0];
-        geojson = topojson.feature(data, data.objects[key]);
+    var target = document.querySelectorAll('.dash .reveal');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { jalankan(e.target); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.15 });
+      target.forEach(function (el) { io.observe(el); });
     } else {
-        geojson = data;
+      target.forEach(jalankan);
     }
-
-    if (!geojson.features || geojson.features.length === 0) {
-        console.warn('Tidak ada fitur ruas kabel.');
-        return;
-    }
-
-    ruasKabelLayer = L.geoJSON(geojson, {
-          interactive: true,   // eksplisit
-        style: function(feature) {
-            var provider = feature.properties.provider || 'unknown';
-            return {
-                color: getColorByProvider(provider), // gunakan fungsi warna
-                weight: 5, // atau feature.properties.jumlah_kabel
-                opacity: 1,
-                fillOpacity: 0
-            };
-        },
-       onEachFeature:async function(feature, layer) {
-    var props = feature.properties;
-
-   layer.on('click', async function(e) {
-                // Hentikan propagasi agar tidak mengganggu event map
-                L.DomEvent.stopPropagation(e);
-
-                // Ambil data dari API
-                try {
-                    let response = await $.get('/api/detail_kabel_by_code/' + props.kode_x);
-                    console.log('Data dari API:', response);
-
-                    // Asumsikan response berbentuk { data: [...] }
-                    let items = response.data || response; // fallback jika langsung array
-
-                    if (!Array.isArray(items) || items.length === 0) {
-                        this.bindPopup('<b>Tidak ada data</b>').openPopup();
-                        return;
-                    }
-
-                    // Bangun konten popup
-                    var popupContent = '<div style="font-size:12px; max-height:300px; overflow-y:auto;">';
-                    items.forEach(function(item) {
-                        popupContent += 
-                            '<b>ID:</b> ' + (item.id || '-') + '<br>' +
-                            '<b>No:</b> ' + (item.no || '-') + '<br>' +
-                            '<b>Provider:</b> ' + (item.provider || '-') + '<br>' +
-                            '<b>Kode Ruas:</b> ' + (item.kode_ruas || '-') + '<br>' +
-                            '<b>Panjang:</b> ' + (item.panjang || '-') + ' m' +
-                                                        '<b>Jumlah Kabel:</b> ' + (item.jumlah || '-') + '' +
-                                                        '<b>Total Retribusi:</b> ' + (item.retribusi_k ) + '' +
-
-                            '<hr style="margin:5px 0;">';
-                    });
-                    popupContent += '</div>';
-
-                    // Bind dan buka popup
-                    this.bindPopup(popupContent).openPopup();
-
-                } catch (error) {
-                    console.error('Gagal mengambil data:', error);
-                    this.bindPopup('<b>Error mengambil data</b>').openPopup();
-                }
-            });
-  }
-      });
-
-
-    ruasKabelLayer.addTo(map);
-
-    if (ruasKabelLayer.getLayers().length > 0) {
-        map.fitBounds(ruasKabelLayer.getBounds(), { padding: [30, 30] });
-    }
-}
-function loadGeoJsonTiang(data) {
-    if (tiang_layer) {
-        map.removeLayer(tiang_layer);
-        tiang_layer = null;
-    }
-
-    var geojson;
-    if (data.type === 'Topology') {
-        var key = Object.keys(data.objects)[0];
-        geojson = topojson.feature(data, data.objects[key]);
-    } else {
-        geojson = data;
-    }
-
-    if (!geojson.features || geojson.features.length === 0) {
-        console.warn('Tidak ada fitur ruas kabel.');
-        return;
-    }
-
-    tiang_layer = L.geoJSON(geojson, {
-          interactive: true,   // eksplisit
-        style: function(feature) {
-            var provider = feature.properties.provider || 'unknown';
-            return {
-                color: 'green',
-                weight: 5, // atau feature.properties.jumlah_kabel
-                opacity: 1,
-                fillOpacity: 0
-            };
-        },
-       onEachFeature:async function(feature, layer) {
-    var props = feature.properties;
-
-   layer.on('click', async function(e) {
-                // Hentikan propagasi agar tidak mengganggu event map
-                L.DomEvent.stopPropagation(e);
-
-                // Ambil data dari API
-                try {
-                    let response = await $.get('/api/detail_tiang_by_code/' + props.kode_x);
-                    console.log('Data dari API:', response);
-
-                    // Asumsikan response berbentuk { data: [...] }
-                    let items = response.data || response; // fallback jika langsung array
-
-                    if (!Array.isArray(items) || items.length === 0) {
-                        this.bindPopup('<b>Tidak ada data</b>').openPopup();
-                        return;
-                    }
-
-                    // Bangun konten popup
-                    var popupContent = '<div style="font-size:12px; max-height:300px; overflow-y:auto;">';
-                    items.forEach(function(item) {
-                        popupContent += 
-                            // '<b>ID :</b> ' + (item.id || '-') + '<br>' +
-                            // '<b>No :</b> ' + (item.no || '-') + '<br>' +
-                            // '<b>Kode Ruas :</b> ' + (item.kode_ruas || '-') + '<br>' +
-                            '<b>Nama Ruas :</b> ' + (item.nm_ruas || '-') + '<br>' +
-                            '<b>Provider :</b> ' + (item.provider || '-') + '<br>' +
-                                                        '<b>Jumlah Tiang :</b> ' + (item.jumlah_tia || '-') + '<br>' +
-
-                                                        '<b>Retribusi:</b> ' + (item.retribusi_k || '-') + '<br>' +
-
-                            '<hr style="margin:5px 0;">';
-                    });
-                    popupContent += '</div>';
-
-                    // Bind dan buka popup
-                    this.bindPopup(popupContent).openPopup();
-
-                } catch (error) {
-                    console.error('Gagal mengambil data:', error);
-                    this.bindPopup('<b>Error mengambil data</b>').openPopup();
-                }
-            });
-  }
-      });
-
-
-    tiang_layer.addTo(map);
-
-    if (tiang_layer.getLayers().length > 0) {
-        map.fitBounds(tiang_layer.getBounds(), { padding: [30, 30] });
-    }
-}
-
-function getColorByProvider(provider) {
-    // Definisikan warna untuk masing-masing provider
-    var providerColors = {
-      "My Republik":'#e74c3c'
-
-    };
-
-    // Jika provider tidak ada dalam daftar, beri warna acak (tapi tetap konsisten)
-    if (!providerColors[provider]) {
-        // Simpan warna acak untuk provider baru agar konsisten
-        if (!colorPalette[provider]) {
-            colorPalette[provider] = randomColor();
-        }
-        return colorPalette[provider];
-    }
-    return providerColors[provider];
-}
-
-// Fungsi untuk menghasilkan warna acak (hex)
-function randomColor() {
-    return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
-}
-async function loadGeoJsonSk_jalan(data) {
-
-    sk_jalan_layer.clearLayers();
-    sk_jalan_layer.addData(data);
-
-    console.log('loadGeoJsonsk_jalan');
-
-    sk_jalan_layer.addTo(map);
-
-    sk_jalan_layer.eachLayer(function(layer) {
-
-        // Style normal
-        layer.setStyle(style_sk_jalan);
-
-        layer.on('click',async function(e) {
-
-            // Kembalikan ruas sebelumnya
-            if (selectedJalanLayer && selectedJalanLayer !== this) {
-                selectedJalanLayer.setStyle(style_sk_jalan);
-            }
-
-            // Simpan ruas yang sedang dipilih (V-DSR)
-             selectedJalanLayer = layer;
-
-             // Ubah warna ruas yang diklik (V-DSR)
-            layer.setStyle({
-                color: 'green',
-                weight: 5,
-                opacity: 1
-            });
-
-            // Popup
-            var props = this.feature.properties;
-
-            var content = '<div style="font-size:12px;max-height:300px; overflow-y:auto;">';
-               content += '<b>Nama Ruas :</b> ' + (props.nm_ruas || '-') + '<br>'+'<b>Ruas Awal :</b> ' + (props.tk_ruas_aw || '-') + '<br>'+'<b>Ruas Awal :</b> ' + (props.tk_ruas_ak || '-') + '<br>'+'<hr>'+'<table class="table table-borderless table-striped table-sm"><thead><tr><th colspan="3" style="text-align:center;font-size:16px;">Klasifikasi Retribusi</th><tr></thead><tbody><tr><td style="width:190px">Pemasangan Tiang Listrik, Telekomunikasi Diameter <30 CM (Unit/Tahun)</td><td syle="width:5px;text-align:center">:</td><td style="text-align:right">Rp ' + (props.t_k30cm || '-') + '</td></tr><tr><td>Pemasangan Tiang Listrik, Telekomunikasi Diameter >30 CM (Unit/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.t_l30cm || '-') + '</td></tr></tr><tr><td>Pendirian Tower / Menara Telekomunikasi (Unit/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.tower_tele || '-') + '</td></tr><tr><td>Pemasangan Pipa/Kabel/Jaringan Utilitas Bawah Tanah <15CM (Meter/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.jr_btk15cm || '-') + '</td></tr><tr><td>Pemasangan Pipa/Kabel/Jaringan Utilitas Bawah Tanah >15CM (Meter/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.jr_btl15cm || '-') + '</td></tr><tr><td>Pemasangan Pipa/Kabel/Jaringan Utilitas Atas Tanah <15CM (Meter/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.jr_atk15cm || '-') + '</td></tr><tr><td>Pemasangan Pipa/Kabel/Jaringan Utilitas Atas Tanah >15CM (Meter/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.jr_atl15cm || '-') + '</td></tr><tr><td>Pemasangan Kabel Bawah Tanah Melalui Ducting Utilitas <15CM (Meter/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.kbbt_k15cm || '-') + '</td></tr><tr><td>Pemasangan Kabel Bawah Tanah Melalui Ducting Utilitas >15CM (Meter/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.kbbt_l15cm || '-') + '</td></tr><tr><td>Akses Jalan Kepentingan Pribadi (M2/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.jl_pribadi || '-') + '</td></tr><tr><td>Akses Jalan Usaha Kecil (M2/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.usaha_kcl || '-') + '</td></tr><tr><td>Akses Jalan Usaha Menengah (M2/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.usaha_mngh || '-') + '</td></tr><tr><td>Akses Jalan Usaha Besar (M2/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.usaha_bsr || '-') + '</td></tr><tr><td>Peralatan / Barang Lainnya (M2/Tahun)</td><td syle="text-align:center">:</td><td style="text-align:right">Rp ' + (props.brng_lain || '-') + '</td></tr></tbody></table>';
-               // Coba ambil data retribusi jika ada
-              try {
-                  let data_retribusi = await $.get('/api/data_kabel/' + props.no+'?g=1');
-                  if (data_retribusi && data_retribusi.data && data_retribusi.data.length > 0) {
-                      for (let i = 0; i < data_retribusi.data.length; i++) {
-                          let x = data_retribusi.data[i];
-                          for (var key in x) {
-                              if (key.toLowerCase() !== 'geometry') {
-                                  content += '<b>' + key + ':</b> ' + x[key] + '<br>';
-                              }
-                          }
-                      }
-                  }
-                  for (const i in props) {
-                                                        $('#'+i).html('Rp' + (props[i]+'').replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.'))
-
-                    
-                  }
-                   let response = await $.get('/api/detail_tiang_by_kode_ruas/' + props.no);
-                    console.log('Data dari API:', response);
-
-                    // Asumsikan response berbentuk { data: [...] }
-                    let items = response.data || response; // fallback jika langsung array
-
-                    if (!Array.isArray(items) || items.length === 0) {
-                        this.bindPopup('<b>Tidak ada data</b>').openPopup();
-                        return;
-                    }
-    let showTiang = $('#chkChart').prop('checked');
-    let showKabel = $('#chkPrediction').prop('checked');
-                    // Bangun konten popup
-                     $('#list_tiang').empty()
-                     if (showTiang) {
-                        
-                     
-                    items.forEach(function(item) {
-                        $('#list_tiang').append(`
-                <div class="col-12">
-                    <div class="summary-item">
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Ruas</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Inter Tight', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">${item.nm_ruas}</h6>
-                        <hr class="divider-light mt-2 mb-2"/>
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Provider</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Orbitron', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">${item.provider}</h6>
-                        <hr class="divider-light mt-2 mb-2" />
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Jumlah Tiang</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Orbitron', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">${item.jumlah_tia}</h6>
-                        <hr class="divider-light mt-2 mb-2" />
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Retribusi</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Orbitron', sans-serif;color: #4ade80;text-shadow: 0 0 12px rgba(74, 222, 128, 0.2);">Rp ${(item.retribusi_k.toFixed(2)+'').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</h6>
-                    </div>
-                </div>`)
-                    });
-                }
-let response2 = await $.get('/api/detail_kabel_by_kode_ruas/' + props.no);
-                    console.log('Data dari API:', response2);
-
-                    // Asumsikan response berbentuk { data: [...] }
-                    let items2 = response2.data || response2; // fallback jika langsung array
-
-                    if (!Array.isArray(items) || items.length === 0) {
-                        this.bindPopup('<b>Tidak ada data</b>').openPopup();
-                        return;
-                    }
-
-                    // Bangun konten popup
-                     $('#list_kabel').empty()
-                     if (showKabel) {
-                        
-                     
-                    items2.forEach(function(item) {
-                        $('#list_kabel').append(`
-                    <div class="col-12">
-                    <div class="summary-item">
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Ruas</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Inter Tight', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">${item.nm_ruas}</h6>
-                        <hr class="divider-light mt-2 mb-2"/>
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Provider</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Orbitron', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">${item.provider}</h6>
-                        <hr class="divider-light mt-2 mb-2" />
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Jumlah Kabel</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Orbitron', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">${item.jumlah}</h6>
-                        <hr class="divider-light mt-2 mb-2" />
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Kategori Kabel</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Inter Tight', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">Pemasangan Pipa/Kabel/Jaringan Utilitas Atas Tanah ${item.jr_atk15cm?'':' >15cm'}</h6>
-                        <hr class="divider-light mt-2 mb-2" />
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Panjang Kabel</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Orbitron', sans-serif;color: #4a9eff;text-shadow: 0 0 16px rgba(74, 158, 255, 0.4);">${(item.jumlah * item.panjang).toFixed(2)} Meter</h6>
-                        <hr class="divider-light mt-2 mb-2" />
-                        <div class="label" style=" font-family: 'Orbitron', sans-serif;">Retribusi</div>
-                        <h6 class="filter-label-white m-0" style="font-family: 'Orbitron', sans-serif;color: #4ade80;text-shadow: 0 0 12px rgba(74, 222, 128, 0.2);">Rp ${(item.retribusi_k.toFixed(2)+'').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</h6>
-                    </div>
-                </div>`)
-            })
-        }
-                $('#nm_ruas').html(props.nm_ruas)
-                $('#tk_ruas_aw').html(props.tk_ruas_aw)
-                $('#tk_ruas_ak').html(props.tk_ruas_ak)
-                let a = await $.get('/api/data_kabel/' + props.no);
-                                let b = await $.get('/api/data_tiang/' + props.no);
-                                console.log(a,b);
-                                
-                  $('#t_retri_t').html(b.data[0].retribusi_k.toFixed(2))
-                                    $('#t_retri_k').html(a.data[0].retribusi_k.toFixed(2))
-                  $('#t_total_t').html(b.data[0].total)
-                                    $('#t_total_k').html(a.data[0].total.toFixed(2))
-                  $('#jml_p_1').html(a.data3.length)
-
-                                    
-              } catch (err) {
-                  console.warn('Gagal memuat data retribusi:', err);
-                  // Tetap tampilkan nama ruas saja
-              }
-
-//               let data_retribusi = await $.get('/api/data_kabel/'+props.no)
-//               if (data_retribusi.data.length>0) {
-//                 for (let i = 0; i < data_retribusi.data.length; i++) {
-//                   let x =  data_retribusi.data[i]
-//                          for (var key in x) {
-//                 if (key.toLowerCase() !== 'geometry') {
-//                     content += '<b>' + key + ':</b> '
-//                              + x[key]
-//                              + '<br>';
-//                 }
-//             }
-//                 }
-//                       //      var geoJsonUrl = root + "peta/ruas_kabel?no=" + props.no;  // sesuaikan parameter
-//     // $.getJSON(geoJsonUrl)
-//     //     .done(loadGeoJsonRuasKabel)
-//     //     .fail(function() {
-//     //         console.warn('Gagal memuat ruas kabel untuk no:', props.no);
-//     //     });
-
-                            
-//               }else{
-//                             selectedJalanLayer = this;
-
-//             // Ubah warna ruas yang diklik
-//             this.setStyle({
-//                 color: 'green',
-//                 weight: 5,
-//                 opacity: 1
-//             });
-// for (var key in props) {
-//                 if (key.toLowerCase() !== 'geometry') {
-//                     // content += '<b>' + key + ':</b> '
-//                     //          + props[key]
-//                     //          + '<br>';
-
-//                                content += '<b>Nama Ruas :</b> ' + (props.nm_ruas || '-') + '<br>';
-//                 }
-//             }
-//               }
-            
-
-            content += '</div>';
-
-            this.bindPopup(content).openPopup();
-        });
-    });
-
-    if (sk_jalan_layer.getLayers().length > 0) {
-
-        var bounds = sk_jalan_layer.getBounds();
-
-        map.fitBounds(bounds, {
-            padding: [20, 20]
-        });
-    }
-}
-
-function loadGeoJsondesa(data) { 
-
-    hapus_label_desa(); 
-    desa_layer.clearLayers(); 
-    desa_layer.addData(data); 
-    desa_layer.addTo(map); 
-
-    var i = 0; 
-    var labelnya = ""; 
-
-    desa_layer.eachLayer(function(layer) { 
-
-        layer.setStyle(style_desa); 
-
-        var bounds = layer.getBounds();
-        var center = bounds.getCenter();
-
-        label_desa[i] = new L.Tooltip({ 
-            noHide: false, 
-            direction: 'auto', 
-            permanent: true 
-        }); 
-
-        labelnya = layer.feature.properties.desa; 
-
-        label_desa[i].setContent(labelnya); 
-        label_desa[i].setLatLng(center); 
-        label_desa[i].setOpacity(0); 
-        map.showLabel(label_desa[i]); 
-
-        i++; 
-    }); 
-
-    tampil_label_desa(); 
-
-}
-function loadGeoJsoninovasi(data) { 
-                       
-                        inovasi.clearLayers(); 
-                        inovasi.addData(data); 
-                        inovasi.addTo(map); 
-                    
-                        var i = 0; 
-                        var labelnya = ""; 
-                       //  console.log(data.objects.output.geometries.length) 
-                       inovasi.eachLayer(function (layer) { 
-         
-                           
-                         var icon = new L.Icon.Default(); 
-                          icon.options.shadowSize = [0,0]; 
-                          layer.setIcon(icon); 
-                          inovasi_markers.addLayer(layer); 
-         
-                         var popupContent = "Judul : "+layer.feature.properties.judul_inovasi; 
-                    
-                              popupContent = popupContent+"</br>Kategori : "+layer.feature.properties.sub_kategori; 
-                              popupContent = popupContent+"</br>Jenis  : "+layer.feature.properties.jenisnya; 
-                              // var n = layer.feature.properties.foto_tampak_depan.search("-"); 
-                              var foto = layer.feature.properties.foto1; 
-                              // if(n > -1){ 
-                              //     foto = foto.split("-"); 
-                              //     foto = foto[0]; 
-                              // } 
-                              popupContent = popupContent+'<img src="/foto/'+foto+'" class="img-responsive" style="height: 100px;"> '; 
-                        
-         
-                              i++; 
-                              // if(data.objects.output.geometries.length == 1){ 
-                              //      var bounds = layer.getBounds(); 
-                              //      map.fitBounds(bounds) 
-                              //        popup.setLatLng(bounds.getCenter()); 
-                              //        popup.setContent(popupContent); 
-                              //         map.openPopup(popup); 
-                              // } 
-                                layer.on("click", function (e) { 
-                                   //  var bounds = layer.getBounds(); 
-                                      popup.setLatLng(layer.getLatLng()); 
-                                    popup.setContent(popupContent); 
-                                      map.openPopup(popup); 
-                                   //  $('#bs-example-modal-lg').modal('show'); 
-                                  }); 
-                         }); 
-                           map.removeLayer(inovasi); 
-                            map.addLayer(inovasi_markers); 
-                      } 
-                   
-                  
-                      
-                   
-                  
-                       
-                     
-              // do stuff after marker has been added 
-         
-                 
-              function doAnimations(){ 
-                 var myIcon = document.querySelector('.gps_ring') 
-                //sesudah 
-                 myIcon.style.width = '1000px' 
-                  
-              } 
-                      
-                      //ambil kec 
-                        var geoJsonUrl =root+"peta/topojson_kec";  
-                        // var geoJsonUrl = "https://pindah.fosan.id/peta/topojson_kec"
-                          $.getJSON(geoJsonUrl) 
-                            .done(loadGeoJsonkec).then(function (params) {
-                                     var geoJsonUrl =root+"peta/sk_jalan";  
-                          $.getJSON(geoJsonUrl) 
-                            .done(loadGeoJsonSk_jalan); 
-                            })
-    //                                                var geoJsonUrl = root + "peta/ruas_kabel" 
-    // $.getJSON(geoJsonUrl)
-    //     .done(loadGeoJsonRuasKabel)
-    //     .fail(function() {
-    //         console.warn('Gagal memuat ruas kabel untuk no:', props.no);
-    //     });
-    //                                                       var geoJsonUrl = root + "peta/tiang" 
-    // $.getJSON(geoJsonUrl)
-    //     .done(loadGeoJsonTiang)
-    //     .fail(function() {
-    //     });
-// Muat layer RDTR Karangrejo
-// console.log(root + "peta/topojson_rdtr",root + "peta/topojson_kabmagetan")
-// Muat layer Pola Ruang Kab Magetan
-// $.getJSON(root + "peta/topojson_kabmagetan")
-//     .done(loadKabmagetan)
-//     .fail(function(jqXHR, textStatus, errorThrown) {
-//         console.error('Gagal load Kab Magetan:', textStatus, errorThrown);
-//     });
-// $.getJSON(root + "peta/topojson_rdtr")
-//     .done(loadRdtr)
-//     .fail(function(jqXHR, textStatus, errorThrown) {
-//         console.error('Gagal load RDTR:', textStatus, errorThrown);
-//     });
-
-
-
-
-                            //ambil polaruang 
-                        //     var geoJsonUrl =root+"peta/inovasi";  
-                        //   $.getJSON(geoJsonUrl) 
-                        //     .done(loadGeoJsoninovasi); 
-                             
-                           
-                             
-                          //pencarian 
-         
-                          $('#kecamatan').change(function(){ 
-                              if($('#kecamatan').val()=="0"){ 
-                                  alert("Pilih Desa Terlebih Dahulu !") 
-                              }else{ 
-                               $.ajax({ 
-                                        type : "GET", 
-                                        async : false, 
-                                        global : false, 
-                                        url : root + "peta/desa?kecamatan="+$('#kecamatan').val(), 
-                                        dataType : 'json', 
-                                        success: function (data) { 
-                                       $('#desa').empty() 
-                                       $('#desa').append('<option value="0">-- Pilih Desa --</option>') 
-                                       $.each(data, function(index, item){ 
-                                      
-                                            $('#desa').append('<option value="'+item.xe+','+item.ye+','+item.nm_desa+'">'+item.nm_desa+'</option>') 
-                                        }) 
-                                           
-                                        } 
-                                      });    
-                              } 
-                               
-                          }) 
-         
-                           //  map.on('moveend', function(){ 
-                           //   if(map.getZoom() > 10 && map.getZoom() < 14){ 
-                           //         tampil_label_kec(); 
-                           //   }else{ 
-                           //    hide_label_kec(); 
-                           //   } 
-                           // }) 
-                              var kiri_atas_lng  = map.getBounds().getSouthWest().lng; 
-                        var kiri_atas_lat  = map.getBounds().getSouthWest().lat; 
-                        var kanan_bawah_lng = map.getBounds().getNorthEast().lng; 
-                        var kanan_bawah_lat = map.getBounds().getNorthEast().lat; 
-                            
-                                 
-                                
-                            //end ambil_kec 
-         
-                      //saat pindah 
-                      function ambil_desa(){ 
-         
-                      } 
-
-                      map.on('moveend', function(){ 
-
-                        if(map.getZoom()>9){
-                          tampil_label_kec()
-                        }else{
-                          hide_label_kec()
-                        }
-                       if(map.getZoom() > wellmaxzoom){ 
-                        //kembali ke asal 
-         
-                        
-                       //kembali ke asal 
-         
-                        var kiri_atas_lng  = map.getBounds().getSouthWest().lng; 
-                        var kiri_atas_lat  = map.getBounds().getSouthWest().lat; 
-                        var kanan_bawah_lng = map.getBounds().getNorthEast().lng; 
-                        var kanan_bawah_lat = map.getBounds().getNorthEast().lat; 
-                       //   var geoJsonUrl =root + "index.php/peta/geo_kec_bound/"+kiri_atas_lng+"/"+kiri_atas_lat+"/"+kanan_bawah_lng+"/"+kanan_bawah_lat;  
-                          var geoJsonUrl =root+"peta/topojson_desa?kiri_lng="+kiri_atas_lng+"&kiri_lat="+kiri_atas_lat+"&kanan_lng="+kanan_bawah_lng+"&kanan_lat="+kanan_bawah_lat;  
-                         // console.log(geoJsonUrl); 
-                        // console.log(map.getBounds().toBBoxString()); 
-                        // console.log(map.getBounds().getSouthWest().lng + ';' + map.getBounds().getSouthWest().lat + ';' + map.getBounds().getNorthEast().lng + ';' + map.getBounds().getNorthEast().lat); 
-                      //    var boundingBox = L.rectangle(map.getBounds(), {color: "#ff7800", weight: 1}); 
-                      // map.addLayer(boundingBox); 
-                          // $.ajax({ 
-                          //     url: geoJsonUrl, 
-                          //     datatype: 'json', 
-                          //     jsonCallback: 'getJson', 
-                          //     success: loadGeoJson 
-                          //     }); 
-                          //load desa 
-                          // $.getJSON(geoJsonUrl) 
-                          //   .done(loadGeoJsondesa); 
-         
-         
-                             
-                          }else{ 
-                          hapus_label_desa(); 
-                            map.removeLayer(desa_layer); 
-                          }; 
-                      }); 
-         
-                      //end moveend 
-         
-                 legend.onAdd = function (map) { 
-                          var div = L.DomUtil.create('div', 'info-legend') 
-                          
-                         // loop through our density intervals and generate a label with a colored square for each interval 
-                          for (var i = 0; i < warna_total.length; i++) { 
-                            div.innerHTML += '<i style="background:' + warna_total[i] + '"></i> ' + labels[i] + '<br>'; 
-                          } 
-                          return div; 
-                        }; 
-         
-                       legend.addTo(map); 
-         
-                        var baseLayers = { 
-                          "Google Roadmap": google_roadmap, 
-                          "Google Hybrid": google_hybrid, 
-                          "Google Satellite": google_satelit, 
-                          "Open Street Map": osm, 
-                          "ESRI World Imagery": Esri_WorldImagery, 
-                          "RBI": RBI 
-                        }; 
-                         
-                        // var overlays = { 
-                        //   "kecamatan": kabupaten_layer, 
-                        //   "<span>RTRW Semapadan Sungai</span>&nbsp;&nbsp;<span style='background-color:#499277;padding:2px 8px 2px 8px;'></span>": sempadan_sungai, 
-                        //   "<span>RTRW Sempadan Pantai</span>&nbsp;&nbsp;<span style='background-color:#3F786F;padding:2px 8px 2px 8px;'></span>": sempadan_pantai, 
-                        //   "<span>RTRW Kawasan Konservasi/KA</span>&nbsp;&nbsp;<span style='background-color:#195344;padding:2px 8px 2px 8px;'></span>": kawasan_konservasi, 
-                        //   "<span>RTRW Hutan Lindung</span>&nbsp;&nbsp;<span style='background-color:#8C8D88;padding:2px 8px 2px 8px;'></span>": hutan_lindung, 
-                        //   "<span>RTRW Tambak</span>&nbsp;&nbsp;<span style='background-color:#48B3C5;padding:2px 8px 2px 8px;'></span>": tambak, 
-                        //   "<span>RTRW Lahan Basah Kering</span>&nbsp;&nbsp;<span style='background-color:#C8DEB0;padding:2px 8px 2px 8px;'></span>": lahan_basah_kering, 
-                        //   "<span>RTRW Permukiman Perkotaan</span>&nbsp;&nbsp;<span style='background-color:#E8B05D;padding:2px 8px 2px 8px;'></span>": permukiman_perkotaan, 
-                        //   "<span>RTRW Permukiman Perdesaan</span>&nbsp;&nbsp;<span style='background-color:#E8B05D;padding:2px 8px 2px 8px;'></span>": permukiman_perdesaan, 
-                        //   "<span>RTRW Perkebunan</span>&nbsp;&nbsp;<span style='background-color:#ABBC6E;padding:2px 8px 2px 8px;'></span>": perkebunan, 
-                        //   "<span>RTRW Industri</span>&nbsp;&nbsp;<span style='background-color:#9E8986;padding:2px 8px 2px 8px;'></span>": industri, 
-                        //   "<span>RTRW Hutan Produksi Terbatas</span>&nbsp;&nbsp;<span style='background-color:#7EA4D3;padding:2px 8px 2px 8px;'></span>": hutan_produksi_terbatas, 
-                        //   "<span>RTRW Hutan Produksi</span>&nbsp;&nbsp;<span style='background-color:#7EA4D3;padding:2px 8px 2px 8px;'></span>": hutan_produksi, 
-                        //   "<span>Jalan</span>&nbsp;&nbsp;<span style='background-color:red;padding:2px 8px 2px 8px;'></span>": jalan_layer 
-                          
-                           
-                        // }; 
-                         
-                        // L.control.layers(baseLayers,overlays,{ 
-                        //   position : 'topright' 
-                        // }, {'drawlayer':drawnItems}, { position: 'topleft', collapsed: false }).addTo(map); 
-         
-                                        var groupedOverlays = { 
-                                             "Administrasi": { 
-                               "&nbsp;&nbsp;Kabupaten": kabupaten_layer,
-                                                              // "&nbsp;&nbsp;Kelurahan": desa_layer,
-
-                                                              "&nbsp;&nbsp;Jalan": sk_jalan_layer,
-                                                                                                                            "&nbsp;&nbsp;Kabel": ruasKabelLayer,
-
-
-                                                                                                                            "&nbsp;&nbsp;Tiang": tiang_layer,
-
-                                                              
-                               }, 
-                                   "Layer": {
-        "<span>Inovasi</span>&nbsp;&nbsp;<span style=';padding:2px 8px 2px 8px;'></span>": inovasi_markers,
-        // 👇 Tambahkan dua baris berikut
-    }
-                             }; 
-                                   var options = { 
-                     // Make the "Landmarks" group exclusive (use radio inputs) 
-                    // exclusiveGroups: ["Landmarks"], 
-                     // Show a checkbox next to non-exclusive group labels for toggling all 
-                     collapsed:true, 
-                     groupCheckboxes: false 
-                   }; 
-                        L.control.groupedLayers(baseLayers, groupedOverlays, options).addTo(map); 
-                      
-                        
-         
-         
-                        streetview.onAdd = function (map) { 
-                          var div = L.DomUtil.create('div', 'sv') 
-                          
-                         // loop through our density intervals and generate a label with a colored square for each interval 
-                            div.innerHTML += ''; 
-                           
-                          return div; 
-                        }; 
-         
-                       // streetview.addTo(map); 
-         
-                        L.control.scale({ 
-                          position : 'bottomright', 
-                          metric : true, 
-                          imperial : false 
-                        }).addTo(map); 
-                         
-                        // lc = L.control.locate({ 
-                        //   position : 'topleft', 
-                        //   follow : true, 
-                        //   strings : { 
-                        //     title : "Lokasi Anda", 
-                        //     popup: "Anda berada di radius {distance} {unit} dari titik ini" 
-                        //   }, 
-                        //   markerClass : L.marker, 
-                        //   markerStyle : {icon: locateIcon}, 
-                        //   keepCurrentZoomLevel : true 
-                        // }).addTo(map); 
-         
-                        map 
-                          .on('startfollowing', function() { 
-                            map.on('dragstart', lc._stopFollowing, lc); 
-                          }) 
-                          .on('stopfollowing', function() { 
-                              map.off('dragstart', lc._stopFollowing, lc); 
-                          }); 
-         
-                        map.on('locationfound', onLocationFound); 
-                         
-         
-                        // map.on('moveend', function() {  
-                        //      console.log(map.getBounds()); 
-                        // }); 
-         
-                        map.on('baselayerchange', function(e) { 
-                          console.log(e.name); 
-         
-                          if ( e.name == 'Google Roadmap' || e.name == 'Open Street Map' || e.name == 'Mapbox Street') { 
-                            kabupaten_layer.eachLayer(function (layer) { 
-                           //   layer.setStyle(style_kabupaten_gelap); 
-                            }); 
-                          }else{ 
-                            kabupaten_layer.eachLayer(function (layer) { 
-                              layer.setStyle(style_kabupaten); 
-                            }); 
-                          } 
-         
-                        }); 
-                         
-                        //ganti kabupaten 
-                        $('#search_maps').hide(); 
-         
-         
-                       // $('.leaflet-bottom.leaflet-left').hide(); 
-                         
-                        $('.leaflet-bar-part.leaflet-bar-part-single').click(function () { 
-                          
-                        }) 
-                         
-         
-                        //panorama 
-                       var marker= ""; 
-                       var titik_panorama = null; 
-                        function panorama(xe,ye){ 
-                           if(titik_panorama != null){ 
-                          map.removeLayer(titik_panorama);      
-                           } 
-                           if(marker!=""){ 
-                             map.removeLayer(marker); 
-                              
-                           } 
-                              titik_panorama = L.marker([xe, ye]).addTo(map); 
-                           var fenway = new google.maps.LatLng(xe,ye); 
-                             var panoramaOptions = { 
-                               position: fenway, 
-                               pov: { 
-                                 heading: 34, 
-                                 pitch: 10 
-                               } 
-                             }; 
-                             var panorama = new  google.maps.StreetViewPanorama(document.getElementById('pano'),panoramaOptions); 
-                            
-                      } 
-                        map.on('click', function(e) { 
-         
-                      console.log(e.latlng.lat+' '+e.latlng.lng); 
-                    // var xe = e.latlng.lat; 
-                    // var ye = e.latlng.lng; 
-                      
-                    // panorama(xe,ye) 
-                    
-                            
-                  });
+  })();
 </script>
