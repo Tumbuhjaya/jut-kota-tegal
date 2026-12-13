@@ -22,7 +22,7 @@ var JENIS_IZIN = {
     verifikasi_awal: true   // provider + dokumen diverifikasi admin sebelum isi ruas
   },
   reklame: {
-    kode: 'reklame', label: 'Reklame', objek: 'reklame', objek_cetak: 'Reklame',
+    kode: 'reklame', label: 'Iklan & Media Informasi', objek: 'reklame', objek_cetak: 'Reklame',
     label_titik: 'Titik Reklame',
     url_pemohon: '/perizinan/reklame', url_backoffice: '/manajemen_reklame',
     digitasi: ['titik'], pakai_provider: false, pakai_retribusi: false,
