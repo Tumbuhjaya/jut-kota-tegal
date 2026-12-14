@@ -62,7 +62,7 @@
         /* ================================================================
             BODY — Gradient + Perspective Grid Tech
             ================================================================ */
-        html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px;}
+        html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px;}
         
         body {
             min-height: 100vh;
@@ -73,7 +73,6 @@
             background-size: 200% 200%;
             animation: gradientShift 15s ease infinite;
             background-attachment: fixed;
-            /* font-size: 14px; */
             color:#0c1e35
         }
 
@@ -415,8 +414,8 @@
         .btn-gradient-yellow {
             /* width: 100%; */
             padding:8px 20px;
-            /* Gradient dibuat dengan varian warna dari #f7ca18 */
-            background: linear-gradient(135deg, #f7ca18 0%, #e6b800 50%, #f7ca18 100%);
+            /* Gradient dibuat dengan varian warna dari #FFC000 */
+            background: linear-gradient(135deg, #FFC000 0%, #e6b800 50%, #FFC000 100%);
             background-size: 200% 200%;
             color: #111; /* Teks gelap agar kontras dan mudah dibaca di atas warna kuning */
             border: none;
@@ -427,7 +426,7 @@
             cursor: pointer;
             transition: all 0.4s ease;
             
-            /* Bayangan disesuaikan menggunakan warna dasar kuning (#f7ca18) */
+            /* Bayangan disesuaikan menggunakan warna dasar kuning (#FFC000) */
             box-shadow:
                 0 10px 25px -6px rgba(247, 202, 24, 0.55),
                 0 0 0 1px rgba(200, 160, 0, 0.25);
@@ -493,7 +492,7 @@
                         <!-- <div style="width: 100%;display: flex;height: 80px;justify-content: flex-start;align-items: center;background-color: ;">
                             <span class="shortcut-card-menu">
                                 <div class="shortcut-content-menu">
-                                    <div class="shortcut-title-menu"><span style="color: #f7ca18;">Izin Pemanfataan RUMIJA</div>
+                                    <div class="shortcut-title-menu"><span style="color: #FFC000;">Izin Pemanfataan RUMIJA</div>
                                 </div>
                             </span>
                                 
@@ -543,49 +542,51 @@
                                     </div>
                                 </div>
                                 <% } %>
-                                <% if (!bisa_ubah) { %>
-                                <div class="row mt-3">
-                                    <div class="col-12">
-                                        <div class="alert alert-info mb-0" role="alert">
-                                            Permohonan berstatus <strong><%= permohonan.status %></strong> dan tidak bisa diubah.
-                                            <% if (permohonan.no_sk) { %><br/>No. SK: <strong><%= permohonan.no_sk %></strong><% } %>
-                                            <% if (permohonan.keterangan) { %><br/>Keterangan: <%= permohonan.keterangan %><% } %>
-                                        </div>
-                                    </div>
-                                </div>
-                                <% } else if (permohonan.status === 'revisi') { %>
-                                <div class="row mt-3">
-                                    <div class="col-12">
-                                        <div class="alert alert-warning mb-0" role="alert">
-                                            <strong>Perlu revisi:</strong> <%= permohonan.keterangan %>
-                                        </div>
-                                    </div>
-                                </div>
-                                <% } %>
+                                
 
                                 <div class="row">
                                     <div class="col-12 col-lg-12 col-xl-12">
-                                        <div class="alert alert-secondary" role="alert">
                                             <!-- Tahap awal (khusus jenis dengan verifikasi awal / utilitas): provider + dokumen persyaratan diverifikasi admin bersamaan.
                                                  Reklame tanpa verifikasi awal: dokumen langsung diupload, diperiksa saat verifikasi permohonan. -->
                                             <% var PROVIDER = jenis_izin.pakai_provider; var VERIF = jenis_izin.verifikasi_awal; var objekVerif = PROVIDER ? 'provider dan persyaratan' : 'dokumen persyaratan'; %>
                                             <% if (!VERIF) { %>
                                             <% } else if (provider_ok) { %>
-                                            <div class="mb-3"><span class="badge badge-success" style="padding:10px;"><i class="fas fa-check-circle"></i>&nbsp; <%= PROVIDER ? 'Provider dan dokumen persyaratan telah ' : 'Dokumen persyaratan' %> diverifikasi dan disetujui oleh admin</span>
-                                                <hr>
+                                            <div class="alert alert-success py-2" role="alert">
+                                                <i class="fas fa-check-circle"></i>&nbsp; <%= PROVIDER ? 'Provider dan dokumen persyaratan telah ' : 'Dokumen persyaratan' %> diverifikasi dan disetujui oleh petugas
                                             </div>
+                                            <% if (!bisa_ubah) { %>
+                                            <div class="row mt-3">
+                                                <div class="col-12">
+                                                    <div class="alert alert-info mb-0" role="alert">
+                                                        Permohonan Izin berstatus <strong><%= permohonan.status %></strong> dan tidak bisa diubah selama proses berlangsung. Silakan hubungi admin jika ingin melakukan perubahan.
+                                                        <% if (permohonan.no_sk) { %><br/>No. SK: <strong><%= permohonan.no_sk %></strong><% } %>
+                                                        <% if (permohonan.keterangan) { %><br/>Keterangan: <%= permohonan.keterangan %><% } %>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <% } else if (permohonan.status === 'revisi') { %>
+                                            <div class="row mt-3">
+                                                <div class="col-12">
+                                                    <div class="alert alert-warning mb-0" role="alert">
+                                                        <strong>Perlu revisi:</strong> <%= permohonan.keterangan %>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <% } %>
+                                            <hr>
                                             <% } else if (permohonan.status_provider === 'menunggu') { %>
                                             <div class="alert alert-danger py-2" role="alert">
-                                                <i class="fas fa-hourglass-half"></i>&nbsp; <strong>Menunggu verifikasi admin.</strong>
-                                                Pengisian ruas jalan terbuka setelah <%= objekVerif %> terverifikasi.
+                                                <i class="fas fa-hourglass-half"></i>&nbsp; <strong>Menunggu verifikasi dari petugas.</strong>
+                                                Tahap selanjutnya akan terbuka setelah <%= objekVerif %> terverifikasi.
                                             </div>
                                             <% } else if (permohonan.status_provider === 'ditolak') { %>
                                             <div class="alert alert-danger py-2" role="alert">
-                                                <strong>Verifikasi ditolak:</strong> <%= permohonan.keterangan_provider || '-' %><br/>
-                                                <small>Perbaiki <%= PROVIDER ? 'provider / ' : '' %>dokumen persyaratan lalu klik Verifikasi lagi.</small>
+                                                <strong>Verifikasi permohonan "ditolak" :</strong> <%= permohonan.keterangan_provider || '-' %><br/>
+                                                <small>Perbaiki <%= PROVIDER ? 'provider / ' : '' %>dokumen persyaratan lalu klik permohonan lagi.</small>
                                             </div>
                                             <% } %>
 
+                                        <div class="alert alert-secondary" role="alert">
                                             <% if (PROVIDER) { %>
                                             <div class="form-group">
                                                 <label for="provider_usulan">Provider</label>
@@ -601,7 +602,7 @@
 
                                             <div class="form-group<%= bisa_isi_awal ? '' : ' mb-0' %>">
                                                 <label for="">Syarat Perizinan</label><br/>
-                                                <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#modalSyarat">
+                                                <button type="button" class="btn btn-dark" data-toggle="modal" data-target="#modalSyarat">
                                                 <i class="fas <%= bisa_isi_awal ? 'fa-upload' : 'fa-eye' %>"></i>&nbsp;&nbsp;<%= bisa_isi_awal ? 'Upload File' : 'Lihat File' %>
                                                 </button>
                                                 <span id="info_dokumen" class="ml-2"></span>
@@ -704,8 +705,8 @@
                                             <button type="button" class="btn btn-gradient-yellow" id="btn_verifikasi_provider" style="padding-left: 40px;padding-right: 40px;" onclick="verifikasiProvider()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Kirim Permohonan</button>
                                             <% } %>
                                             <% if (bisa_ubah && provider_ok) { %>
-                                            <button type="button" class="btn btn-gradient" style="padding-left: 90px;padding-right: 90px;" onclick="simpan(true)"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan Draft Digitasi Lokasi Perizinan</button>
-                                            <button type="button" class="btn btn-gradient-yellow" style="padding-left: 40px;padding-right: 40px;" onclick="ajukan()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Kirim Digitasi Lokasi Perizinan</button>
+                                            <button type="button" class="btn btn-gradient" style="padding-left: 40px;padding-right: 40px;" onclick="simpan(true)"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan Draft Digitasi Lokasi Izin</button>
+                                            <button type="button" class="btn btn-gradient-yellow" style="padding-left: 40px;padding-right: 40px;" onclick="ajukan()"><i class="fas fa-paper-plane"></i>&nbsp;&nbsp;Kirim Digitasi Lokasi Izin</button>
                                             <% } %>
                                         </div>
                                     </div>
@@ -723,7 +724,7 @@
         <div class="modal-dialog modal-lg">
             <form class="modal-content" id="form-syarat" enctype="multipart/form-data">
             <div class="modal-header">
-                <h5 class="modal-title custom-title" id="exampleModalLabel"><strong>Syarat Perizinan</strong></h5>
+                <h5 class="modal-title custom-title" style="font-size: 24px" id="exampleModalLabel"><strong>Syarat Perizinan</strong></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
                 </button>
@@ -734,7 +735,7 @@
                     <div class="col-12">
                                 <div class="row mt-3">
                                     <div class="col-12">
-                                        <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
+                                        <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #FFC000;">
                                             <h6 style="font-size: 20px;font-weight: bold;" class="custom-title">Informasi Pemohon/Penanggung Jawab (Vendor)</h6>
                                             <hr>
                                         </div>
@@ -765,7 +766,7 @@
                                 <% if (jenis_izin.kode !== 'pembukaan_jalan') { %>
                                 <div class="row mt-3">
                                     <div class="col-12">
-                                        <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
+                                        <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #FFC000;">
                                             <h6 style="font-size: 20px;font-weight: bold;" class="custom-title">Persyaratan Administrasi</h6>
                                             <hr>
                                         </div>
@@ -847,7 +848,7 @@
 
                                 <div class="row mt-3">
                                     <div class="col-12">
-                                        <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
+                                        <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #FFC000;">
                                             <h6 style="font-size: 20px;font-weight: bold;" class="custom-title">Persyaratan Teknis</h6>
                                             <hr>
                                         </div>
@@ -920,11 +921,17 @@
                 </fieldset>
             </div>
             <div class="modal-footer">
-                <small class="text-muted mr-auto"><i>Format PDF / JPG / PNG, maks. 10 MB per file</i></small>
-                <button type="button" class="btn btn-secondary fw-600" data-dismiss="modal">Tutup</button>
-                <% if (bisa_isi_awal) { %>
-                <button type="submit" class="btn btn-primary fw-600">Simpan</button>
-                <% } %>
+                <div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;gap: 10px;">
+                     <small class="text-muted" style="color:#dc3545 !important"><i>Format PDF / JPG / PNG, maks. 10 MB per file</i></small>
+                </div>
+               
+                <div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;gap: 10px;">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" style="padding: 0.85rem 40px;border-radius: 6px;"><i class="fas fa-times"></i>&nbsp;&nbsp;Tutup</button>
+                    <% if (bisa_isi_awal) { %>
+                    <button type="submit" class="btn btn-gradient" style="padding-left: 40px;padding-right: 40px;"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button>
+                    <% } %>
+                </div>
+                
             </div>
             </form>
         </div>
@@ -1098,9 +1105,9 @@
             if (PAKAI_PROVIDER && !nama) return swal('Belum diisi', 'Ketik nama provider terlebih dahulu', 'warning');
             var yakin = await swal({
                 title: 'Kirim Permohonan Izin',
-                text: (PAKAI_PROVIDER ? 'Data perizinan Anda dengan provider "' + nama + '" dan dokumen' : 'Dokumen') +
-                    ' persyaratan akan dikirim ke admin dinas untuk dilakukan proses verifikasi permohonan. Pastikan data yang Anda inputkan sudah benar karena selama proses verifikasi oleh admin dinas data permohonan izin Anda tidak bisa diubah. Lanjutkan?',
-                icon: 'info', buttons: ['Batal', 'Kirim']
+                text: (PAKAI_PROVIDER ? 'Data permohonan izin Anda dengan provider "' + nama + '" beserta dengan dokumen' : 'Dokumen') +
+                    ' persyaratan akan dikirimkan ke petugas untuk dilakukan proses verifikasi permohonan izin. Pastikan seluruh data sudah sesuai, karena data tidak dapat diubah selama proses verifikasi berlangsung.',
+                icon: 'warning', buttons: ['Batal', 'Ya, Kirim Sekarang']
             });
             if (!yakin) return;
             $('#btn_verifikasi_provider').prop('disabled', true);
@@ -1111,8 +1118,8 @@
                 data: JSON.stringify({ provider_usulan: nama })
             }).done(function () {
                 swal({
-                    title: 'Data Permohonan Izin Berhasil Dikirim',
-                    text: 'Admin dinas akan memberikan pemberitahuan terkait dengan permohonan Anda ini melalui email yang Anda daftarkan',
+                    title: 'Permohonan Izin Berhasil Dikirim',
+                    text: 'Data permohonan Anda kini dalam masuk tahap verifikasi permohonan oleh petugas. Pemberitahuan hasil verifikasi akan dikirimkan melalui email Anda, setelah proses verifikasi permohonan selesai dilakukan.',
                     icon: 'success'
                 }).then(function () {
                     window.location.reload();
@@ -1121,7 +1128,7 @@
                 $('#btn_verifikasi_provider').prop('disabled', false);
                 swal({
                     title: 'Data Belum Lengkap',
-                    text: pesanGagal(xhr, 'Data permohonan izin gagal dikirimkan ke admin dinas. Silakan periksa kembali data persyaratan perizinan Anda.'),
+                    text: pesanGagal(xhr, 'Data permohonan izin gagal dikirimkan ke petugas. Silakan periksa kembali data dan persyaratan perizinan Anda.'),
                     icon: 'warning'
                 });
             });
@@ -1189,8 +1196,8 @@
         async function ajukan() {
             var yakin = await swal({
                 title: 'Kirim Digitasi Lokasi Izin',
-                text: 'Data digitasi lokasi izin akan diverifikasi oleh admin dinas terlebih dahulu sebelum dilanjutkan ke tahap selanjutnya.',
-                icon: 'info', buttons: ['Batal', 'Kirim']
+                text: 'Data peta/koordinat lokasi izin akan dikirim dan diverifikasi oleh petugas sebelum masuk ke tahap berikutnya. Pastikan titik atau area lokasi sudah akurat.',
+                icon: 'warning', buttons: ['Batal', 'Ya, Kirim Sekarang']
             });
             if (!yakin) return;
             if (!(await simpan(false))) return;
@@ -1198,7 +1205,7 @@
                 .done(function () {
                     swal({
                         title: 'Data Digitasi Lokasi Izin Berhasil Dikirim',
-                        text: 'Admin dinas akan memberikan pemberitahuan terkait hasil verifikasi data digitasi lokasi izin Anda ini melalui email yang Anda daftarkan',
+                        text: 'Data digitasi lokasi izin Anda kini dalam masuk tahap verifikasi oleh petugas. Pemberitahuan hasil verifikasi akan dikirimkan melalui email Anda, setelah proses verifikasi selesai dilakukan.',
                         icon: 'success'
                     }).then(function () {
                         window.location.href = URL_KEMBALI;
@@ -1207,7 +1214,7 @@
                 .fail(function (xhr) {
                     swal({
                         title: 'Gagal',
-                        text: pesanGagal(xhr, 'Data digitasi lokasi izin gagal dikirimkan ke admin dinas. Silakan periksa kembali data digitasi lokasi izin Anda.'),
+                        text: pesanGagal(xhr, 'Data digitasi lokasi izin gagal dikirimkan ke petugas. Silakan periksa kembali data digitasi lokasi izin Anda.'),
                         icon: 'warning'
                     });
                 });
@@ -1243,9 +1250,9 @@
                 tampilDokumen(res.data);
                 $('#form-syarat .custom-file-input').val('').next('.custom-file-label').text('Pilih File');
                 $('#modalSyarat').modal('hide');
-                swal('Berhasil', 'Persyaratan berhasil disimpan', 'success');
+                swal('Berhasil', 'Dokumen persyaratan berhasil disimpan', 'success');
             }).fail(function (xhr) {
-                swal('Gagal', pesanGagal(xhr, 'Gagal menyimpan persyaratan'), 'error');
+                swal('Gagal', pesanGagal(xhr, 'Gagal menyimpan dokuemen persyaratan'), 'error');
             }).always(function () { $btn.prop('disabled', false); });
         });
 

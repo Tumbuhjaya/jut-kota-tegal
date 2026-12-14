@@ -62,7 +62,7 @@
         /* ================================================================
             BODY — Gradient + Perspective Grid Tech
             ================================================================ */
-        html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px;}
+        html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px;}
 
         body {
             min-height: 100vh;
@@ -488,20 +488,20 @@
                 <div class="row">
                     <div class="col-12 col-lg-4">
                         
-                        <!-- <div style="width: 100%;display: flex;height: 80px;justify-content: flex-start;align-items: center;background-color: ;">
+                        <div style="width: 100%;display: flex;height: 80px;justify-content: flex-start;align-items: center;background-color: ;">
                             <span class="shortcut-card-menu">
                                 <div class="shortcut-content-menu">
-                                    <div class="shortcut-title-menu"><span style="color: #f7ca18;">Izin Pemanfataan RUMIJA</div>
+                                    <div class="shortcut-title-menu"><span style="color: #fff;">Portal Izin Pemanfaatan Bagian Jalan</div>
                                 </div>
                             </span>
                                 
-                        </div> -->
+                        </div>
                     </div>
                     <div class="col-12 col-lg-8">
                         <div style="width: 100%;display: flex;height: 80px;justify-content: flex-end;align-items: center;background-color: ;">
                             <a href="/shortcut" class="shortcut-card-menu">
                                 <div class="shortcut-content-menu">
-                                    <div class="shortcut-title-menu"><i class="fas fa-user" style="color: #f7ca18;"></i>&nbsp;&nbsp;Hi, <%= (user && (user.fullname || user.username)) || 'Vendor' %></div>
+                                    <div class="shortcut-title-menu"><i class="fas fa-user" style="color: #FFC000;"></i>&nbsp;&nbsp;Hi, <%= (user && (user.fullname || user.username)) || 'Vendor' %></div>
                                 </div>
                             </a>
                             
@@ -602,7 +602,7 @@
 
         // Posisi permohonan berstatus 'diajukan' di backoffice, urut sesuai alur proses
         var TAHAP = [
-            { kode: 'verifikasi',             label: 'Tahap Verifikasi<br/>DigitasiLokasi Izin' },
+            { kode: 'verifikasi',             label: 'Tahap Verifikasi<br/>Digitasi Lokasi Izin' },
             { kode: 'peninjauan_lapangan',    label: 'Tahap Peninjauan Lapangan' },
             { kode: 'persetujuan_prinsip',    label: 'Tahap Persetujuan Prinsip' },
             { kode: 'verifikasi_persyaratan', label: 'Lengkapi Persyaratan<br/>Persetujuan Prinsip' },
@@ -682,8 +682,8 @@
                     var url = rooturl + '<%= base %>/ruas_jalan/' + r.permohonan_id;
                     var html = '<div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;align-items: center;gap: 5px;">';
                     if (r.bisa_ubah) {
-                        html += '<a href="' + url + '" class="btn btn-warning btn-sm" title="Edit"><i class="fas fa-edit"></i></a>';
-                        html += '<button type="button" class="btn btn-danger btn-sm" title="Hapus" onclick="hapus(' + r.permohonan_id + ')"><i class="fas fa-trash"></i></button>';
+                        html += '<a href="' + url + '" class="btn btn-warning" title="Edit"><i class="fas fa-edit"></i></a>';
+                        html += '<button type="button" class="btn btn-danger" title="Hapus" onclick="hapus(' + r.permohonan_id + ')"><i class="fas fa-trash"></i></button>';
                     } else {
                         html += '<a href="' + url + '" class="btn btn-info btn-sm" title="Lihat"><i class="fas fa-eye"></i></a>';
                     }

@@ -121,7 +121,7 @@
         /* ================================================================
             BODY — Gradient + Perspective Grid Tech
             ================================================================ */
-        html, body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px}
+        html, body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px}
 
         body {
             min-height: 100vh;
@@ -566,7 +566,7 @@
                             <div class="shortcut-content">
                                 <div class="row">
                                     <div class="col-12">
-                                        <h6 style="font-size: 24px" class="custom-title"><strong>Digitasi Jaringan Utilitas (Kabel)</strong></h6>
+                                        <h6 style="font-size: 24px" class="custom-title"><strong>Digitasi Lokasi Izin Jaringan Utilitas (Kabel)</strong></h6>
                                         <ul class="list-inline mb-0">
                                             <li class="list-inline-item"><a href="/perizinan/shortcut" style="color: #0c1e35;font-weight: 300;">Beranda</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
@@ -575,16 +575,16 @@
                                             <li class="list-inline-item"><a href="<%= base %>/ruas_jalan/<%= permohonan.permohonan_id %>" style="color: #0c1e35;font-weight: 300;">Formulir Permohonan Izin</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
 
-                                            <li class="list-inline-item"><span style="color: #0c1e35;">Digitasi Peta</span></li>
+                                            <li class="list-inline-item"><span style="color: #FFC000;" class="font-weight-bold">Digitasi Kabel</span></li>
                                         </ul>
                                         <hr>
                                     </div>
                                 </div>
 
-                                <div class="row mt-3">
+                                <div class="row">
                                     <div class="col-12">
                                         <div class="alert alert-danger mb-0" role="alert">
-                                            Ruas jalan yang dipilih : <strong><%= ruas.ruas_id ? ruas.nm_ruas : 'Di luar ruas (Jalan Lain)' %></strong>
+                                            <strong>Ruas jalan yang dipilih : <%= ruas.ruas_id ? ruas.nm_ruas : 'Di luar ruas (Jalan Lain)' %></strong>
                                             <% if (atas_nama) { %><br/><i class="fas fa-user-shield"></i>&nbsp; Diisi admin atas nama vendor <strong><%= atas_nama %></strong><% } %>
                                             <% if (bisa_ubah) { %>
                                             <br/><small><i>Gunakan tombol <%= jenis === 'tiang' ? 'marker' : 'garis' %> di kiri atas peta untuk menambah <%= jenis %>, tombol edit untuk menggeser, lalu klik Simpan.</i></small>
@@ -602,7 +602,7 @@
                                 <div class="row mt-3">
                                     <div class="col-12">
                                         <div class="table-responsive">
-                                            <table class="table table-bordered table-striped table-hover table-primary table-sm" id="tabel_digitasi">
+                                            <table class="table table-bordered table-striped table-hover table-primary" id="tabel_digitasi">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center" style="width: 50px;">No.</th>
@@ -621,9 +621,9 @@
                                                 <tbody></tbody>
                                                 <tfoot>
                                                     <tr>
-                                                        <th colspan="2" class="text-right">Total</th>
-                                                        <th class="text-center" id="total_digitasi">0</th>
-                                                        <th colspan="2"></th>
+                                                        <th>&nbsp;</th>
+                                                         <th class="text-center" id="total_digitasi">0</th>
+                                                        <th  class="text-left" colspan="4">Total Panjang Kabel</th>
                                                     </tr>
                                                 </tfoot>
                                             </table>
@@ -637,7 +637,7 @@
                                         <div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;gap: 10px;">
                                             <a href="<%= base %>/ruas_jalan/<%= permohonan.permohonan_id %>" class="btn btn-secondary" style="padding: 0.85rem 40px;border-radius: 6px;"><i class="fas fa-arrow-left"></i>&nbsp;&nbsp;Kembali</a>
                                             <% if (bisa_ubah) { %>
-                                            <button type="button" class="btn btn-gradient" style="padding-left: 90px;padding-right: 90px;" onclick="simpanDigitasi()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button>
+                                            <button type="button" class="btn btn-gradient" style="padding-left: 40px;padding-right: 40px;" onclick="simpanDigitasi()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button>
                                             <% } %>
                                         </div>
                                     </div>

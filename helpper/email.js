@@ -11,11 +11,11 @@ const email = function (email, subject, isi, lampiran) {
         service: 'Gmail',
         auth: {
          user: 'dsr010192@gmail.com',
-         pass: 'blwzygtgounhpfcr'
+         pass: 'utxobdjezzlrzeln'
         }
         });
     var mainOptions = {
-        from: 'Service Desk BRI Insurance',
+        from: 'Service Desk Izin Pemanfaatan Bagian Jalan Kota Tegal',
         to:email,
         subject: subject,
         html: isi,

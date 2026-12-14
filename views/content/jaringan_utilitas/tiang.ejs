@@ -124,7 +124,7 @@
             BODY — Gradient + Perspective Grid Tech
             ================================================================ */
         
-        html, body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px}
+        html, body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px}
 
         body {
             min-height: 100vh;
@@ -523,6 +523,10 @@
         .fw-600{
             font-weight: 600;
         }
+
+        th,td{
+            font-size: 14px !important;
+        }
     </style>
 </head>
 
@@ -575,10 +579,10 @@
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
                                             <li class="list-inline-item"><a href="<%= url_kembali %>" style="color: #0c1e35;font-weight: 300;">Data Permohonan Izin</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
-                                            <li class="list-inline-item"><a href="<%= base %>/ruas_jalan/<%= permohonan.permohonan_id %>" style="color: #0c1e35;font-weight: 300;">Formulir Permohonan</a></li>
+                                            <li class="list-inline-item"><a href="<%= base %>/ruas_jalan/<%= permohonan.permohonan_id %>" style="color: #0c1e35;font-weight: 300;">Digitasi Lokasi Izin</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
 
-                                            <li class="list-inline-item"><span style="color: #FFC000;" class="font-weight-bold">Digitasi Peta</span></li>
+                                            <li class="list-inline-item"><span style="color: #FFC000;" class="font-weight-bold">Digitasi Tiang</span></li>
                                         </ul>
                                         <hr>
                                     </div>
@@ -587,7 +591,7 @@
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="alert alert-danger mb-0" role="alert">
-                                            Ruas jalan yang dipilih : <strong><%= ruas.ruas_id ? ruas.nm_ruas : 'Di luar ruas (Jalan Lain)' %></strong>
+                                             <strong>Ruas jalan yang dipilih :<%= ruas.ruas_id ? ruas.nm_ruas : 'Di luar ruas (Jalan Lain)' %></strong>
                                             <% if (atas_nama) { %><br/><i class="fas fa-user-shield"></i>&nbsp; Diisi admin atas nama vendor <strong><%= atas_nama %></strong><% } %>
                                             <% if (bisa_ubah) { %>
                                             <br/><small><i>Gunakan tombol <%= jenis !== 'kabel' ? 'marker' : 'garis' %> di kiri atas peta untuk menambah <%= jenis %>, tombol edit untuk menggeser, lalu klik Simpan.</i></small>
@@ -660,7 +664,7 @@
                                         <div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;gap: 10px;">
                                             <a href="<%= base %>/ruas_jalan/<%= permohonan.permohonan_id %>" class="btn btn-secondary" style="padding: 0.85rem 40px;border-radius: 6px;"><i class="fas fa-arrow-left"></i>&nbsp;&nbsp;Kembali</a>
                                             <% if (bisa_ubah) { %>
-                                            <button type="button" class="btn btn-gradient" style="padding-left: 90px;padding-right: 90px;" onclick="simpanDigitasi()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button>
+                                            <button type="button" class="btn btn-gradient" style="padding-left: 40px;padding-right: 40px;" onclick="simpanDigitasi()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button>
                                             <% } %>
                                         </div>
                                     </div>

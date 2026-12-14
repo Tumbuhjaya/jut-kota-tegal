@@ -65,17 +65,20 @@
           </div>
           <div class="row mt-3">
             <div class="col-12">
-              <h5 class="custom-title" style="color: #FFC000;"><i class="far fa-file-alt" style="font-size: 1.25rem"></i> Dokumen Syarat Perizinan</h5>
+              <h5 style="color: #FFC000;"><i class="fas fa-th-list" style="font-size: 24px;"></i>&nbsp;&nbsp;Syarat Administrasi &amp; Teknis</h5>
               <hr>
-              <table class="table table-sm table-bordered table-striped">
-                <thead>
-                  <tr>
-                    <th style="width: 60%;">Dokumen</th>
-                    <th style="width: 40%;">File Dokumen</th>
-                  </tr>
-                </thead>
-                <tbody id="m_dokumen"></tbody>
-              </table>
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped table-sm mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width: 50px;">No.</th>
+                      <th class="text-center">Dokumen Persyaratan</th>
+                      <th class="text-center" style="width: 140px;">File Persyaratan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="m_dokumen"></tbody>
+                </table>
+              </div>
             </div>
           </div>
           
@@ -130,6 +133,8 @@
     var idAktif = null;
     // Reklame tanpa provider: yang diverifikasi hanya dokumen persyaratan
     var PAKAI_PROVIDER = <%= PROVIDER ? 'true' : 'false' %>;
+    // Pembagian dokumen persyaratan per kelompok (sama dengan detail peninjauan lapangan)
+    var SYARAT = <%- JSON.stringify(jenis_izin.syarat_dokumen.map(function (s) { return { judul: s.judul.replace('Persyaratan', 'Syarat'), kunci: s.kunci }; })) %>;
 
     function esc(t) {
       return $('<div>').text(t == null || t === '' ? '-' : t).html();
@@ -195,7 +200,8 @@
       $('#m_usulan').val(r.provider_usulan);
       $('#m_provider_id').val(cocok ? cocok.provider_id : '').trigger('change');
       $('#m_keterangan').val('');
-      $('#m_pemohon, #m_dokumen').html('<tr><td><i>Memuat...</i></td></tr>');
+      $('#m_pemohon').html('<tr><td><i>Memuat...</i></td></tr>');
+      $('#m_dokumen').html('<tr><td colspan="3" class="text-center"><i>Memuat...</i></td></tr>');
       $('#modalProvider').modal('show');
 
       $.get(API + 'detail/' + idAktif)
@@ -206,16 +212,34 @@
               .map(function (x) { return '<tr><td style="width: 100px;text-align: left;">' + x[0] + '</td><td style="text-align: left;">: ' + esc(x[1]) + '</td></tr>'; }).join(''));
           var perJenis = {};
           d.dokumen.forEach(function (x) { perJenis[x.jenis_dokumen] = x; });
-          $('#m_dokumen').html(Object.keys(d.jenis_dokumen).map(function (j) {
-            var x = perJenis[j];
-            var wajib = d.dokumen_wajib.indexOf(j) !== -1;
-            var file = x
-              ? '<a href="' + rooturl + '<%= base %>/dokumen/' + x.permohonan_dokumen_id + '" target="_blank"><i class="fas fa-file"></i> ' + esc(x.nama_asli) + '</a>'
-              : '<span class="' + (wajib ? 'text-danger' : 'text-muted') + '"><i>Belum diupload' + (wajib ? '' : ' (opsional)') + '</i></span>';
-            return '<tr><td style="text-align: left;">' + esc(d.jenis_dokumen[j]) + '</td><td style="width: 40%;text-align: left;">' + file + '</td></tr>';
+          // Kelompokkan per judul syarat; jenis dokumen yang tidak masuk kelompok mana pun ditampilkan di "Lainnya"
+          var terpakai = {};
+          var kelompok = SYARAT.map(function (s) {
+            var kunci = s.kunci.filter(function (k) { return d.jenis_dokumen[k]; });
+            kunci.forEach(function (k) { terpakai[k] = true; });
+            return { judul: s.judul, kunci: kunci };
+          });
+          var sisa = Object.keys(d.jenis_dokumen).filter(function (k) { return !terpakai[k]; });
+          if (sisa.length) kelompok.push({ judul: 'Lainnya', kunci: sisa });
+
+          $('#m_dokumen').html(kelompok.filter(function (g) { return g.kunci.length; }).map(function (g) {
+            return '<tr><th colspan="3" style="background-color: #f4f6f9;text-align: left;">' + esc(g.judul) + '</th></tr>' +
+              g.kunci.map(function (j, i) {
+                var x = perJenis[j];
+                var wajib = d.dokumen_wajib.indexOf(j) !== -1;
+                var file = x
+                  ? '<a href="' + rooturl + '<%= base %>/dokumen/' + x.permohonan_dokumen_id + '" target="_blank" class="btn btn-outline-dark btn-sm" title="' + esc(x.nama_asli) + '">-- Lihat File --</a>'
+                  : '<span class="' + (wajib ? 'text-danger' : 'text-muted') + '"><i>Belum diupload' + (wajib ? '' : ' (opsional)') + '</i></span>';
+                return '<tr><td class="text-center">' + (i + 1) + '</td><td style="text-align: left;">' + esc(d.jenis_dokumen[j]) + '</td>' +
+                  '<td class="text-center align-middle">' + file + '</td></tr>';
+              }).join('');
           }).join(''));
         })
-        .fail(function (xhr) { $('#m_pemohon, #m_dokumen').html('<tr><td class="text-danger">' + esc(pesanGagal(xhr, 'Gagal memuat data')) + '</td></tr>'); });
+        .fail(function (xhr) {
+          var pesan = esc(pesanGagal(xhr, 'Gagal memuat data'));
+          $('#m_pemohon').html('<tr><td class="text-danger">' + pesan + '</td></tr>');
+          $('#m_dokumen').html('<tr><td colspan="3" class="text-danger text-center">' + pesan + '</td></tr>');
+        });
     });
 
     function kirim(aksi, data, pesan) {
