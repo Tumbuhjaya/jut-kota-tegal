@@ -11,10 +11,9 @@
 %>
 <%
   /* Pembagian dokumen persyaratan (kunci = helpper/permohonan.js JENIS_DOKUMEN) */
-  var SYARAT = [
-    { judul: 'Syarat Administrasi', kunci: ['ktp', 'akta_pendirian', 'surat_kuasa', 'pernyataan_kesanggupan', 'pernyataan_retribusi'] },
-    { judul: 'Syarat Teknis', kunci: ['gambar_lokasi', 'rencana_teknis', 'jadwal_pelaksanaan', 'rencana_anggaran'] }
-  ];
+  var SYARAT = jenis_izin.syarat_dokumen.map(function (s) {
+    return { judul: s.judul.replace('Persyaratan', 'Syarat'), kunci: s.kunci };
+  });
 %>
 <% include ../../../template-backoffice/header.ejs %>
   <div class="main-content">

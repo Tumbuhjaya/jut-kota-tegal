@@ -8,6 +8,7 @@ var passport = require('passport')
   , cookieParser = require('cookie-parser')
   , path = require('path')
   ,  sha1 = require('sha1');
+var fs = require('fs');
 var sql_enak = require('../database/mysql_enak.js').connection;
 var cek_login = require('./login').cek_login;
 var cek_login_google = require('./login').cek_login_google;
@@ -504,6 +505,8 @@ router.post(JU + '/api/syarat/:id_permohonan', cek_pemohon, function (req, res) 
       var files = req.files || {};
       for (var jenis in files) {
         var f = files[jenis][0];
+        // Dokumen milik jenis izin lain tidak disimpan
+        if (!JENIS_DOKUMEN[jenis]) { fs.unlink(f.path, function () {}); continue; }
         await sql_enak.raw(
           `INSERT INTO permohonan_dokumen (permohonan_id, jenis_dokumen, nama_file, nama_asli, insertedAt, lastUpdateAt)
            VALUES (?, ?, ?, ?, NOW(), NOW())
