@@ -72,7 +72,7 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
         <div class="modal-header">
-            <h5 class="modal-title" id="judulDraft">Buat Draft Persetujuan Prinsip</h5>
+            <h5 class="modal-title" id="judulDraft">Buat Draft <%= jenis_izin.label_pp || 'Persetujuan Prinsip' %></h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
             </button>
@@ -223,6 +223,9 @@
 <script type="text/javascript">
     var rooturl = ''
     var URL_TAHAP = rooturl + '<%= base %>/persetujuan_prinsip';
+    // Pembukaan jalan: sementara alur berhenti di draft rekomendasi (tanpa upload TTD -> tahap berikutnya)
+    var LABEL_PP = '<%= jenis_izin.label_pp || 'Persetujuan Prinsip' %>';
+    var BISA_UPLOAD_PP = <%= jenis_izin.tahap_terakhir === 'persetujuan_prinsip' ? 'false' : 'true' %>;
     var id_aktif = null;
 
     CKEDITOR.replace('editor1', {
@@ -306,12 +309,12 @@
             }
             var ada = Number(r.ada_pp);
             return aksi +
-              '<button type="button" class="btn btn-warning" title="' + (ada ? 'Ubah' : 'Buat') + ' Draft Persetujuan Prinsip" onclick="bukaDraft(' + r.permohonan_id + ')"><i class="fas fa-pen-square"></i></button>' +
+              '<button type="button" class="btn btn-warning" title="' + (ada ? 'Ubah' : 'Buat') + ' Draft ' + LABEL_PP + '" onclick="bukaDraft(' + r.permohonan_id + ')"><i class="fas fa-pen-square"></i></button>' +
               (ada
-                ? '<a href="' + URL_TAHAP + '/cetak/' + r.permohonan_id + '" target="_blank" class="btn btn-success" title="Cetak Draft Persetujuan Prinsip"><i class="fas fa-print"></i></a>' +
-                  '<button type="button" class="btn btn-info" title="Upload Persetujuan Prinsip TTD" onclick="bukaUpload(' + r.permohonan_id + ')"><i class="fas fa-file-upload"></i></button>'
-                : '<button type="button" class="btn btn-success" title="Buat draft persetujuan prinsip terlebih dahulu" disabled><i class="fas fa-print"></i></button>' +
-                  '<button type="button" class="btn btn-info" title="Buat draft persetujuan prinsip terlebih dahulu" disabled><i class="fas fa-file-upload"></i></button>') +
+                ? '<a href="' + URL_TAHAP + '/cetak/' + r.permohonan_id + '" target="_blank" class="btn btn-success" title="Cetak Draft ' + LABEL_PP + '"><i class="fas fa-print"></i></a>' +
+                  (BISA_UPLOAD_PP ? '<button type="button" class="btn btn-info" title="Upload Persetujuan Prinsip TTD" onclick="bukaUpload(' + r.permohonan_id + ')"><i class="fas fa-file-upload"></i></button>' : '')
+                : '<button type="button" class="btn btn-success" title="Buat draft ' + LABEL_PP.toLowerCase() + ' terlebih dahulu" disabled><i class="fas fa-print"></i></button>' +
+                  (BISA_UPLOAD_PP ? '<button type="button" class="btn btn-info" title="Buat draft persetujuan prinsip terlebih dahulu" disabled><i class="fas fa-file-upload"></i></button>' : '')) +
               '</div>';
         } }
       ],
@@ -367,7 +370,7 @@
         swal({title:text_insert.title,text:text_insert.text, icon: text_insert.icon, type:text_insert.type})
         data_table.ajax.reload(null, false);
       }).fail(function (xhr) {
-        pesanGagal(xhr, 'Gagal menyimpan draft persetujuan prinsip');
+        pesanGagal(xhr, 'Gagal menyimpan draft ' + LABEL_PP.toLowerCase());
       }).always(function () {
         $('#btn-simpan-draft').prop('disabled', false);
       });

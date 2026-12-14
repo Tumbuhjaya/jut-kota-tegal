@@ -33,7 +33,9 @@ var JENIS_IZIN = {
     label_titik: 'Titik Akses',
     url_pemohon: '/perizinan/pembukaan_jalan', url_backoffice: '/manajemen_pembukaan_jalan',
     digitasi: ['akses'], pakai_provider: false, pakai_retribusi: true,
-    verifikasi_awal: false
+    verifikasi_awal: false,
+    // Sementara alur berhenti di draft rekomendasi (tahap persetujuan prinsip): upload TTD & tahap berikutnya disembunyikan
+    tahap_terakhir: 'persetujuan_prinsip', label_pp: 'Rekomendasi'
   }
 };
 function jenisIzin(permohonan_atau_kode) {
@@ -242,8 +244,9 @@ async function getRuas(permohonan_id) {
     `SELECT r.permohonan_ruas_id, r.ruas_id, r.jumlah_tiang, r.panjang_kabel, r.jumlah_titik, r.tarif_tiang, r.tarif_kabel,
             ${sqlTotalKabel('r')} AS total_kabel,
             ${KOMPONEN_SEMUA.map(function (k) { return 'r.' + k.jumlah + ', ' + sqlRetribusiKomponen(k, 'r') + ' AS retribusi_' + k.kode; }).join(', ')},
-            r.jml_t_k30cm * r.tarif_tiang AS retribusi_tiang,
-            r.panjang_kabel * r.tarif_kabel AS retribusi_kabel,
+            IFNULL(r.jml_t_k30cm, 0) AS jml_t_k30cm,
+            IFNULL(r.jml_t_k30cm, 0) * IFNULL(r.tarif_tiang, 0) AS retribusi_tiang,
+            IFNULL(r.panjang_kabel, 0) * IFNULL(r.tarif_kabel, 0) AS retribusi_kabel,
             ${sqlRetribusi('r')} AS retribusi_total,
             ${KOLOM_SALINAN_RUAS.map(function (k) { return 'IFNULL(r.' + k + ', mr.' + k + ') AS ' + k; }).join(', ')},
             kc.kecamatan, kl.desa AS kelurahan,

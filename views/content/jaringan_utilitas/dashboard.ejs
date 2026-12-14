@@ -608,6 +608,11 @@
             { kode: 'verifikasi_persyaratan', label: 'Lengkapi Persyaratan<br/>Persetujuan Prinsip' },
             { kode: 'penerbitan_izin',        label: 'Penerbitan Izin' }
         ];
+        // Jenis izin yang alurnya sementara berhenti lebih awal (pembukaan jalan: sampai persetujuan prinsip)
+        var TAHAP_TERAKHIR = '<%= jenis_izin.tahap_terakhir || '' %>';
+        if (TAHAP_TERAKHIR) {
+            TAHAP = TAHAP.slice(0, TAHAP.findIndex(function (t) { return t.kode === TAHAP_TERAKHIR; }) + 1);
+        }
 
         function badgeStatus(r) {
             for (var i = 0; r.status === 'diajukan' && i < TAHAP.length; i++) {
