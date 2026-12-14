@@ -201,16 +201,13 @@ router.get('/edit/:id', cek_login, function(req, res) {
     }
   })
 
-  router.get('/perusahaan/:id', cek_login, function(req, res) {
-      res.render('content-backoffice/manajemen_user/perusahaan',{user:req.user[0],id:req.params.id});
-  });
-
   router.get('/vendor/:id', cek_login, function(req, res) {
       res.render('content-backoffice/manajemen_user/vendor',{user:req.user[0],id:req.params.id});
   });
 
+  // halaman lama provider per perusahaan, sekarang di manajemen master
   router.get('/provider/:id', cek_login, function(req, res) {
-      res.render('content-backoffice/manajemen_user/provider',{user:req.user[0],id:req.params.id});
+      res.redirect('/manajemen_master/provider?perusahaan_id=' + encodeURIComponent(req.params.id));
   });
     router.get('/perusahaan_provider/:id', cek_login, function(req, res) {
       res.render('content-backoffice/manajemen_user/perusahaan_provider',{user:req.user[0],id:req.params.id});

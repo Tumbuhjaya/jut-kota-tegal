@@ -30,19 +30,18 @@
 
 <script type="text/javascript">
   var rooturl = ''
-  let perusahaan = {}
+  var ID = '<%= id %>'
+  var KOLOM = ['nama_perusahaan', 'nama_direktur', 'alamat', 'no_telepon', 'email'] // nama kolom db
 
-  window.onload = async function () {
-    let data = await $.get('/perusahaan/list?id=<%=id%>')
-    perusahaan = data.data[0]
-
-    // isi form otomatis
-    for (const i in perusahaan) {
-      if (Object.hasOwnProperty.call(perusahaan, i)) {
-        $('#' + i).val(perusahaan[i])
-      }
+  $.get(rooturl + '/perusahaan/list', { perusahaan_id: ID }).done(function (res) {
+    var d = res.data[0];
+    if (!d) {
+      return swal('Gagal', 'Data perusahaan tidak ditemukan', 'error').then(function () {
+        window.location.href = rooturl + '/manajemen_master/perusahaan';
+      });
     }
-  }
+    KOLOM.forEach(function (k) { $('#' + k).val(d[k] == null ? '' : String(d[k])); });
+  });
 
   async function submit() {
     const will_update = await swal({
@@ -52,34 +51,26 @@
       dangerMode: true,
       buttons: ["Tidak", "Ya"],
     });
+    if (!will_update) return;
 
-    if (will_update) {
-      $('#button_submit').empty()
-      $('#button_submit').append('<button class="btn btn-primary btn-embossed" disabled>Simpan</button>')
+    $('#button_submit button').prop('disabled', true);
+    let data = {};
+    KOLOM.forEach(function (k) { data[k] = $('#' + k).val(); });
 
-      let formData = new FormData();
-      let arr = ['nama_perusahaan', 'alamat', 'no_telepon', 'email']
-
-      formData.append('perusahaan_id', perusahaan.perusahaan_id)
-
-      for (let i = 0; i < arr.length; i++) {
-        formData.append(arr[i], $('#' + arr[i]).val())
+    $.ajax({
+      type: 'POST',
+      url: rooturl + '/perusahaan/edit/' + ID,
+      contentType: 'application/json',
+      data: JSON.stringify(data),
+      success: function () {
+        swal({title: text_edit.title, text: text_edit.text, icon: text_edit.icon, type: text_edit.type}).then(function () {
+          window.location.href = rooturl + '/manajemen_master/perusahaan';
+        });
+      },
+      error: function (xhr) {
+        $('#button_submit button').prop('disabled', false);
+        swal('Gagal', (xhr.responseJSON && xhr.responseJSON.message) || text_error.text, 'error');
       }
-
-      $.ajax({
-        type: 'POST',
-        url: rooturl + '/perusahaan/edit',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(data) {
-          swal({title: text_edit.title, text: text_edit.text, icon: text_edit.icon, type: text_edit.type})
-          window.location.href = rooturl + '/manajemen_master/perusahaan/';
-        },
-        error: function(data) {
-          swal({title: text_error.title, text: text_error.text, icon: text_error.icon, type: text_error.type})
-        }
-      })
-    }
+    });
   }
 </script>

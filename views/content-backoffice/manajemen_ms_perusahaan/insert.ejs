@@ -30,6 +30,7 @@
 
 <script type="text/javascript">
   var rooturl = ''
+  var KOLOM = ['nama_perusahaan', 'nama_direktur', 'alamat', 'no_telepon', 'email'] // nama kolom db
 
   async function submit() {
     const will_insert = await swal({
@@ -39,33 +40,26 @@
       dangerMode: true,
       buttons: ["Tidak", "Ya"],
     });
+    if (!will_insert) return;
 
-    if (will_insert) {
-      $('#button_submit').empty()
-      $('#button_submit').append('<button class="btn btn-primary btn-embossed" disabled>Simpan</button>')
+    $('#button_submit button').prop('disabled', true);
+    let data = {};
+    KOLOM.forEach(function (k) { data[k] = $('#' + k).val(); });
 
-      let formData = new FormData();
-      // nama kolom db
-      let arr = ['nama_perusahaan', 'alamat', 'no_telepon', 'email']
-
-      for (let i = 0; i < arr.length; i++) {
-        formData.append(arr[i], $('#' + arr[i]).val())
+    $.ajax({
+      type: 'POST',
+      url: rooturl + '/perusahaan/insert',
+      contentType: 'application/json',
+      data: JSON.stringify(data),
+      success: function () {
+        swal({title: text_insert.title, text: text_insert.text, icon: text_insert.icon, type: text_insert.type}).then(function () {
+          window.location.href = rooturl + '/manajemen_master/perusahaan';
+        });
+      },
+      error: function (xhr) {
+        $('#button_submit button').prop('disabled', false);
+        swal('Gagal', (xhr.responseJSON && xhr.responseJSON.message) || text_error.text, 'error');
       }
-
-      $.ajax({
-        type: 'POST',
-        url: rooturl + '/perusahaan/insert',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(data) {
-          swal({title: text_insert.title, text: text_insert.text, icon: text_insert.icon, type: text_insert.type})
-          window.location.href = rooturl + '/manajemen_master/perusahaan/';
-        },
-        error: function(data) {
-          swal({title: text_error.title, text: text_error.text, icon: text_error.icon, type: text_error.type})
-        }
-      })
-    }
+    });
   }
 </script>
