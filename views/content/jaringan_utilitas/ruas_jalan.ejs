@@ -503,7 +503,7 @@
                         <div style="width: 100%;display: flex;height: 80px;justify-content: flex-end;align-items: center;background-color: ;">
                             <a href="/shortcut" class="shortcut-card-menu">
                                 <div class="shortcut-content-menu">
-                                    <div class="shortcut-title-menu"><i class="fas fa-user" style="color: #f7ca18;"></i>&nbsp;&nbsp;Hi, <%= (user && (user.fullname || user.username)) || 'Vendor' %></div>
+                                    <div class="shortcut-title-menu"><i class="fas fa-user" style="color: #FFC000;"></i>&nbsp;&nbsp;Hi, <%= (user && (user.fullname || user.username)) || 'Vendor' %></div>
                                 </div>
                             </a>
                             
@@ -521,14 +521,14 @@
                             <div class="shortcut-content">
                                 <div class="row">
                                     <div class="col-12">
-                                        <h6 style="font-size: 24px" class="custom-title"><strong>Digitasi Lokasi Izin</strong></h6>
+                                        <h6 style="font-size: 24px" class="custom-title"><strong>Digitasi Lokasi Izin <%= jenis_izin.label %></strong></h6>
                                         <ul class="list-inline mb-0">
                                             <li class="list-inline-item"><a href="/perizinan/shortcut" style="color: #0c1e35;font-weight: 300;">Beranda</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
                                             <li class="list-inline-item"><a href="<%= url_kembali %>" style="color: #0c1e35;font-weight: 300;">Data Permohonan Izin</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
 
-                                            <li class="list-inline-item"><span style="color: #0c1e35;">Digitasi Peta</span></li>
+                                            <li class="list-inline-item"><span style="color: #FFC000;" class="font-weight-bold">Digitasi Lokasi Izin</span></li>
                                         </ul>
                                         <hr>
                                     </div>
@@ -616,13 +616,22 @@
                                 <% if (provider_ok) { %>
                                 <div class="row">
                                     <div class="col-12">
-                                        <label for="" style="line-height: 0px;">Digitasi Lokasi Tiang dan Kabel Berdasarkan Ruas Jalan</label><br/>
+                                        <label for="" style="line-height: 0px;">
+                                            Digitasi Lokasi Izin
+                                            <% if (jenis_izin.kode === 'pembukaan_jalan') { %>
+                                            Bukaan Jalan Berdasarkan Ruas Jalan
+                                            <% } else if (jenis_izin.pakai_retribusi) { %>
+                                            Tiang dan Kabel Berdasarkan Ruas Jalan
+                                            <% } else { %>
+                                            Iklan & Media Informasi Berdasarkan Ruas Jalan
+                                            <% } %>
+                                        </label><br/>
                                         <% if (jenis_izin.kode === 'pembukaan_jalan') { %>
                                             <small class="text-muted" style="color:#dc3545 !important"><i>Ruas jalan yang tidak anda pilih, dianggap lokasi perizinan berada <b>di luar ruas jalan yang telah disediakan oleh sistem </b>. Luas tiap kategori akses (M&sup2;) otomatis mengikuti hasil digitasi titik akses jika ruas sudah didigitasi; retribusi = luas &times; tarif kategori ruas.</i></small>
                                             <% } else if (jenis_izin.pakai_retribusi) { %>
                                             <small class="text-muted" style="color:#dc3545 !important"><i>Ruas jalan yang tidak anda pilih, dianggap lokasi perizinan berada <b>di luar ruas jalan yang telah disediakan oleh sistem </b>. Jumlah tiang &amp; panjang kabel tiap kategori otomatis mengikuti hasil digitasi (kategori dipilih saat digitasi) jika ruas sudah didigitasi.</i></small>
                                             <% } else { %>
-                                            <small class="text-muted" style="color:#dc3545 !important"><i>Ruas jalan yang tidak anda pilih, dianggap lokasi perizinan berada <b>di luar ruas jalan yang telah disediakan oleh sistem </b>. Simpan baris ruas, lalu klik tombol <i class="fas fa-map-pin"></i> untuk menandai titik reklame di peta; jumlah titik mengikuti hasil digitasi.</i></small>
+                                            <small class="text-muted" style="color:#dc3545 !important"><i>Ruas jalan yang tidak anda pilih, dianggap lokasi perizinan berada <b>di luar ruas jalan yang telah disediakan oleh sistem </b>. Simpan baris ruas, lalu klik tombol <i class="fas fa-map-pin"></i> untuk menandai titik iklan & media informasi di peta; jumlah titik mengikuti hasil digitasi.</i></small>
                                             <% } %>
                                         <div class="table-responsive mt-3">
                                             <table class="table table-bordered table-striped table-hover table-primary table-sm">
