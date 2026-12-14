@@ -304,7 +304,7 @@ async function getDokumen(permohonan_id, jenis) {
 // Detail lengkap satu permohonan: header + provider + dokumen + ruas
 async function getDetail(permohonan) {
   var [prov] = await sql_enak.raw(
-    `SELECT pv.provider, ps.perusahaan_id, ps.nama_perusahaan, ps.alamat, ps.no_telepon, ps.email
+    `SELECT pv.provider, ps.perusahaan_id, ps.nama_perusahaan, ps.nama_direktur, ps.alamat, ps.no_telepon, ps.email
        FROM provider pv
        LEFT JOIN perusahaan ps ON ps.perusahaan_id = pv.perusahaan_id AND ps.deletedAt IS NULL
       WHERE pv.provider_id = ?`,
@@ -319,6 +319,7 @@ async function getDetail(permohonan) {
       perusahaan: pr && pr.perusahaan_id ? {
         perusahaan_id: pr.perusahaan_id,
         nama_perusahaan: pr.nama_perusahaan,
+        nama_direktur: pr.nama_direktur,
         alamat: pr.alamat,
         no_telepon: pr.no_telepon,
         email: pr.email
