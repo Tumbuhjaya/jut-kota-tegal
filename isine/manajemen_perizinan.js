@@ -720,6 +720,10 @@ router.get('/persetujuan_prinsip/cetak/:id', cek_admin, async function (req, res
 router.post('/persetujuan_prinsip/upload/:id', cek_admin, tahapan.upload_ttd, async function (req, res) {
   var file = req.files && req.files.file && req.files.file[0];
   try {
+    if (JENIS.tahap_terakhir === 'persetujuan_prinsip') {
+      if (file) tahapan.hapusFile(file.filename);
+      return gagal(res, 'Proses ' + JENIS.label + ' sementara hanya sampai draft ' + (JENIS.label_pp || 'persetujuan prinsip').toLowerCase(), 400);
+    }
     if (!file) return gagal(res, 'File persetujuan prinsip wajib dipilih', 400);
     var p = await ambilTahap(req, res, 'persetujuan_prinsip');
     if (!p) return tahapan.hapusFile(file.filename);
