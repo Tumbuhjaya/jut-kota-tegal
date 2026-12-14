@@ -1,22 +1,9 @@
-var connection = require('../database').connection;
 var express = require('express');
 var router = express.Router();
 var passport = require('passport')
-  , LocalStrategy = require('passport-local').Strategy
-  , static = require('serve-static')
   , bodyParser = require('body-parser')
-  , cookieParser = require('cookie-parser')
-  , path = require('path')
-  , sha1 = require('sha1');
+  , cookieParser = require('cookie-parser');
 var sql_enak = require('../database/mysql_enak.js').connection;
-var cek_login = require('./login').cek_login;
-var cek_login_google = require('./login').cek_login_google;
-var dbgeo = require("dbgeo");
-var multer = require("multer");
-var st = require('knex-postgis')(sql_enak);
-var deasync = require('deasync');
-
-path.join(__dirname, '/public/foto');
 
 router.use(bodyParser.json());
 router.use(bodyParser.urlencoded({ extended: true }));
@@ -24,195 +11,102 @@ router.use(cookieParser());
 router.use(passport.initialize());
 router.use(passport.session());
 
-let table = 'perusahaan';
-
-router.use(function (req, res, next) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, PATCH, DELETE');
-  res.setHeader('Access-Control-Allow-Headers', 'X-Requested-With,content-type');
-  res.setHeader('Access-Control-Allow-Credentials', true);
-  next();
-});
-
-router.use(function timeLog(req, res, next) {
-  console.log('Time: ', Date.now());
-  next();
-});
-
-var storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, 'public/foto/');
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + '-' + file.originalname);
-  }
-});
-const fileFilter = (req, file, cb) => {
-  if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/jpg' || file.mimetype === 'image/png') {
-    cb(null, true);
-  } else {
-    cb(new Error('Hanya file .jpg / .jpeg yang diizinkan!'), false);
-  }
-};
-var upload = multer({ storage: storage, fileFilter: fileFilter });
-
-// Helper: ambil id_user dari req.user
-function getIdUser(req) {
-  console.log( req.user[0]);
-  
-  return (req.user && req.user[0] && req.user[0].id_user) ? req.user[0].id_user : null;
+// ============================================================
+// API MASTER PERUSAHAAN
+// Halaman: /manajemen_master/perusahaan. Perusahaan tidak lagi terhubung ke user:
+// data baru disimpan dengan id_user = NULL (id_user lama dibiarkan apa adanya).
+// ============================================================
+function getUser(req) {
+  return (req.user && req.user[0]) ? req.user[0] : null;
 }
 
-// ---------------------------------------------
-// INSERT
-// ---------------------------------------------
-router.post('/insert', async function (req, res) {
-  let post = req.body;
-  let id_user = getIdUser(req);
+// Login apa saja (dipakai dropdown perusahaan di halaman lain)
+function cek_login(req, res, next) {
+  if (req.isAuthenticated() && getUser(req)) return next();
+  res.status(401).json({ status: 401, message: 'Unauthorized', data: [] });
+}
 
-  if (!id_user) {
-    return res.status(401).json({ status: 401, message: "Unauthorized", data: null });
-  }
+// Hanya administrator (is_admin = 1)
+function cek_admin(req, res, next) {
+  var user = getUser(req);
+  if (req.isAuthenticated() && user && Number(user.is_admin) === 1) return next();
+  res.status(403).json({ status: 403, message: 'Khusus administrator', data: null });
+}
 
-  post.id_user     = id_user;
-  post.insertedAt  = new Date();
-  post.lastUpdateAt = new Date();
+function gagal(res, err, status) {
+  if (err) console.log(err);
+  res.status(status || 500).json({ status: status || 500, message: (err && err.message) || err || 'gagal', data: null });
+}
 
-  await sql_enak.insert(post).into(table)
-    .then(data => {
-      res.status(200).json({ status: 200, message: "sukses", data: data });
-    })
-    .catch(err => {
-      console.log(err, 'err');
-      res.status(500).json({ status: 500, message: "gagal", data: err });
-    });
+// body: { nama_perusahaan, nama_direktur, alamat, no_telepon, email } -> { data, kurang }
+function bacaForm(b) {
+  var data = {
+    nama_perusahaan: String(b.nama_perusahaan || '').trim(),
+    nama_direktur: String(b.nama_direktur || '').trim() || null,
+    alamat: String(b.alamat || '').trim() || null,
+    no_telepon: String(b.no_telepon || '').trim() || null,
+    email: String(b.email || '').trim() || null
+  };
+  var kurang = [];
+  if (!data.nama_perusahaan) kurang.push('Nama perusahaan wajib diisi');
+  if (data.nama_perusahaan.length > 150) kurang.push('Nama perusahaan maksimal 150 karakter');
+  if (data.nama_direktur && data.nama_direktur.length > 200) kurang.push('Nama direktur maksimal 200 karakter');
+  if (data.no_telepon && !/^[0-9+()\- ]{1,20}$/.test(data.no_telepon)) kurang.push('No. telepon tidak valid (maks. 20 karakter)');
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) kurang.push('Format email tidak valid');
+  if (data.email && data.email.length > 100) kurang.push('Email maksimal 100 karakter');
+  return { data: data, kurang: kurang };
+}
+
+// ?id= / ?perusahaan_id= -> satu data
+async function list(req, res) {
+  try {
+    var q = Object.assign({}, req.query, req.body);
+    var id = q.perusahaan_id || q.id;
+    var sql = `SELECT p.perusahaan_id, p.nama_perusahaan, p.nama_direktur, p.alamat, p.no_telepon, p.email,
+                      DATE_FORMAT(p.insertedAt,'%d-%m-%Y') AS tanggal
+                 FROM perusahaan p WHERE p.deletedAt IS NULL`;
+    var val = [];
+    if (id) { sql += ` AND p.perusahaan_id = ?`; val.push(id); }
+    var [data] = await sql_enak.raw(sql + ` ORDER BY p.nama_perusahaan ASC`, val);
+    res.json({ status: 200, message: 'sukses', data: data });
+  } catch (err) { gagal(res, err); }
+}
+router.get('/list', cek_login, list);
+router.post('/list', cek_login, list);
+
+router.post('/insert', cek_admin, async function (req, res) {
+  try {
+    var f = bacaForm(req.body || {});
+    if (f.kurang.length) return gagal(res, f.kurang.join('\n'), 400);
+    f.data.id_user = null;
+    f.data.insertedAt = new Date();
+    f.data.lastUpdateAt = new Date();
+    var [id] = await sql_enak('perusahaan').insert(f.data);
+    res.json({ status: 200, message: 'sukses', data: { perusahaan_id: id } });
+  } catch (err) { gagal(res, err); }
 });
 
-// ---------------------------------------------
-// EDIT
-// ---------------------------------------------
-router.post('/edit', async function (req, res) {
-  let post = req.body;
-  let id_user = getIdUser(req);
-
-  if (!id_user) {
-    return res.status(401).json({ status: 401, message: "Unauthorized", data: null });
-  }
-
-  post.lastUpdateAt = new Date();
-  delete post.id_user; // id_user tidak boleh diubah
-
-  await sql_enak(table)
-    .where(table + '_id', '=', post[table + '_id'])
-    .andWhere('id_user', '=', id_user)
-    .whereNull('deletedAt')
-    .update(post)
-    .then(data => {
-      res.status(200).json({ status: 200, message: "sukses", data: data });
-    })
-    .catch(err => {
-      res.status(500).json({ status: 500, message: "gagal", data: err });
-    });
+// id dari URL (/edit/:id) atau body.perusahaan_id
+router.post('/edit/:id?', cek_admin, async function (req, res) {
+  try {
+    var id = req.params.id || (req.body && req.body.perusahaan_id);
+    if (!id) return gagal(res, 'ID perusahaan wajib diisi', 400);
+    var f = bacaForm(req.body || {});
+    if (f.kurang.length) return gagal(res, f.kurang.join('\n'), 400);
+    f.data.lastUpdateAt = new Date();
+    var n = await sql_enak('perusahaan').where('perusahaan_id', id).whereNull('deletedAt').update(f.data);
+    if (!n) return gagal(res, 'Data tidak ditemukan', 404);
+    res.json({ status: 200, message: 'sukses', data: null });
+  } catch (err) { gagal(res, err); }
 });
 
-// ---------------------------------------------
-// SOFT DELETE
-// ---------------------------------------------
-router.get('/hapus/:id', async function (req, res) {
-  let id_user = getIdUser(req);
-
-  if (!id_user) {
-    return res.status(401).json({ status: 401, message: "Unauthorized", data: null });
-  }
-
-  await sql_enak(table)
-    .where(table + '_id', '=', req.params.id)
-    .andWhere('id_user', '=', id_user)
-    .whereNull('deletedAt')
-    .update({ deletedAt: new Date() })
-    .then(data => {
-      res.status(200).json({ status: 200, message: "sukses", data: data });
-    })
-    .catch(err => {
-      res.status(500).json({ status: 500, message: "gagal", data: err });
-    });
-});
-
-// ---------------------------------------------
-// LIST (POST)
-// ---------------------------------------------
-router.post('/list', async function (req, res) {
-  let { id, limit, offset, count } = req.body;
-  let id_user = getIdUser(req);
-
-  if (!id_user) {
-    return res.status(401).json({ status: 401, message: "Unauthorized", data: [] });
-  }
-
-  let value = [0, id_user];
-  let str = ` and p.${table}_id > ? and p.id_user = ? `;
-  let a = ` p.*, DATE_FORMAT(p.insertedAt,'%d-%m-%Y') as tanggal,
-            DATE_FORMAT(p.insertedAt,'%Y-%m-%d') as tanggal_2 `;
-
-  if (id) {
-    str += ` and p.${table}_id = ?`;
-    value.push(id);
-  }
-  if (count) {
-    a = ` count(*) as jml `;
-  }
-  str += ' ORDER BY p.nama_perusahaan ASC ';
-
-  if (limit)  { str += ` limit ? `;  value.push(limit); }
-  if (offset) { str += ` offset ? `; value.push(offset); }
-
-  let sql = `SELECT ${a} FROM ${table} p WHERE ISNULL(p.deletedAt) ` + str;
-  console.log(sql, value, 'sql,value');
-
-  await sql_enak.raw(sql, value)
-    .then(data => {
-      res.status(200).json({ status: 200, message: "sukses", data: data[0] });
-    })
-    .catch(err => {
-      console.log(err);
-      res.status(500).json({ status: 500, message: "gagal", data: err });
-    });
-});
-
-// ---------------------------------------------
-// LIST (GET)
-// ---------------------------------------------
-router.get('/list', async function (req, res) {
-  let id_user = getIdUser(req);
-
-  if (!id_user) {
-    return res.status(401).json({ status: 401, message: "Unauthorized", data: [] });
-  }
-
-  let value = [0, id_user];
-  let str = ` and p.${table}_id > ? and p.id_user = ? `;
-  let a = ` p.*, DATE_FORMAT(p.insertedAt,'%d-%m-%Y') as tanggal,
-            DATE_FORMAT(p.insertedAt,'%Y-%m-%d') as tanggal_2 `;
-
-  if (req.query.id) {
-    str += ` and p.${table}_id = ?`;
-    value.push(req.query.id);
-  }
-  str += ' ORDER BY p.nama_perusahaan ASC ';
-
-  if (req.query.limit)  { str += ` limit ? `;  value.push(req.query.limit); }
-  if (req.query.offset) { str += ` offset ? `; value.push(req.query.offset); }
-
-  let sql = `SELECT ${a} FROM ${table} p WHERE ISNULL(p.deletedAt) ` + str;
-
-  await sql_enak.raw(sql, value)
-    .then(data => {
-      res.status(200).json({ status: 200, message: "sukses", data: data[0] });
-    })
-    .catch(err => {
-      console.log(err);
-      res.status(500).json({ status: 500, message: "gagal", data: err });
-    });
+// Soft delete: data perizinan/provider yang merujuk perusahaan ini tetap utuh
+router.post('/hapus/:id', cek_admin, async function (req, res) {
+  try {
+    var n = await sql_enak('perusahaan').where('perusahaan_id', req.params.id).whereNull('deletedAt').update({ deletedAt: new Date() });
+    if (!n) return gagal(res, 'Data tidak ditemukan', 404);
+    res.json({ status: 200, message: 'sukses', data: null });
+  } catch (err) { gagal(res, err); }
 });
 
 module.exports = router;

@@ -6,9 +6,18 @@
         <div class="card-body">
 
           <div class="form-group row mb-0">
-            <label class="col-sm-2 col-form-label">Nama Perusahaan</label>
+            <label class="col-sm-2 col-form-label">Nama Perusahaan <span class="text-danger">*</span></label>
             <div class="col-sm-10">
-              <input type="text" class="form-control" name="nama_perusahaan" id="nama_perusahaan" placeholder="Contoh: PT Jaya Abadi">
+              <input type="text" class="form-control" name="nama_perusahaan" id="nama_perusahaan" maxlength="150" placeholder="Contoh: PT Jaya Abadi">
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="form-group row mb-0">
+            <label class="col-sm-2 col-form-label">Nama Direktur</label>
+            <div class="col-sm-10">
+              <input type="text" class="form-control" name="nama_direktur" id="nama_direktur" maxlength="200" placeholder="Contoh: Budi Santoso">
             </div>
           </div>
 
@@ -26,7 +35,7 @@
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">No. Telepon</label>
             <div class="col-sm-10">
-              <input type="text" class="form-control" name="no_telepon" id="no_telepon" placeholder="Contoh: 021-1234567">
+              <input type="text" class="form-control" name="no_telepon" id="no_telepon" maxlength="20" placeholder="Contoh: 021-1234567">
             </div>
           </div>
 
@@ -35,7 +44,7 @@
           <div class="form-group row mb-0">
             <label class="col-sm-2 col-form-label">Email</label>
             <div class="col-sm-10">
-              <input type="email" class="form-control" name="email" id="email" placeholder="Contoh: info@perusahaan.com">
+              <input type="email" class="form-control" name="email" id="email" maxlength="100" placeholder="Contoh: info@perusahaan.com">
             </div>
           </div>
 

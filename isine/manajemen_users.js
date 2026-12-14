@@ -201,10 +201,6 @@ router.get('/edit/:id', cek_login, function(req, res) {
     }
   })
 
-  router.get('/perusahaan/:id', cek_login, function(req, res) {
-      res.render('content-backoffice/manajemen_user/perusahaan',{user:req.user[0],id:req.params.id});
-  });
-
   router.get('/vendor/:id', cek_login, function(req, res) {
       res.render('content-backoffice/manajemen_user/vendor',{user:req.user[0],id:req.params.id});
   });
