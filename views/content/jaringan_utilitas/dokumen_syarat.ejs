@@ -1,0 +1,27 @@
+<% /* Input dokumen persyaratan per bagian, dari jenis_izin.syarat_dokumen & label jenis_dokumen (helpper/permohonan.js) */ %>
+<% jenis_izin.syarat_dokumen.forEach(function (s) { %>
+                                <div class="row mt-3">
+                                    <div class="col-12">
+                                        <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
+                                            <h6 style="font-size: 20px;font-weight: bold;" class="custom-title"><%= s.judul %></h6>
+                                            <hr>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-12">
+                                        <% s.kunci.filter(function (k) { return jenis_dokumen[k]; }).forEach(function (k, i) { %>
+                                        <% if (i) { %><hr><% } %>
+                                        <div class="form-group">
+                                            <label for="<%= k %>"><%= jenis_dokumen[k] %></label>
+                                            <div class="custom-file">
+                                                <input type="file" class="custom-file-input" id="<%= k %>" name="<%= k %>" accept=".pdf,.jpg,.jpeg,.png">
+                                                <label class="custom-file-label" for="<%= k %>">Pilih File</label>
+                                            </div>
+                                            <small class="form-text dok-info" data-jenis="<%= k %>"></small>
+                                        </div>
+                                        <% }) %>
+                                    </div>
+                                </div>
+<% }) %>

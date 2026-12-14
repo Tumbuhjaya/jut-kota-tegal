@@ -93,6 +93,7 @@ router.get('/edit/:id', cek_admin, async function (req, res) {
   if (!p) return res.redirect(BASE);
   var locals = await localsPengisian(p);
   locals.user = getUser(req);
+  locals.jenis_dokumen = helper.jenisDokumen(JENIS.kode);
   res.render('content-backoffice/manajemen_perizinan/edit', locals);
 });
 

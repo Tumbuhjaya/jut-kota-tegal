@@ -762,6 +762,7 @@
                                     </div>
                                 </div>
 
+                                <% if (jenis_izin.kode !== 'pembukaan_jalan') { %>
                                 <div class="row mt-3">
                                     <div class="col-12">
                                         <div class="w-100-flex"  style="justify-content: center;padding: 10px 15px;align-items: center;border-top-left-radius: 15px;border-top-right-radius: 15px;background-color: #f7ca18;">
@@ -911,6 +912,9 @@
                                         </div>
                                     </div>
                                 </div>
+                                <% } else { %>
+                                <% include ./dokumen_syarat.ejs %>
+                                <% } %>
                     </div>
                 </div>
                 </fieldset>
@@ -954,7 +958,7 @@
         var BISA_UBAH = <%= bisa_ubah ? 'true' : 'false' %> && PROVIDER_OK;
         var API = rooturl + '<%= base %>/api/';
         var URL_KEMBALI = '<%= url_kembali %>';
-        var JUMLAH_DOKUMEN_WAJIB = <%= jenis_izin.pakai_retribusi ? 8 : 7 %>; // semua kecuali surat kuasa (reklame tanpa pernyataan retribusi)
+        var JUMLAH_DOKUMEN_WAJIB = <%= Object.keys(jenis_dokumen).filter(function (k) { return k !== 'surat_kuasa'; }).length %>; // semua kecuali surat kuasa
         var KODE_WILAYAH = <%- JSON.stringify(kode_wilayah) %>;
         var KOMPONEN = <%- JSON.stringify(komponen) %>; // komponen retribusi per ruas (helpper/permohonan.js)
 

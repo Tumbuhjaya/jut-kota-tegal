@@ -62,9 +62,25 @@ var JENIS_DOKUMEN_REKLAME = Object.assign({}, JENIS_DOKUMEN, {
   rencana_anggaran: 'Rencana Anggaran Biaya (RAB)'
 });
 delete JENIS_DOKUMEN_REKLAME.pernyataan_retribusi;
-var JENIS_DOKUMEN_AKSES = Object.assign({}, JENIS_DOKUMEN, {
-  gambar_lokasi: 'Gambar Lokasi Pembukaan Jalan / Akses'
-});
+// Pembukaan jalan: tanpa persyaratan administrasi, hanya persyaratan teknis berikut
+var JENIS_DOKUMEN_AKSES = {
+  gambar_situasi: 'Gambar situasi bangunan',
+  peruntukan_bangunan: 'Jenis peruntukan bangunan',
+  rencana_akses: 'Rencana jalan akses',
+  rencana_drainase: 'Rencana sistem drainase'
+};
+// Semua jenis dokumen yang dikenal (filter upload); dokumen di luar jenis izin permohonan diabaikan saat simpan
+var SEMUA_DOKUMEN = Object.assign({}, JENIS_DOKUMEN, JENIS_DOKUMEN_AKSES);
+
+// Pembagian dokumen per bagian di form & halaman backoffice (kunci = jenis dokumen)
+var SYARAT_DOKUMEN = [
+  { judul: 'Persyaratan Administrasi', kunci: ['ktp', 'akta_pendirian', 'surat_kuasa', 'pernyataan_kesanggupan', 'pernyataan_retribusi'] },
+  { judul: 'Persyaratan Teknis', kunci: ['gambar_lokasi', 'rencana_teknis', 'jadwal_pelaksanaan', 'rencana_anggaran'] }
+];
+JENIS_IZIN.jaringan_utilitas.syarat_dokumen = SYARAT_DOKUMEN;
+JENIS_IZIN.reklame.syarat_dokumen = SYARAT_DOKUMEN;
+JENIS_IZIN.pembukaan_jalan.syarat_dokumen = [{ judul: 'Persyaratan Teknis', kunci: Object.keys(JENIS_DOKUMEN_AKSES) }];
+
 function jenisDokumen(jenis) {
   var kode = jenisIzin(jenis).kode;
   if (kode === 'reklame') return JENIS_DOKUMEN_REKLAME;
@@ -88,13 +104,13 @@ var upload_dokumen = multer({
   }),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: function (req, file, cb) {
-    if (!JENIS_DOKUMEN[file.fieldname]) return cb(new Error('Jenis dokumen tidak dikenal'));
+    if (!SEMUA_DOKUMEN[file.fieldname]) return cb(new Error('Jenis dokumen tidak dikenal'));
     if (EKSTENSI_DOKUMEN.indexOf(path.extname(file.originalname).toLowerCase()) === -1) {
       return cb(new Error('File harus PDF / JPG / PNG'));
     }
     cb(null, true);
   }
-}).fields(Object.keys(JENIS_DOKUMEN).map(function (k) { return { name: k, maxCount: 1 }; }));
+}).fields(Object.keys(SEMUA_DOKUMEN).map(function (k) { return { name: k, maxCount: 1 }; }));
 
 // Nomor ruas SK status jalan = kode provinsi (Jawa Tengah) | kode kab/kota (Kota Tegal) | master_retribusi.no
 var KODE_WILAYAH = { prov: '33', kab: '76' };
