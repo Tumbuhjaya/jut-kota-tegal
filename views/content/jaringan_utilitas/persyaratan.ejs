@@ -62,7 +62,7 @@
         /* ================================================================
             BODY — Gradient + Perspective Grid Tech
             ================================================================ */
-        html, body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px}
+        html, body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px}
         
         body {
             min-height: 100vh;
@@ -471,8 +471,18 @@
         }
 
         th,td{
-            font-size: 16px !important;
+            font-size: 14px !important;
         }
+
+        /* Isi persyaratan (HTML CKEditor) — struktur sama dengan cetak persetujuan prinsip: 1, 2, 3 -> a, b, c */
+        .isi-persyaratan { line-height: 1.6; text-align: justify; }
+        .isi-persyaratan p { margin: 0; }
+        .isi-persyaratan ol, .isi-persyaratan ul { margin: 0; padding-left: 1.6rem; }
+        .isi-persyaratan ol { list-style-type: decimal; }
+        .isi-persyaratan ol ol { list-style-type: lower-alpha; }
+        .isi-persyaratan ol ol ol { list-style-type: lower-roman; }
+        .isi-persyaratan ul { list-style-type: disc; }
+        .isi-persyaratan li { display: list-item; padding-left: .25rem; }
     </style>
 </head>
 
@@ -582,8 +592,39 @@
                                         <div class="col-12">
                                             <hr>
                                             <label><strong>Persyaratan yang harus dilengkapi</strong></label>
-                                            <!-- persyaratan = HTML CKEditor isian administrator -->
-                                            <div class="border rounded p-3 mb-3" style="background: #fafafa;"><%- pp.persyaratan || '<i class="text-muted">Lihat dokumen persetujuan prinsip</i>' %></div>
+                                            <!-- persyaratan = HTML CKEditor isian administrator; kode {jaminan_..} diganti data jaminan (sama dengan cetak persetujuan prinsip) -->
+                                            <%
+                                              var BLN_PP = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                                              var KSG = '.....';
+                                              function tglPanjang(t) { if (!t) return KSG; var d = new Date(t); return d.getDate() + ' ' + BLN_PP[d.getMonth()] + ' ' + d.getFullYear(); }
+                                              function angkaPP(n) { return String(Math.floor(Math.abs(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+                                              var STN = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+                                              function terbilangPP(n) {
+                                                n = Math.floor(Math.abs(Number(n) || 0));
+                                                if (n < 12) return STN[n];
+                                                if (n < 20) return terbilangPP(n - 10) + ' belas';
+                                                if (n < 100) return terbilangPP(Math.floor(n / 10)) + ' puluh ' + terbilangPP(n % 10);
+                                                if (n < 200) return 'seratus ' + terbilangPP(n - 100);
+                                                if (n < 1000) return terbilangPP(Math.floor(n / 100)) + ' ratus ' + terbilangPP(n % 100);
+                                                if (n < 2000) return 'seribu ' + terbilangPP(n - 1000);
+                                                if (n < 1000000) return terbilangPP(Math.floor(n / 1000)) + ' ribu ' + terbilangPP(n % 1000);
+                                                if (n < 1000000000) return terbilangPP(Math.floor(n / 1000000)) + ' juta ' + terbilangPP(n % 1000000);
+                                                return terbilangPP(Math.floor(n / 1000000000)) + ' miliar ' + terbilangPP(n % 1000000000);
+                                              }
+                                              function judulKataPP(t) { return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
+                                              function jmn(kode) {
+                                                var n = pp[kode + '_nominal'], ada = n !== null && n !== undefined && n !== '';
+                                                return { nominal: ada ? angkaPP(n) : KSG, terbilang: ada ? judulKataPP(terbilangPP(n) + ' rupiah') : KSG,
+                                                         awal: tglPanjang(pp[kode + '_tgl_awal']), akhir: tglPanjang(pp[kode + '_tgl_akhir']) };
+                                              }
+                                              var KALIMAT_PP = {
+                                                jaminan_pelaksanaan: function (j) { return 'Jaminan Pelaksanaan sebesar Rp.' + j.nominal + ',- (' + j.terbilang + ') yang berlaku mulai tanggal ' + j.awal + ' sampai dengan ' + j.akhir + ';'; },
+                                                jaminan_pemeliharaan: function (j) { return 'Jaminan Pemeliharaan sebesar Rp.' + j.nominal + ',- (' + j.terbilang + ') yang berlaku mulai tanggal ' + j.awal + ' sampai dengan ' + j.akhir + ';'; },
+                                                asuransi_pihak_ketiga: function (j) { return 'Asuransi kerugian pihak Ketiga (Polis Asuransi <i>Public Liability</i>), dengan nilai pertanggungan sebesar Rp. ' + j.nominal + ',- (' + j.terbilang + ') Per Ruas Jalan yang berlaku mulai Tanggal ' + j.awal + ' sampai dengan ' + j.akhir + ';'; }
+                                              };
+                                              var isiPersyaratan = String(pp.persyaratan || '').replace(/\{\s*(jaminan_pelaksanaan|jaminan_pemeliharaan|asuransi_pihak_ketiga)\s*\}/g, function (m, kode) { return KALIMAT_PP[kode](jmn(kode)); });
+                                            %>
+                                            <div class="border rounded p-3 mb-3 isi-persyaratan" style="background: #fafafa;"><%- isiPersyaratan || '<i class="text-muted">Lihat dokumen persetujuan prinsip</i>' %></div>
                                             <hr>
                                         </div>
                                     </div>
@@ -659,8 +700,8 @@
             if (f.size > MAKS_MB * 1024 * 1024) return swal('File terlalu besar', 'Ukuran file maksimal ' + MAKS_MB + ' MB', 'warning');
             const yakin = await swal({
                 title: 'Kirim Dokumen Persyaratan ?',
-                text: 'Pastikan semua dokumen yang Anda unggah sudah lengkap dan benar. Dokumen akan dikirimkan ke sistem untuk proses verifikasi. Lanjutkan ?',
-                icon: 'warning', buttons: ['Tidak', 'Ya']
+                text: 'Pastikan semua dokumen yang Anda unggah sudah lengkap dan benar. Dokumen persyaratan akan dikirimkan ke petugas untuk dilakukan proses verifikasi.',
+                icon: 'warning', buttons: ['Tidak', 'Ya, Kirim Sekarang']
             });
             if (!yakin) return;
 

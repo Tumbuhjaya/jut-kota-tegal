@@ -15,7 +15,7 @@ fs.mkdirSync(DIR_DOKUMEN, { recursive: true });
 // objek_cetak = objek izin pada dokumen cetak ("Pembangunan/Penempatan <objek_cetak>"), label_titik = nama titik di tabel.
 var JENIS_IZIN = {
   jaringan_utilitas: {
-    kode: 'jaringan_utilitas', label: 'Jaringan Utilitas', objek: 'jaringan utilitas', objek_cetak: 'Bangunan dan Jaringan Utilitas',
+    kode: 'jaringan_utilitas', label: 'Jaringan Utilitas', objek: 'jaringan utilitas', objek_cetak: 'Jaringan Utilitas',
     label_titik: 'Titik',
     url_pemohon: '/perizinan/jaringan_utilitas', url_backoffice: '/manajemen_perizinan',
     digitasi: ['tiang', 'kabel'], pakai_provider: true, pakai_retribusi: true,

@@ -4,7 +4,7 @@
     <section class="section">
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
-          <h1>Izin Jaringan Utilitas <%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
+          <h1>Data Penerbitan Izin Jaringan Utilitas <%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -37,7 +37,7 @@
                       <tr>
                         <th class="text-center" rowspan="2">No.</th>
                         <th class="text-center" rowspan="2">Option</th>
-                        <th class="text-center" rowspan="2" style="min-width: 120px;">Status</th>
+                        <th class="text-center" rowspan="2" style="min-width: 200px;">Status</th>
                         <th class="text-center" rowspan="2">Tanggal Permohonan</th>
                         <th class="text-center" rowspan="2">Pemohon</th>
                         <% if (jenis_izin.kode === 'jaringan_utilitas') { %>
@@ -149,23 +149,23 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="judulSk">Buat Draft SK Izin</h5>
+        <h5 class="modal-title" id="judulSk">Buat Draft Izin Pemanfaatan Rumija</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
       </div>
       <div class="modal-body">
         <div class="alert alert-light mb-3" id="info-sewa-sk"></div>
         <div class="row">
           <div class="col-md-6 form-group">
-            <label for="tanggal_sk">Tanggal SK</label>
+            <label for="tanggal_sk">Tanggal Izin Pemanfaatan Rumija</label>
             <input type="date" class="form-control" id="tanggal_sk">
           </div>
           <div class="col-md-6 form-group">
-            <label for="no_sk">Nomor SK <small class="text-muted">(wajib jika disetujui)</small></label>
+            <label for="no_sk">Nomor Izin Pemanfaatan Rumija <small class="text-muted">(wajib diisi, jika disetujui)</small></label>
             <input type="text" class="form-control" id="no_sk">
           </div>
         </div>
         <div class="form-group mb-0">
-          <label for="keterangan_sk">Keterangan <small class="text-muted">(wajib jika revisi / ditolak)</small></label>
+          <label for="keterangan_sk">Keterangan <small class="text-muted">(wajib diisi, jika revisi / ditolak)</small></label>
           <textarea id="keterangan_sk" class="form-control" rows="3" style="height: auto;"></textarea>
         </div>
       </div>
@@ -173,10 +173,10 @@
         <button type="button" class="btn btn-secondary mr-auto" data-dismiss="modal"><i class="fas fa-times"></i>&nbsp;&nbsp;Tutup</button>
         <button type="button" class="btn btn-warning btn-proses" onclick="proses('revisi')"><i class="fas fa-undo"></i>&nbsp;&nbsp;Kembalikan untuk Revisi</button>
         <button type="button" class="btn btn-danger btn-proses" onclick="proses('tolak')"><i class="fas fa-ban"></i>&nbsp;&nbsp;Tolak</button>
-        <button type="button" class="btn btn-info btn-proses" id="btn-simpan-data-sk" onclick="simpanDataSk()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button>
-        <button type="button" class="btn btn-primary btn-proses" onclick="proses('setujui')"><i class="fas fa-check"></i>&nbsp;&nbsp;Simpan Draft SK</button>
+        <!-- <button type="button" class="btn btn-info btn-proses" id="btn-simpan-data-sk" onclick="simpanDataSk()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button> -->
+        <button type="button" class="btn btn-primary btn-proses" onclick="proses('setujui')"><i class="fas fa-check"></i>&nbsp;&nbsp;Simpan & Setujui</button>
         <% /* Muncul setelah data draft SK tersimpan (No. SK terisi) */ %>
-        <a href="#" id="btn-cetak-sk" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-print"></i>&nbsp;&nbsp;Cetak Draft SK</a>
+        <!-- <a href="#" id="btn-cetak-sk" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-print"></i>&nbsp;&nbsp;Cetak Draft SK</a> -->
       </div>
     </div>
   </div>
@@ -280,15 +280,15 @@
       itemDropdown('file-upload', 'Upload File TTD', "bukaUpload('sk', " + id + ')', bisaUploadSk, belumDraftSk) +
       (Number(r.ada_sk_ttd) ? '<div class="dropdown-divider"></div>' + itemDropdown('file-signature', 'Lihat File TTD', '<%= base %>/izin/file/' + id, true) : '');
     return dropdown('warning', 'file-alt', 'PKS', sewa) +
-      dropdown('primary', 'file-contract', 'SK Izin', sk);
+      dropdown('primary', 'file-contract', 'Izin PR', sk);
   }
   // Keterangan langkah berikutnya di bawah badge status
   function langkahPenerbitan(r) {
-    if (r.status === 'disetujui') return Number(r.ada_sk_ttd) ? 'izin terbit' : 'menunggu upload SK TTD';
+    if (r.status === 'disetujui') return Number(r.ada_sk_ttd) ? 'izin terbit' : 'menunggu upload Izin Pemanfaatan Rumija TTD';
     if (!tahapPenerbitan(r)) return '';
-    if (!Number(r.ada_sewa)) return 'buat draft perjanjian sewa';
-    if (!Number(r.ada_sewa_ttd)) return 'menunggu upload perjanjian sewa TTD';
-    return r.no_sk ? 'draft SK tersimpan, belum disetujui' : 'siap buat draft SK';
+    if (!Number(r.ada_sewa)) return 'Buat draft perjanjian kerjasama (PKS)';
+    if (!Number(r.ada_sewa_ttd)) return 'Menunggu upload perjanjian kerjasama (PKS) TTD';
+    return r.no_sk ? 'Draft Izin Pemanfaatan Rumija tersimpan, belum disetujui' : 'siap buat draft Izin Pemanfaatan Rumija';
   }
 
   let data_table = $('#list-data').DataTable({
@@ -325,8 +325,8 @@
         { "data": null, "render": function (r) {
             var id = r.permohonan_id, html = '<div class="w-100-flex" style="justify-content: center;gap: 5px;">';
 
-            if (r.status !== 'draft') html += '<a href="' + rooturl + '<%= base %>/detail/' + id + '" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a>';
-            if (r.status !== 'draft') html += '<a href="' + rooturl + '<%= base %>/export_excel/' + id + '" class="btn btn-success btn-sm" title="Export Excel"><i class="fas fa-file-excel"></i></a>';
+            if (r.status !== 'draft') html += '<a href="' + rooturl + '<%= base %>/detail/' + id + '" class="btn btn-info" title="Lihat Detail"><i class="fas fa-eye"></i></a>';
+            if (r.status !== 'draft') html += '<a href="' + rooturl + '<%= base %>/export_excel/' + id + '" class="btn btn-success" title="Export Excel"><i class="fas fa-file-excel"></i></a>';
             // if (r.bisa_edit) html += '<a href="' + rooturl + '<%= base %>/edit/' + id + '" class="btn btn-warning btn-sm" title="Isi / Edit Data"><i class="fas fa-edit"></i></a>';
             // if (r.bisa_ubah) html += '<button type="button" class="btn btn-danger btn-sm" title="Hapus" onclick="hapus(' + id + ')"><i class="fas fa-trash"></i></button>';
             html += '</div>';
@@ -387,7 +387,7 @@
   // Keterangan surat jaminan (persetujuan prinsip) yang tanggal akhirnya tersisa <= 2 bulan atau sudah lewat
   function keteranganJaminan(r) {
     if (!r.jaminan_habis || !r.jaminan_habis.length) return '';
-    return '<div class="mt-1"><small class="text-warning font-weight-bold"><i class="fas fa-file-contract"></i> Ada surat jaminan yang akan habis:</small>' +
+    return '<div class="alert alert-light" role="alert"><h6 style="font-size:12px !important;margin-bottom:0;">Informasi masa berlaku jaminan & asuransi </h6>' +
       r.jaminan_habis.map(function (j) {
         var sisa = j.sisa_hari < 0 ? 'sudah habis ' + Math.abs(j.sisa_hari) + ' hari lalu'
           : j.sisa_hari === 0 ? 'habis hari ini' : 'sisa ' + j.sisa_hari + ' hari';
@@ -459,9 +459,9 @@
   function bukaSk(id) {
     var r = BARIS[id] || {};
     id_aktif = id;
-    $('#judulSk').text((r.status === 'disetujui' ? 'Ubah' : 'Buat') + ' Draft SK Izin');
-    $('#info-sewa-sk').html('Perjanjian sewa' + (r.no_perjanjian ? ' No. <b>' + esc(r.no_perjanjian) + '</b>' : '') +
-      ' sudah ditandatangani. <a href="' + rooturl + '<%= base %>/perjanjian_sewa/file/' + id + '" target="_blank">Lihat file</a>');
+    $('#judulSk').text((r.status === 'disetujui' ? 'Ubah' : 'Buat') + ' Draft Izin Pemanfaatan Rumija');
+    $('#info-sewa-sk').html('Perjanjian Kerjasama (PKS) telah dibuat dan ditandatangani. ' + (r.no_perjanjian ? 'dengan Nomor PKS : <b>' + esc(r.no_perjanjian) + '</b>' : '') +
+      '. <a href="' + rooturl + '<%= base %>/perjanjian_sewa/file/' + id + '" target="_blank">Lihat file</a>');
     $('#no_sk').val(r.no_sk || '');
     $('#tanggal_sk').val(r.tanggal_sk ? moment(r.tanggal_sk).format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
     $('#keterangan_sk').val(r.keterangan || '');
@@ -500,12 +500,12 @@
     if (aksi === 'setujui' && !$('#no_sk').val()) return swal('Lengkapi data', 'Nomor SK wajib diisi', 'warning');
     if (aksi !== 'setujui' && !$('#keterangan_sk').val().trim()) return swal('Lengkapi data', 'Keterangan wajib diisi', 'warning');
     var yakin = await swal({
-      title: 'Proses Permohonan',
+      title: 'Izin Pemanfaatan Rumija Disetujui ?',
       text: 'Anda akan ' + LABEL_AKSI[aksi] + '.' +
-        (aksi === 'setujui' ? ' Tiang & kabel hasil digitasi akan dimasukkan ke data utama.' : ' Pemohon akan diberi tahu lewat email.') + ' Lanjutkan?',
+        (aksi === 'setujui' ? ' Data Tiang & kabel hasil digitasi pemohon akan dimasukkan ke data utama tiang dan kabel.' : ' Pemohon akan diberi tahu lewat email.') + ' Lanjutkan?',
       icon: aksi === 'setujui' ? 'info' : 'warning',
       dangerMode: aksi !== 'setujui',
-      buttons: ['Batal', 'Ya']
+      buttons: ['Batal', 'Ya, Setujui']
     });
     if (!yakin) return;
     $('.btn-proses').prop('disabled', true);
@@ -517,8 +517,8 @@
     }).done(function (res) {
       var m = res.data && res.data.masuk_data_utama;
       $('#modalSk').modal('hide');
-      swal('Berhasil', m
-        ? 'Draft SK disimpan. ' + m.tiang + ' tiang dan ' + m.kabel + ' kabel masuk ke data utama. Silakan cetak SK lalu upload SK yang sudah ditandatangani.'
+      swal('Draft Izin Pemanfaatan Rumija Berhasil Disimpan', m
+        ? '' + m.tiang + ' tiang dan ' + m.kabel + ' kabel masuk ke data utama. Silakan cetak Draft Izin Pemanfaatan Rumija lalu upload Izin Pemanfaatan Rumija yang sudah ditandatangani.'
         : 'Permohonan berhasil diproses', 'success');
       data_table.ajax.reload(null, false);
     }).fail(function (xhr) {
@@ -530,14 +530,14 @@
 
   // ---------------- upload TTD: sewa (perjanjian sewa) | sk (izin) ----------------
   var UPLOAD = {
-    sewa: { judul: 'Upload Perjanjian Sewa', url: '<%= base %>/perjanjian_sewa/upload/', nama: 'perjanjian sewa',
-            info: 'Setelah perjanjian sewa yang ditandatangani diupload, draft SK izin dapat dibuat. Upload ulang akan mengganti file.',
-            konfirmasi: 'Upload perjanjian sewa yang sudah ditandatangani?',
-            berhasil: 'Perjanjian sewa berhasil diupload. Silakan lanjut membuat draft SK.' },
-    sk:   { judul: 'Upload SK Izin', url: '<%= base %>/izin/upload/', nama: 'SK izin',
-            info: 'Setelah diupload, SK izin dikirim ke email pemohon sebagai pemberitahuan izin telah terbit. Upload ulang akan mengganti file dan mengirim email lagi.',
-            konfirmasi: 'Permohonan yang belum disetujui akan otomatis disetujui (tiang & kabel hasil digitasi masuk ke data utama), lalu SK izin dikirim ke email pemohon sebagai pemberitahuan izin telah terbit. Lanjutkan?',
-            berhasil: 'SK izin berhasil diupload dan dikirim ke email pemohon.' }
+    sewa: { judul: 'Upload Perjanjian Kerjasama (PKS)', url: '<%= base %>/perjanjian_sewa/upload/', nama: 'perjanjian kerjasama (PKS)',
+            info: 'Setelah perjanjian Kerjasama (PKS) yang ditandatangani diupload, draft Izin Pemanfaatan Rumija dapat dibuat. Upload ulang akan mengganti file.',
+            konfirmasi: 'Upload perjanjian Kerjasama (PKS) yang sudah ditandatangani?',
+            berhasil: 'Perjanjian kerjasama (PKS) berhasil diupload. Silakan lanjut membuat draft Izin Pemanfaatan Rumija.' },
+    sk:   { judul: 'Upload Izin Pemanfaatan Rumija', url: '<%= base %>/izin/upload/', nama: 'Izin Pemanfaatan Rumija',
+            info: 'Izin Pemanfaatan Rumija yang sudah di tandatangani akan dikirim ke email pemohon sebagai pemberitahuan izin telah terbit. Upload ulang akan mengganti file dan mengirim email lagi.',
+            konfirmasi: 'Izin Pemanfaatan Rumija dikirim ke email pemohon sebagai pemberitahuan izin telah terbit. Lanjutkan?',
+            berhasil: 'Izin Pemanfaatan Rumija berhasil diupload dan dikirim ke email pemohon.' }
   };
   var jenis_upload = null;
 

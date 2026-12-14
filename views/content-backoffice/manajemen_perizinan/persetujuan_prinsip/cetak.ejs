@@ -12,6 +12,49 @@
   var ps = p.perusahaan || {};
   // Alamat perusahaan boleh multi-baris
   var alamat = String(ps.alamat || '').split(/\r?\n/).map(function (t) { return t.trim(); }).filter(Boolean);
+
+  // ---- Kode pengganti jaminan di isian persyaratan (CKEditor) ----
+  // {jaminan_pelaksanaan} / {jaminan_pemeliharaan} / {asuransi_pihak_ketiga} -> kalimat dari data draft (kolom <kode>_nominal/_tgl_awal/_tgl_akhir)
+  function angka(n) { return String(Math.floor(Math.abs(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  var SATUAN = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  function terbilang(n) {
+    n = Math.floor(Math.abs(Number(n) || 0));
+    if (n < 12) return SATUAN[n];
+    if (n < 20) return terbilang(n - 10) + ' belas';
+    if (n < 100) return terbilang(Math.floor(n / 10)) + ' puluh ' + terbilang(n % 10);
+    if (n < 200) return 'seratus ' + terbilang(n - 100);
+    if (n < 1000) return terbilang(Math.floor(n / 100)) + ' ratus ' + terbilang(n % 100);
+    if (n < 2000) return 'seribu ' + terbilang(n - 1000);
+    if (n < 1000000) return terbilang(Math.floor(n / 1000)) + ' ribu ' + terbilang(n % 1000);
+    if (n < 1000000000) return terbilang(Math.floor(n / 1000000)) + ' juta ' + terbilang(n % 1000000);
+    return terbilang(Math.floor(n / 1000000000)) + ' miliar ' + terbilang(n % 1000000000);
+  }
+  function judulKata(t) { return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
+  function jaminan(kode) {
+    var n = pp[kode + '_nominal'];
+    var ada = n !== null && n !== undefined && n !== '';
+    return {
+      nominal: ada ? angka(n) : KOSONG,
+      terbilang: ada ? judulKata(terbilang(n) + ' rupiah') : KOSONG,
+      tgl_awal: tanggal(pp[kode + '_tgl_awal']),
+      tgl_akhir: tanggal(pp[kode + '_tgl_akhir'])
+    };
+  }
+  var KALIMAT_JAMINAN = {
+    jaminan_pelaksanaan: function (j) {
+      return 'Jaminan Pelaksanaan sebesar Rp.' + j.nominal + ',- (' + j.terbilang + ') yang berlaku mulai tanggal ' + j.tgl_awal + ' sampai dengan ' + j.tgl_akhir + ';';
+    },
+    jaminan_pemeliharaan: function (j) {
+      return 'Jaminan Pemeliharaan sebesar Rp.' + j.nominal + ',- (' + j.terbilang + ') yang berlaku mulai tanggal ' + j.tgl_awal + ' sampai dengan ' + j.tgl_akhir + ';';
+    },
+    asuransi_pihak_ketiga: function (j) {
+      return 'Asuransi kerugian pihak Ketiga (Polis Asuransi <i>Public Liability</i>), dengan nilai pertanggungan sebesar Rp. ' + j.nominal + ',- (' + j.terbilang + ') Per Ruas Jalan yang berlaku mulai Tanggal ' + j.tgl_awal + ' sampai dengan ' + j.tgl_akhir + ';';
+    }
+  };
+  // Kode yang salah ketik dibiarkan apa adanya agar terlihat saat preview cetak
+  var persyaratanCetak = String(pp.persyaratan || '').replace(/\{\s*(jaminan_pelaksanaan|jaminan_pemeliharaan|asuransi_pihak_ketiga)\s*\}/g, function (m, kode) {
+    return KALIMAT_JAMINAN[kode](jaminan(kode));
+  });
 %>
 <!DOCTYPE html>
 <html lang="id">
@@ -126,7 +169,7 @@
       melengkapi persyaratan sebagai berikut:</p>
 
     <% /* persyaratan = HTML dari CKEditor yang diisi administrator (numbering 1,2,3; sub-poin a,b,c) */ %>
-    <div class="persyaratan"><%- pp.persyaratan || '<p>' + KOSONG + '</p>' %></div>
+    <div class="persyaratan"><%- persyaratanCetak || '<p>' + KOSONG + '</p>' %></div>
 
     <div class="penutup">
       <p class="indent">Persetujuan Prinsip ini <strong>BUKAN IZIN</strong> dan pemohon dilarang melakukan kegiatan

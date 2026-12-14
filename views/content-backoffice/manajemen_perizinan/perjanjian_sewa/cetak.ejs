@@ -219,7 +219,7 @@
         Untuk selanjutnya dalam Perjanjian ini disebut sebagai <b>Pihak Kesatu.</b>
       </li>
       <li>
-        <b><%= p.nama_pemohon || titik %></b> selaku <%= p.jabatan_pemohon || titik %> <%= namaPerusahaan %>
+        <b><%= perusahaan.nama_direktur || titik %></b> selaku <%= perusahaan.jabatan || 'Direktur Utama' %> <%= namaPerusahaan %>
         berkedudukan di <%= perusahaan.alamat || titik %><br>
         Untuk selanjutnya dalam Perjanjian ini disebut sebagai <b>Pihak Kedua</b>.
       </li>
@@ -498,7 +498,7 @@
     </ol>
 
     <div class="pasal">Pasal 38</div>
-    <p>Pemutusan dan/atau pengakhiran sebagaimana dimaksud dalam Pasal 34, mengesampingkan keberlakukan Pasal 1266 Kitab Undang-Undang Hukum Perdata.</p>
+    <p>Pemutusan dan/atau pengakhiran sebagaimana dimaksud dalam Pasal 36, mengesampingkan keberlakukan Pasal 1266 Kitab Undang-Undang Hukum Perdata.</p>
 
     <div class="bagian">Bagian Ketiga<br>Penyelesaian Perselisihan</div>
     <div class="pasal">Pasal 39</div>
@@ -560,8 +560,8 @@
         <div>Pihak Kedua</div>
         <div><%= namaPerusahaan %></div>
         <div class="ruang"><span class="materai">Materai</span></div>
-        <div class="nama"><%= p.nama_pemohon || titik %></div>
-        <div><%= p.jabatan_pemohon || '' %></div>
+        <div class="nama"><%= perusahaan.nama_direktur || titik %></div>
+        <div><%= perusahaan.jabatan || 'Direktur Utama' %></div>
       </div>
     </div>
   </div>

@@ -20,7 +20,7 @@
     <section class="section">
         <div class="w-100" style="padding: 0 30px;">
             <div class="section-header" style="border-radius: 0.25rem;">
-                <h1>Detail Perizinan<%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
+                <h1>Detail Permohonan Izin <%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : ' Jaringan Utilitas' %></h1>
                 <div class="section-header-breadcrumb">
                     <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
                     <div class="breadcrumb-item active"><a href="<%= base %>/persetujuan_prinsip">Persetujuan Prinsip</a></div>
@@ -36,7 +36,7 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <h5 style="color: #FFC000;"><i class="fas fa-user" style="font-size: 24px;"></i>&nbsp;&nbsp;INFORMASI PEMOHON / PENANGGUNG JAWAB (VENDOR)</h5>
+                                    <h5 style="color: #FFC000;"><i class="fas fa-user" style="font-size: 24px;"></i>&nbsp;&nbsp;Informasi Pemohon</h5>
                                     <hr>
                                 </div>
                             </div>
@@ -61,7 +61,7 @@
                             <div id="bagian-perusahaan">
                             <div class="row mt-5">
                                 <div class="col-12">
-                                    <h5 style="color: #FFC000;"><i class="fas fa-building" style="font-size: 24px;"></i>&nbsp;&nbsp;INFORMASI PERUSAHAAN</h5>
+                                    <h5 style="color: #FFC000;"><i class="fas fa-building" style="font-size: 24px;"></i>&nbsp;&nbsp;Informasi Perusahaan (Provider)</h5>
                                     <hr>
                                 </div>
                             </div>
@@ -74,6 +74,7 @@
                                         <table class="table table-bordered table-borderless table-sm mb-0">
                                             <tbody>
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">Nama Perusahaan</td><td style="width:15px;">:</td><td id="d_nama_perusahaan">-</td></tr>
+                                                <tr><td class="font-weight-bold text-left">Nama Direktur</td><td>:</td><td id="d_direktur_perusahaan">-</td></tr>
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">Alamat</td><td>:</td><td id="d_alamat_perusahaan">-</td></tr>
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">No. Telepon</td><td>:</td><td id="d_telp_perusahaan">-</td></tr>
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">Email</td><td>:</td><td id="d_email_perusahaan">-</td></tr>
@@ -312,6 +313,7 @@
       var ps = p.perusahaan || {};
       $('#info-perusahaan-kosong').toggle(!p.perusahaan);
       $('#d_nama_perusahaan').text(ps.nama_perusahaan || '-');
+      $('#d_direktur_perusahaan').text(ps.nama_direktur || '-');
       $('#d_provider_perusahaan').text(p.provider || '-');
       $('#d_alamat_perusahaan').text(ps.alamat || '-');
       $('#d_telp_perusahaan').text(ps.no_telepon || '-');

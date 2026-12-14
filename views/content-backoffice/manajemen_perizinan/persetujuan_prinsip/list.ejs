@@ -4,7 +4,7 @@
     <section class="section">
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
-          <h1>Data Persetujuan Prinsip<%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
+          <h1>Data Persetujuan Prinsip<%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : ' Jaringan Utilitas' %></h1>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -16,8 +16,8 @@
         <div class="row">
           <div class="col-lg-12 col-xl-12">
             <div class="card">
-              <div class="card-header">
-              </div>
+              <!-- <div class="card-header">
+              </div> -->
               <div class="card-body">
                 <div class="table-responsive">
                   <table class="table table-bordered table-striped table-hover" id="list-data">
@@ -101,6 +101,11 @@
                     <div class="form-group">
                         <label for="editor1">Persyaratan Persetujuan Prinsip</label>
                         <textarea id="editor1" class="form-control" rows="5"></textarea>
+                        <small class="form-text text-muted mt-2">
+                            <i class="fas fa-info-circle"></i> Kode berikut otomatis diganti dengan data jaminan di bawah saat dicetak (boleh diletakkan di nomor berapa pun):
+                            <code>{jaminan_pelaksanaan}</code>, <code>{jaminan_pemeliharaan}</code>, <code>{asuransi_pihak_ketiga}</code>.
+                            <a href="javascript:void(0)" onclick="pakaiTemplateDefault()">Isi ulang dengan template default</a>
+                        </small>
                     </div>
                 </div>
             </div>
@@ -192,7 +197,7 @@
         <div class="modal-body">
             <div class="form-group">
                 <label>Persyaratan Persetujuan Prinsip <span id="info-pp" class="text-muted"></span></label>
-                <div id="isi-persyaratan" class="border rounded p-3" style="background: #fafafa;"></div>
+                <div id="isi-persyaratan" class="border rounded p-3 isi-persyaratan" style="background: #fafafa;"></div>
             </div>
             <div class="form-group">
                 <label>Kelengkapan dari Pemohon</label>
@@ -220,6 +225,17 @@
   </div>
 </div>
 
+<style>
+  /* Isi persyaratan (HTML CKEditor) — struktur sama dengan cetak persetujuan prinsip: 1, 2, 3 -> a, b, c */
+  .isi-persyaratan { line-height: 1.6; text-align: justify; color: #34395e; }
+  .isi-persyaratan p { margin: 0; }
+  .isi-persyaratan ol, .isi-persyaratan ul { margin: 0; padding-left: 1.6rem; }
+  .isi-persyaratan ol { list-style-type: decimal; }
+  .isi-persyaratan ol ol { list-style-type: lower-alpha; }
+  .isi-persyaratan ol ol ol { list-style-type: lower-roman; }
+  .isi-persyaratan ul { list-style-type: disc; }
+  .isi-persyaratan li { display: list-item; padding-left: .25rem; }
+</style>
 <script type="text/javascript">
     var rooturl = ''
     var URL_TAHAP = rooturl + '<%= base %>/persetujuan_prinsip';
@@ -235,6 +251,39 @@
       { name: 'paragraph', items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent'] }
     ]
     });
+
+    // Template default persyaratan (dipakai bila draft masih kosong); kode {..} diganti data jaminan saat dicetak
+    var OBJEK_PP = <%- JSON.stringify(jenis_izin.objek_cetak || 'Bangunan dan Jaringan Utilitas') %>;
+    var UTILITAS_PP = <%= jenis_izin.kode === 'jaringan_utilitas' ? 'true' : 'false' %>;
+    var RETRIBUSI_PP = <%= jenis_izin.pakai_retribusi ? 'true' : 'false' %>;
+    function templatePersyaratan() {
+      return '<ol>' +
+        '<li>Rencana teknis rinci, yang meliputi :<ol>' +
+          '<li>Gambar Lokasi Pembangunan/Penempatan ' + OBJEK_PP + ' (Disertai koordinat dan peta format Kmz/Shp.)</li>' +
+          '<li>Gambar Konstruksi dan bahan konstruksi ' + OBJEK_PP.toLowerCase() + '</li>' +
+        '</ol></li>' +
+        '<li>Izin Badan Usaha (<em>Foto Copy</em>)<ol>' +
+          '<li>Akta pendirian dan akta perubahan terakhir Badan Usaha/Badan Hukum</li>' +
+          '<li>(Kantor Pusat dan Kantor Cabang, jika ada)</li>' +
+          '<li>SK pengesahan pendirian dan perubahan yang dikeluarkan oleh Kemenkumham</li>' +
+          '<li>NPWP Badan Usaha</li>' +
+          '<li>Nomor Induk Berusaha (NIB) dan Sertifikat Standar Berbasis Resiko yang diterbitkan oleh OSS</li>' +
+          (UTILITAS_PP ? '<li>Sertifikat Izin Usaha Penyelenggaraan Telekomunikasi yang masih berlaku</li>' : '') +
+        '</ol></li>' +
+        '<li>{jaminan_pelaksanaan}</li>' +
+        '<li>{jaminan_pemeliharaan}</li>' +
+        '<li>{asuransi_pihak_ketiga}</li>' +
+        '<li>Pakta Komitmen Keselamatan Konstruksi di atas kertas bermaterai sesuai peraturan yang berlaku;</li>' +
+        (RETRIBUSI_PP ? '<li>Surat Tanda Setor Retribusi untuk Pembangunan/Penempatan ' + OBJEK_PP + '.</li>' : '') +
+      '</ol>';
+    }
+    function pakaiTemplateDefault() {
+      var ed = CKEDITOR.instances.editor1;
+      var kosong = !$.trim($('<div>').html(ed.getData()).text());
+      if (kosong) return ed.setData(templatePersyaratan());
+      swal({ title: 'Isi ulang persyaratan?', text: 'Isian persyaratan saat ini akan diganti dengan template default.', icon: 'warning', buttons: ['Batal', 'Ya, Ganti'], dangerMode: true })
+        .then(function (ya) { if (ya) ed.setData(templatePersyaratan()); });
+    }
 
     function rupiah(n) {
       return 'Rp ' + Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + ',-';
@@ -343,7 +392,7 @@
         $('#no_pp').val(pp.no_pp || '');
         $('#no_skrd').val(pp.no_skrd || '');
         $('#tanggal_pp').val(pp.tanggal_pp ? moment(pp.tanggal_pp).format('YYYY-MM-DD') : '');
-        CKEDITOR.instances.editor1.setData(pp.persyaratan || '');
+        CKEDITOR.instances.editor1.setData(pp.persyaratan || templatePersyaratan());
         $('.in-jaminan').each(function () {
           var v = pp[this.id];
           if (v == null) v = '';
@@ -416,13 +465,48 @@
       $('#wrap-keterangan-persyaratan').toggle($(this).val() === '0');
     });
 
+    // Kode {jaminan_..} di isian persyaratan -> kalimat dari data jaminan draft (sama dengan cetak persetujuan prinsip)
+    var BULAN_PP = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var SATUAN_PP = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+    function terbilangPP(n) {
+      n = Math.floor(Math.abs(Number(n) || 0));
+      if (n < 12) return SATUAN_PP[n];
+      if (n < 20) return terbilangPP(n - 10) + ' belas';
+      if (n < 100) return terbilangPP(Math.floor(n / 10)) + ' puluh ' + terbilangPP(n % 10);
+      if (n < 200) return 'seratus ' + terbilangPP(n - 100);
+      if (n < 1000) return terbilangPP(Math.floor(n / 100)) + ' ratus ' + terbilangPP(n % 100);
+      if (n < 2000) return 'seribu ' + terbilangPP(n - 1000);
+      if (n < 1000000) return terbilangPP(Math.floor(n / 1000)) + ' ribu ' + terbilangPP(n % 1000);
+      if (n < 1000000000) return terbilangPP(Math.floor(n / 1000000)) + ' juta ' + terbilangPP(n % 1000000);
+      return terbilangPP(Math.floor(n / 1000000000)) + ' miliar ' + terbilangPP(n % 1000000000);
+    }
+    function isiPersyaratanPP(pp) {
+      var KSG = '.....';
+      function tgl(t) { if (!t) return KSG; var d = moment(t); return d.date() + ' ' + BULAN_PP[d.month()] + ' ' + d.year(); }
+      function judulKata(t) { return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
+      function jmn(kode) {
+        var n = pp[kode + '_nominal'], ada = n !== null && n !== undefined && n !== '';
+        return {
+          nominal: ada ? String(Math.floor(Math.abs(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : KSG,
+          terbilang: ada ? judulKata(terbilangPP(n) + ' rupiah') : KSG,
+          awal: tgl(pp[kode + '_tgl_awal']), akhir: tgl(pp[kode + '_tgl_akhir'])
+        };
+      }
+      var KALIMAT = {
+        jaminan_pelaksanaan: function (j) { return 'Jaminan Pelaksanaan sebesar Rp.' + j.nominal + ',- (' + j.terbilang + ') yang berlaku mulai tanggal ' + j.awal + ' sampai dengan ' + j.akhir + ';'; },
+        jaminan_pemeliharaan: function (j) { return 'Jaminan Pemeliharaan sebesar Rp.' + j.nominal + ',- (' + j.terbilang + ') yang berlaku mulai tanggal ' + j.awal + ' sampai dengan ' + j.akhir + ';'; },
+        asuransi_pihak_ketiga: function (j) { return 'Asuransi kerugian pihak Ketiga (Polis Asuransi <i>Public Liability</i>), dengan nilai pertanggungan sebesar Rp. ' + j.nominal + ',- (' + j.terbilang + ') Per Ruas Jalan yang berlaku mulai Tanggal ' + j.awal + ' sampai dengan ' + j.akhir + ';'; }
+      };
+      return String(pp.persyaratan || '').replace(/\{\s*(jaminan_pelaksanaan|jaminan_pemeliharaan|asuransi_pihak_ketiga)\s*\}/g, function (m, kode) { return KALIMAT[kode](jmn(kode)); });
+    }
+
     function bukaPersyaratan(id) {
       id_aktif = id;
       $.get(URL_TAHAP + '/data/' + id).done(function (res) {
         var pp = res.data.persetujuan || {};
         $('#info-pp').text(pp.no_pp ? '(No. ' + pp.no_pp + ')' : '');
         // persyaratan = HTML CKEditor isian administrator
-        $('#isi-persyaratan').html(pp.persyaratan || '<i class="text-muted">Tidak ada persyaratan</i>');
+        $('#isi-persyaratan').html(isiPersyaratanPP(pp) || '<i class="text-muted">Tidak ada persyaratan</i>');
         $('#link-zip').attr('href', URL_TAHAP + '/persyaratan/' + id).find('span').text(pp.nama_asli_persyaratan || 'Download ZIP');
         $('#lanjut_persyaratan').val('').trigger('change');
         $('#keterangan_persyaratan').val(pp.keterangan_persyaratan || '');
@@ -439,7 +523,7 @@
       const yakin = await swal({
         title: 'Verifikasi Persyaratan',
         text: lanjut === '1'
-          ? 'Permohonan akan dilanjutkan ke tahap Penerbitan Izin (menu Izin Pemanfaatan Rumija). Lanjutkan?'
+          ? 'Permohonan akan dilanjutkan ke tahap Penerbitan Izin (menu Data Perizinan). Lanjutkan?'
           : 'Keterangan persyaratan yang belum dipenuhi akan dikirim ke email pemohon. Lanjutkan?',
         icon: 'warning', buttons: ['Tidak', 'Ya']
       });
