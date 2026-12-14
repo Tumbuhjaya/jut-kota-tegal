@@ -29,7 +29,7 @@ var JENIS_IZIN = {
     verifikasi_awal: false  // tanpa provider, pemohon langsung isi & ajukan; dokumen diperiksa saat verifikasi permohonan
   },
   pembukaan_jalan: {
-    kode: 'pembukaan_jalan', label: 'Penggunaan Bagian Jalan', objek: 'pembukaan jalan / akses', objek_cetak: 'Pembukaan Jalan / Akses',
+    kode: 'pembukaan_jalan', label: 'Penggunaan Bagian Jalan', objek: 'pembukaan jalan / akses', objek_cetak: 'Penggunaan Bagian Jalan',
     label_titik: 'Titik Akses',
     url_pemohon: '/perizinan/pembukaan_jalan', url_backoffice: '/manajemen_pembukaan_jalan',
     digitasi: ['akses'], pakai_provider: false, pakai_retribusi: true,

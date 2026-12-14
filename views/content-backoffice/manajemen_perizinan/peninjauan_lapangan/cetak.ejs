@@ -230,7 +230,7 @@
   <% halaman_foto.forEach(function (foto_hal, hal) { %>
   <div class="kertas">
     <div class="lampiran-judul">
-      <div>LAMPIRAN<%= TANPA_PROVIDER ? ' I' : '' %></div>
+      <div>LAMPIRAN<%= REKLAME ? ' I' : '' %></div>
       <div>DOKUMENTASI KEGIATAN PENINJAUAN LAPANGAN</div>
       <div>Permohonan Izin Pembangunan/Penempatan <%= OBJEK %></div>
       <div>Nomor : <%= b.no_ba || '-' %></div>
@@ -252,7 +252,7 @@
   </div>
   <% }) %>
 
-  <% if (TANPA_PROVIDER) { %>
+  <% if (REKLAME) { %>
   <!-- ===================== LAMPIRAN II : CHECKLIST PEMERIKSAAN LAPANGAN ===================== -->
   <% /* Tabel checklist hanya tampilan (diisi manual); tim teknis & pemohon dari data permohonan */ %>
   <div class="kertas">
