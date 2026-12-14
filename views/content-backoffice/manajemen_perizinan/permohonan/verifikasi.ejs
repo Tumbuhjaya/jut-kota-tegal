@@ -1,4 +1,15 @@
 <%
+  /* Judul & keterangan peta per jenis izin (warna = warna penanda di peta, lihat petaDigitasi) */
+  var LAYER_PETA = (jenis_izin.digitasi || ['tiang', 'kabel']).map(function (kode) {
+    return {
+      tiang: { label: 'Tiang',         warna: '#6777ef', teks: '#fff' },
+      kabel: { label: 'Kabel',         warna: '#fc544b', teks: '#fff' },
+      titik: { label: 'Titik Reklame', warna: '#f7ca18', teks: '#34395e' },
+      akses: { label: 'Titik Akses',   warna: '#28a745', teks: '#fff' }
+    }[kode];
+  }).filter(Boolean);
+%>
+<%
   /* Pembagian dokumen persyaratan (kunci = helpper/permohonan.js JENIS_DOKUMEN) */
   var SYARAT = [
     { judul: 'Syarat Administrasi', kunci: ['ktp', 'akta_pendirian', 'surat_kuasa', 'pernyataan_kesanggupan', 'pernyataan_retribusi'] },
@@ -10,7 +21,7 @@
     <section class="section">
         <div class="w-100" style="padding: 0 30px;">
             <div class="section-header" style="border-radius: 0.25rem;">
-                <h1>Verifikasi Digitasi Lokasi Izin <%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
+                <h1>Verifikasi <%= jenis_izin.kode !== 'jaringan_utilitas' ? 'Permohonan Izin ' + jenis_izin.label + '' : 'Digitasi Lokasi Izin Jaringan Utilitas' %></h1>
                 <div class="section-header-breadcrumb">
                     <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
                     <div class="breadcrumb-item active"><a href="<%= base %>/permohonan">Data</a></div>
@@ -24,10 +35,10 @@
                 <div class="col-12 col-lg-12 col-xl-12">
                     <div class="card">
                         <div class="card-body">
-                          <div class="alert alert-light" role="alert">
+                          <div >
                             <div class="row">
                                 <div class="col-12">
-                                    <h5 style="color: #333;"><i class="fas fa-user" style="font-size: 24px;"></i>&nbsp;&nbsp;INFORMASI PEMOHON / PENANGGUNG JAWAB (VENDOR)</h5>
+                                    <h5 style="color: #FFC000;"><i class="fas fa-user" style="font-size: 24px;"></i>&nbsp;&nbsp;INFORMASI PEMOHON</h5>
                                     <hr>
                                 </div>
                             </div>
@@ -37,73 +48,102 @@
                                     <div class="table-responsive">
                                         <table class="table table-bordered table-borderless table-sm mb-0">
                                             <tbody>
-                                                <tr><th style="width: 200px;" class="text-left">Nama</th><td style="width: 15px;">:</td><td id="d_nama">-</td></tr>
-                                                <tr><th style="width: 200px;" class="text-left">Jabatan</th><td>:</td><td id="d_jabatan">-</td></tr>
-                                                <tr><th style="width: 200px;" class="text-left">No. Telepon (WhatsApp)</th><td>:</td><td id="d_telp">-</td></tr>
-                                                <tr><th style="width: 200px;" class="text-left">Email</th><td>:</td><td id="d_email">-</td></tr>
-                                                <tr><th style="width: 200px;" class="text-left" id="l_provider">Provider</th><td>:</td><td id="d_provider">-</td></tr>
+                                                <tr>
+                                                  <td style="width: 200px;" class="text-left font-weight-bold">Nama</td>
+                                                  <td style="width: 15px;">:</td>
+                                                  <td id="d_nama">-</td>
+                                                </tr>
+                                                <tr>
+                                                  <td class="text-left font-weight-bold">Jabatan</td>
+                                                  <td>:</td>
+                                                  <td id="d_jabatan">-</td>
+                                                </tr>
+                                                <tr>
+                                                  <td class="text-left font-weight-bold">No. Telepon (WhatsApp)</td>
+                                                  <td>:</td>
+                                                  <td id="d_telp">-</td>
+                                                </tr>
+                                                <tr>
+                                                  <td class="text-left font-weight-bold ">Email</td>
+                                                  <td>:</td>
+                                                  <td id="d_email">-</td>
+                                                </tr>
+                                                <% if (jenis_izin.pakai_provider) { %>
+                                                <tr>
+                                                  <td class="text-left font-weight-bold" id="l_provider">Provider</td>
+                                                  <td>:</td>
+                                                  <td id="d_provider">-</td>
+                                                </tr>
+                                                <% } %>
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="row mt-5">
-                                <div class="col-12">
-                                    <h5 style="color: #333;"><i class="fas fa-building" style="font-size: 24px;"></i>&nbsp;&nbsp;INFORMASI PERUSAHAAN</h5>
-                                    <hr>
-                                </div>
-                            </div>
+                            <!-- Informasi perusahaan: disembunyikan untuk jenis izin tanpa provider -->
+                            <div id="bagian-perusahaan">
+                              <div class="row mt-5">
+                                  <div class="col-12">
+                                      <h5 style="color: #333;"><i class="fas fa-building" style="font-size: 24px;"></i>&nbsp;&nbsp;INFORMASI PERUSAHAAN</h5>
+                                      <hr>
+                                  </div>
+                              </div>
 
-                            <div class="row">
-                                <div class="col-12">
-                                    <div class="alert alert-danger mb-3" id="info-perusahaan-kosong" style="display: none;">Provider pada permohonan ini belum terhubung ke data perusahaan.</div>
+                              <div class="row">
+                                  <div class="col-12">
+                                      <div class="alert alert-danger mb-3" id="info-perusahaan-kosong" style="display: none;">Provider pada permohonan ini belum terhubung ke data perusahaan.</div>
 
-                                    <div class="table-responsive">
-                                        <table class="table table-borderless table-sm mb-0">
-                                            <tbody>
-                                                <tr>
-                                                  <td style="width: 200px;" class="font-weight-bold text-left">Nama Perusahaan</td>
-                                                  <td style="width: 20px;">:</td>
-                                                  <td id="d_nama_perusahaan">-</td>
-                                                </tr>
-                                                <tr>
-                                                  <td class="font-weight-bold text-left">Alamat</td>
-                                                  <td>:</td>
-                                                  <td id="d_alamat_perusahaan">-</td>
-                                                </tr>
-                                                <tr>
-                                                  <td class="font-weight-bold text-left">No. Telepon</td>
-                                                  <td>:</td>
-                                                  <td id="d_telp_perusahaan">-</td>
-                                                </tr>
-                                                <tr>
-                                                  <td class="font-weight-bold text-left">Email</td>
-                                                  <td>:</td>
-                                                  <td id="d_email_perusahaan">-</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
+                                      <div class="table-responsive">
+                                          <table class="table table-borderless table-sm mb-0">
+                                              <tbody>
+                                                  <tr>
+                                                    <td style="width: 200px;" class="font-weight-bold text-left">Nama Perusahaan</td>
+                                                    <td style="width: 20px;">:</td>
+                                                    <td id="d_nama_perusahaan">-</td>
+                                                  </tr>
+                                                  <tr>
+                                                    <td class="font-weight-bold text-left">Alamat</td>
+                                                    <td>:</td>
+                                                    <td id="d_alamat_perusahaan">-</td>
+                                                  </tr>
+                                                  <tr>
+                                                    <td class="font-weight-bold text-left">No. Telepon</td>
+                                                    <td>:</td>
+                                                    <td id="d_telp_perusahaan">-</td>
+                                                  </tr>
+                                                  <tr>
+                                                    <td class="font-weight-bold text-left">Email</td>
+                                                    <td>:</td>
+                                                    <td id="d_email_perusahaan">-</td>
+                                                  </tr>
+                                              </tbody>
+                                          </table>
+                                      </div>
+                                  </div>
+                              </div>
                             </div>
                           </div>
 
                             <div class="row mt-5">
                                 <div class="col-12">
-                                    <h5 style="color: #FFC000;"><i class="fas fa-map-marked-alt" style="font-size: 24px;"></i>&nbsp;&nbsp;Digitasi Lokasi Izin (Tiang dan Kabel)</h5>
+                                    <h5 style="color: #FFC000;"><i class="fas fa-map-marked-alt" style="font-size: 24px;"></i>&nbsp;&nbsp;Digitasi Lokasi Izin (<%= LAYER_PETA.map(function (l) { return l.label; }).join(' dan ') %>)</h5>
                                     <hr>
                                     <div id="map" class="w-100" style="height: 500px;background-color: whitesmoke;"></div>
                                     <div class="mt-2">
-                                        <span class="badge badge-primary">Tiang</span>
-                                        <span class="badge badge-danger">Kabel</span>
+                                        <% LAYER_PETA.forEach(function (l) { %>
+                                        <span class="badge" style="background-color: <%= l.warna %>; color: <%= l.teks %>;"><%= l.label %></span>
+                                        <% }) %>
                                     </div>
                                 </div>
                             </div>
                             
-                            <div class="row mt-5">
+                            <% /* Izin tanpa retribusi (reklame): judul retribusi tidak ditampilkan, tabel ruas cukup di bawah judul peta digitasi */ %>
+                            <div class="row <%= jenis_izin.pakai_retribusi ? 'mt-5' : 'mt-3' %>">
                                 <div class="col-12">
+                                    <% if (jenis_izin.pakai_retribusi) { %>
                                     <h5 style="color: #FFC000;"><i class="fas fa-file-invoice-dollar" style="font-size: 24px;"></i>&nbsp;&nbsp;Retribusi Izin Berdasarkan Ruas Jalan</h5>
+                                    <% } %>
                                     <div class="table-responsive mt-3">
                                         <table class="table table-bordered table-hover table-striped w-100" id="tabel_ruas">
                                             <thead>
@@ -337,8 +377,7 @@
     function tampil(data) {
       var p = data.permohonan;
       if (!PAKAI_PROVIDER) {
-        $('#l_provider').text('Vendor');
-        $('.fa-building').closest('.card').closest('.row').hide();
+        $('#bagian-perusahaan').hide();
       }
       $('#d_nama').text(p.nama_pemohon || '-');
       $('#d_jabatan').text(p.jabatan_pemohon || '-');

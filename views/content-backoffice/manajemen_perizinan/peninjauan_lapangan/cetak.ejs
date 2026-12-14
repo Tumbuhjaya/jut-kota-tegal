@@ -40,6 +40,37 @@
   var FOTO_PER_HALAMAN = 6;
   var halaman_foto = [];
   for (var h = 0; h < slot.length; h += FOTO_PER_HALAMAN) halaman_foto.push(slot.slice(h, h + FOTO_PER_HALAMAN));
+
+  // Lampiran II (jenis izin tanpa provider): checklist pemeriksaan lapangan, isian MS / TMS dilingkari manual setelah dicetak
+  var CHECKLIST = [
+    { judul: 'Pesyaratan Penempatan di dalam Ruang Milik Jalan', butir: [
+      'Ditempatkan di luar bahu jalan atau trotoar dengan jarak paling rendah 1 (satu) meter dari tepi paling luar bahu jalan atau trotoar;',
+      'Apabila tidak terdapat ruang di luar bahu jalan, trotoar, atau jalur lalu lintas, iklan dapat ditempatkan di sisi terluar ruang milik jalan;',
+      'Iklan di atas ruang manfaat jalan harus diletakkan pada ketinggian paling rendah 5 (lima) meter dari permukaan jalan tertinggi;',
+      'Tidak mengganggu dan mengurangi fungsi rambu–rambu dan sarana pengatur lalu lintas;',
+      'Tidak mengganggu fungsi dan konstruksi jalan serta bangunan pelengkapnya.'
+    ] },
+    { judul: 'Pesyaratan bahan dan material konstuksi iklan', butir: [
+      'Material bangunan Iklan terbuat dari bahan yang bersifat tahan lama atau tahan karat; memenuhi persyaratan umum bahan bangunan Indonesia;',
+      'Rangka utama berupa konstruksi baja dan/atau beton yang memenuhi persyaratan peraturan konstruksi Indonesia.'
+    ] },
+    { judul: 'Pesyaratan Keamanan Konstuksi Iklan', butir: [
+      'Konstruksi bangunan iklan tidak boleh berupa portal dan/atau jenis konstruksi lainnya yang melintang di atas jalan;',
+      'Konstruksi bangunan iklan dirancang sesuai dengan persyaratan teknis bangunan yang dibuktikan dengan melampirkan perhitungan konstruksi yang disusun oleh tenaga ahli yang berkompeten sesuai bidangnya.'
+    ] },
+    { judul: 'Pesyaratan Bentuk, Warna dan huruf Konstuksi Iklan', butir: [
+      'Bentuk iklan dan media informasi tidak sama atau menyerupai rambu–rambu lalu Lintas;',
+      'Bentuk huruf atau simbol yang digunakan pada iklan tidak sama atau menyerupai bentuk huruf dan simbol rambu–rambu lalu lintas;',
+      'Kombinasi warna yang digunakan pada tidak sama atau menyerupai warna yang digunakan untuk rambu–rambu lalu lintas.'
+    ] },
+    { judul: 'Pesyaratan Penggunaan Lampu Penerangan Media Iklan (Jika ada)', butir: [
+      'Intensitas cahaya lampu tidak menyilaukan pengguna jalan;',
+      'Pantulan cahaya lampu menyilaukan pengguna jalan..'
+    ] }
+  ];
+  var HURUF = 'abcdefghijklmnopqrstuvwxyz';
+  // Pemohon: nama penanggung jawab + nama vendor/perusahaan (sama seperti "Dihadiri oleh" pada BA)
+  var instansiPemohon = p.provider || (TANPA_PROVIDER && p.vendor ? (p.vendor.fullname || p.vendor.username) : '');
 %>
 <!DOCTYPE html>
 <html lang="id">
@@ -93,6 +124,30 @@
     table.foto tr { page-break-inside: avoid; break-inside: avoid; }
     table.foto td { border: 1px solid #000; width: 50%; height: 74mm; padding: 4mm; text-align: center; vertical-align: middle; }
     table.foto img { max-width: 100%; max-height: 66mm; object-fit: contain; display: block; margin: 0 auto; }
+
+    /* Lampiran II: checklist pemeriksaan lapangan (jenis izin tanpa provider) */
+    .ck-kepala { line-height: 1.4; margin-bottom: 5mm; }
+    .ck-kepala .sub { margin-top: 4mm; }
+    table.ck { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.25; }
+    table.ck th, table.ck td { border: 1px solid #000; padding: 1.2mm 1.5mm; vertical-align: middle; }
+    table.ck thead th { background: #d9d9d9; text-align: center; font-weight: bold; }
+    table.ck .no { width: 9mm; text-align: center; }
+    table.ck .huruf { width: 6mm; border-right: none; vertical-align: top; }
+    table.ck .uraian { border-left: none; text-align: justify; }
+    table.ck .hasil-v { width: 26mm; text-align: center; }
+    table.ck .ket { width: 32mm; }
+    table.ck tr.grup td { font-weight: bold; }
+    table.ck tr.kosong td { height: 5mm; }
+    table.ck td.catatan-ck { border-top: none; padding: 2mm 3mm; }
+    table.ck .kesimpulan { text-align: center; line-height: 1.6; }
+    .ck-ttd { width: 100%; border-collapse: collapse; margin-top: 3mm; font-size: 11pt; line-height: 1.3; page-break-inside: avoid; }
+    .ck-ttd td { padding: 0; vertical-align: bottom; }
+    .ck-ttd tr.isi td { height: 8mm; }
+    .ck-ttd .no { width: 8mm; }
+    .ck-ttd .nama { width: 62mm; }
+    .ck-ttd .instansi { width: 55mm; }
+    .ck-ttd .ttd { white-space: nowrap; }
+    .ck-ttd .ttd span { display: inline-block; width: 30mm; border-bottom: 1px dotted #000; }
 
     .aksi { text-align: center; padding: 10px 0 0; }
     .aksi button { font-size: 12pt; padding: 8px 24px; cursor: pointer; }
@@ -175,7 +230,7 @@
   <% halaman_foto.forEach(function (foto_hal, hal) { %>
   <div class="kertas">
     <div class="lampiran-judul">
-      <div>LAMPIRAN</div>
+      <div>LAMPIRAN<%= TANPA_PROVIDER ? ' I' : '' %></div>
       <div>DOKUMENTASI KEGIATAN PENINJAUAN LAPANGAN</div>
       <div>Permohonan Izin Pembangunan/Penempatan <%= OBJEK %></div>
       <div>Nomor : <%= b.no_ba || '-' %></div>
@@ -196,5 +251,90 @@
     </table>
   </div>
   <% }) %>
+
+  <% if (TANPA_PROVIDER) { %>
+  <!-- ===================== LAMPIRAN II : CHECKLIST PEMERIKSAAN LAPANGAN ===================== -->
+  <% /* Tabel checklist hanya tampilan (diisi manual); tim teknis & pemohon dari data permohonan */ %>
+  <div class="kertas">
+    <div class="ck-kepala">
+      <div>LAMPIRAN II</div>
+      <div>Nomor : <%= b.no_ba || '-' %></div>
+      <div class="sub">CHECKLIST PEMERIKSAAN LAPANGAN</div>
+      <div>PERMOHONAN IZIN PEMBANGUNAN/PENEMPATAN IKLAN</div>
+    </div>
+
+    <table class="ck">
+      <thead>
+        <tr>
+          <th class="no">No</th>
+          <th colspan="2">Persyaratan Konstruksi Iklan</th>
+          <th class="hasil-v">Hasil Verifikasi</th>
+          <th class="ket">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% CHECKLIST.forEach(function (g, gi) { %>
+        <tr class="grup">
+          <td class="no"><%= gi + 1 %></td>
+          <td colspan="2"><%= g.judul %></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <% g.butir.forEach(function (t, bi) { %>
+        <tr>
+          <td></td>
+          <td class="huruf"><%= HURUF[bi] %>.</td>
+          <td class="uraian"><%= t %></td>
+          <td class="hasil-v">MS / TMS</td>
+          <td></td>
+        </tr>
+        <% }) %>
+        <% }) %>
+        <tr class="kosong"><td></td><td colspan="2"></td><td></td><td></td></tr>
+        <tr>
+          <td colspan="5" style="border-bottom: none;">
+            <b>KETERANGAN :</b><br>
+            MS &nbsp;&nbsp;: Memenuhi Syarat<br>
+            TMS : Tidak Memenuhi Syarat
+          </td>
+        </tr>
+        <tr>
+          <td colspan="5" class="kesimpulan">
+            DARI HASIL PENINJAUAN LAPANGAN DISIMPULKAN PEMBANGUNAN/PENEMPATAN IKLAN DI LOKASI TERSEBUT<br>
+            <b>MEMENUHI SYARAT &nbsp;/ &nbsp;TIDAK MEMENUHI SYARAT</b>
+            <div style="text-align: left; margin-top: 2mm;"><b>CATATAN :</b> ..........................................................................................................................................................</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Lampiran II (lanjutan): tim teknis & pemohon di halaman tersendiri agar tidak terpotong bila tim teknis banyak -->
+  <div class="kertas">
+    <div class="ck-kepala">
+      <div>LAMPIRAN II (lanjutan)</div>
+      <div>Nomor : <%= b.no_ba || '-' %></div>
+    </div>
+
+    <table class="ck-ttd">
+      <tr><td colspan="4">Tim Teknis</td></tr>
+      <% (tim.length ? tim : [{ nama: '.........................................', instansi: '' }]).forEach(function (t, i) { %>
+      <tr class="isi">
+        <td class="no"><%= i + 1 %>.</td>
+        <td class="nama"><%= t.nama %></td>
+        <td class="instansi"><%= t.instansi %></td>
+        <td class="ttd"><%= i + 1 %>. <span></span></td>
+      </tr>
+      <% }) %>
+      <tr><td colspan="4" style="padding-top: 4mm;">Pemohon</td></tr>
+      <tr class="isi">
+        <td class="no">1.</td>
+        <td class="nama"><%= p.nama_pemohon || '.........................................' %></td>
+        <td class="instansi"><%= instansiPemohon %></td>
+        <td class="ttd">1. <span></span></td>
+      </tr>
+    </table>
+  </div>
+  <% } %>
 </body>
 </html>

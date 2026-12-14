@@ -1,4 +1,15 @@
 <%
+  /* Judul & keterangan peta per jenis izin (warna = warna penanda di peta, lihat petaDigitasi) */
+  var LAYER_PETA = (jenis_izin.digitasi || ['tiang', 'kabel']).map(function (kode) {
+    return {
+      tiang: { label: 'Tiang',         warna: '#6777ef', teks: '#fff' },
+      kabel: { label: 'Kabel',         warna: '#fc544b', teks: '#fff' },
+      titik: { label: 'Titik Reklame', warna: '#f7ca18', teks: '#34395e' },
+      akses: { label: 'Titik Akses',   warna: '#28a745', teks: '#fff' }
+    }[kode];
+  }).filter(Boolean);
+%>
+<%
   /* Pembagian dokumen persyaratan (kunci = helpper/permohonan.js JENIS_DOKUMEN) */
   var SYARAT = [
     { judul: 'Syarat Administrasi', kunci: ['ktp', 'akta_pendirian', 'surat_kuasa', 'pernyataan_kesanggupan', 'pernyataan_retribusi'] },
@@ -40,13 +51,15 @@
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">Jabatan</td><td>:</td><td id="d_jabatan">-</td></tr>
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">No. Telepon (WhatsApp)</td><td>:</td><td id="d_telp">-</td></tr>
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">Email</td><td>:</td><td id="d_email">-</td></tr>
-                                                <tr><td class="font-weight-bold text-left" style="width: 200px;" id="l_provider">Provider</td><td>:</td><td id="d_provider">-</td></tr>
+                                                <% if (jenis_izin.pakai_provider) { %><tr><td class="font-weight-bold text-left" style="width: 200px;" id="l_provider">Provider</td><td>:</td><td id="d_provider">-</td></tr><% } %>
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
                             </div>
 
+                            <!-- Informasi perusahaan: disembunyikan untuk jenis izin tanpa provider -->
+                            <div id="bagian-perusahaan">
                             <div class="row mt-5">
                                 <div class="col-12">
                                     <h5 style="color: #FFC000;"><i class="fas fa-building" style="font-size: 24px;"></i>&nbsp;&nbsp;INFORMASI PERUSAHAAN</h5>
@@ -69,6 +82,7 @@
                                         </table>
                                     </div>
                                 </div>
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -126,19 +140,23 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <h5 style="color:#FFC000"><i class="fas fa-map-marked-alt" style="font-size: 24px;"></i>&nbsp;&nbsp;Peta Digitasi Lokasi Izin (Tiang & Kabel)</h5>
+                                    <h5 style="color:#FFC000"><i class="fas fa-map-marked-alt" style="font-size: 24px;"></i>&nbsp;&nbsp;Peta Digitasi Lokasi Izin (<%= LAYER_PETA.map(function (l) { return l.label; }).join(' & ') %>)</h5>
                                     <hr>
                                     <div id="map" class="w-100" style="height: 500px;background-color: whitesmoke;"></div>
                                     <div class="mt-2">
-                                        <span class="badge badge-primary">Tiang</span>
-                                        <span class="badge badge-danger">Kabel</span>
+                                        <% LAYER_PETA.forEach(function (l) { %>
+                                        <span class="badge" style="background-color: <%= l.warna %>; color: <%= l.teks %>;"><%= l.label %></span>
+                                        <% }) %>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row mt-5">
+                            <% /* Izin tanpa retribusi (reklame): judul retribusi tidak ditampilkan, tabel ruas cukup di bawah judul peta digitasi */ %>
+                            <div class="row <%= jenis_izin.pakai_retribusi ? 'mt-5' : 'mt-3' %>">
                                 <div class="col-12">
+                                    <% if (jenis_izin.pakai_retribusi) { %>
                                     <h5 style="color: #FFC000;"><i class="fas fa-file-invoice-dollar" style="font-size: 24px;"></i>&nbsp;&nbsp;Retribusi Izin Berdasarkan Ruas Jalan</h5>
                                     <hr>
+                                    <% } %>
                                     <div class="table-responsive">
                                         <table class="table table-bordered table-hover table-striped w-100" id="tabel_ruas">
                                             <thead>
@@ -283,8 +301,7 @@
     function tampil(data) {
       var p = data.permohonan;
       if (!PAKAI_PROVIDER) {
-        $('#l_provider').text('Vendor');
-        $('.fa-building').closest('.card').closest('.row').hide();
+        $('#bagian-perusahaan').hide();
       }
       $('#d_nama').text(p.nama_pemohon || '-');
       $('#d_jabatan').text(p.jabatan_pemohon || '-');

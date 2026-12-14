@@ -22,14 +22,14 @@ var JENIS_IZIN = {
     verifikasi_awal: true   // provider + dokumen diverifikasi admin sebelum isi ruas
   },
   reklame: {
-    kode: 'reklame', label: 'Iklan & Media Informasi', objek: 'reklame', objek_cetak: 'Reklame',
+    kode: 'reklame', label: 'Iklan & Media Informasi', objek: 'reklame', objek_cetak: 'Iklan & Media Informasi',
     label_titik: 'Titik Reklame',
     url_pemohon: '/perizinan/reklame', url_backoffice: '/manajemen_reklame',
     digitasi: ['titik'], pakai_provider: false, pakai_retribusi: false,
     verifikasi_awal: false  // tanpa provider, pemohon langsung isi & ajukan; dokumen diperiksa saat verifikasi permohonan
   },
   pembukaan_jalan: {
-    kode: 'pembukaan_jalan', label: 'Pembukaan Jalan', objek: 'pembukaan jalan / akses', objek_cetak: 'Pembukaan Jalan / Akses',
+    kode: 'pembukaan_jalan', label: 'Penggunaan Bagian Jalan', objek: 'pembukaan jalan / akses', objek_cetak: 'Pembukaan Jalan / Akses',
     label_titik: 'Titik Akses',
     url_pemohon: '/perizinan/pembukaan_jalan', url_backoffice: '/manajemen_pembukaan_jalan',
     digitasi: ['akses'], pakai_provider: false, pakai_retribusi: true,
