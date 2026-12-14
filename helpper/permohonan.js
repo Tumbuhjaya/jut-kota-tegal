@@ -152,7 +152,8 @@ function sqlTotalKabel(a) {
 // Ekspresi SQL retribusi satu komponen / seluruh komponen baris permohonan_ruas (a = alias tabel)
 function sqlRetribusiKomponen(k, a) {
   var p = a ? a + '.' : '';
-  return p + k.jumlah + ' * IFNULL(' + p + k.tarif + ', 0)';
+  // jml_t_k30cm boleh NULL (baris pembukaan jalan / reklame): tanpa IFNULL seluruh penjumlahan retribusi jadi NULL
+  return 'IFNULL(' + p + k.jumlah + ', 0) * IFNULL(' + p + k.tarif + ', 0)';
 }
 function sqlRetribusi(a) {
   return KOMPONEN_SEMUA.map(function (k) { return sqlRetribusiKomponen(k, a); }).join(' + ');
