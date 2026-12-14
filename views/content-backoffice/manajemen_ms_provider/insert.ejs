@@ -29,6 +29,31 @@
 <% include ../../template-backoffice/footer.ejs %>
 <script type="text/javascript">
   var rooturl = ''
+  var KOLOM = ['perusahaan_id', 'provider'] // nama kolom db
+
+  function kirim(url, pesan) {
+    $('#button_submit button').prop('disabled', true);
+    let data = {};
+    KOLOM.forEach(function (k) { data[k] = $('#' + k).val(); });
+
+    $.ajax({
+      type: 'POST',
+      url: url,
+      contentType: 'application/json',
+      data: JSON.stringify(data),
+      success: function () {
+        swal({title: pesan.title, text: pesan.text, icon: pesan.icon, type: pesan.type}).then(function () {
+          window.location.href = rooturl + '/manajemen_master/provider?perusahaan_id=' + encodeURIComponent(data.perusahaan_id);
+        });
+      },
+      error: function (xhr) {
+        $('#button_submit button').prop('disabled', false);
+        swal('Gagal', (xhr.responseJSON && xhr.responseJSON.message) || text_error.text, 'error');
+      }
+    });
+  }
+
+  load_perusahaan('<%= perusahaan_id %>');
 
   async function submit() {
     const will_insert = await swal({
@@ -38,42 +63,6 @@
       dangerMode: true,
       buttons: ["Tidak", "Ya"],
     });
-
-    if ( will_insert) {
-      $('#button_submit').empty()
-      $('#button_submit').append('<button class="btn btn-primary btn-embossed" disabled>Simpan</button>')
-      
-      let formData = new FormData();    
-      // nama kolom db
-      let arr = ['provider']
-      for (let i = 0; i < arr.length; i++) {
-        if (arr[i].substring(0,4)=='foto') {
-          if ( $(`#`+arr[i])[0].files[0]){
-            formData.append(arr[i], $(`#`+arr[i])[0].files[0]);
-          } 
-        }
-        // else if (arr[i].substring(0,3)=='ket'){        
-        //   formData.append(arr[i] ,CKEDITOR.instances[arr[i]].getData())
-        // }
-        else{
-          formData.append(arr[i],$('#'+arr[i]).val())
-        }
-      }
-
-      $.ajax({
-        type: 'POST',
-        enctype: 'multipart/form-data',
-        url: rooturl+'/provider/insert',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(data) {
-          swal({title:text_insert.title,text:text_insert.text, icon: text_insert.icon, type:text_insert.type})
-          window.location.href = rooturl+'/manajemen_master/provider';
-        },error: function(data) {
-          swal({title:text_error.title,text:text_error.text, icon: text_error.icon, type:text_error.type})
-        }
-      })      
-    } 
+    if (will_insert) kirim(rooturl + '/provider/insert', text_insert);
   }
 </script>

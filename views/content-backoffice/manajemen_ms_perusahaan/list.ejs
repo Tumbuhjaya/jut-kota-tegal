@@ -91,6 +91,7 @@
         return `
           <div class="w-100-flex" style="justify-content: center;">
             <ul class="list-inline mb-0">
+              <li class="list-inline-item"><a href="${rooturl}/manajemen_master/provider?perusahaan_id=${id}" class="btn btn-success" title="Provider"><i class="fas fa-vector-square"></i></a></li>
               <li class="list-inline-item"><a href="${rooturl}/manajemen_master/perusahaan/edit/${id}" class="btn btn-warning"><i class="fas fa-edit"></i></a></li>
               <li class="list-inline-item"><button onclick="hapus(${id})" class="btn btn-danger"><i class="fas fa-trash"></i></button></li>
             </ul>
@@ -99,7 +100,7 @@
     ],
     "columnDefs": [
       { "width": "30px", "targets": 0 },
-      { "width": "100px", "targets": 6 }
+      { "width": "160px", "targets": 6 }
     ],
   });
 

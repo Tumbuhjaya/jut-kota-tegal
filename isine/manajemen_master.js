@@ -72,12 +72,13 @@ router.get('/perusahaan/edit/:id', cek_login_all, function(req, res) {
   res.render('content-backoffice/manajemen_ms_perusahaan/edit',{id:req.params.id}); 
 });
 
+// ?perusahaan_id= -> provider milik satu perusahaan (dari tombol Provider di daftar perusahaan)
 router.get('/provider', cek_login_all, function(req, res) {
-  res.render('content-backoffice/manajemen_ms_provider/list'); 
+  res.render('content-backoffice/manajemen_ms_provider/list',{perusahaan_id:req.query.perusahaan_id || ''}); 
 });
 
 router.get('/provider/insert', cek_login_all, function(req, res) {
-  res.render('content-backoffice/manajemen_ms_provider/insert'); 
+  res.render('content-backoffice/manajemen_ms_provider/insert',{perusahaan_id:req.query.perusahaan_id || ''}); 
 });
 
 router.get('/provider/edit/:id', cek_login_all, function(req, res) {
