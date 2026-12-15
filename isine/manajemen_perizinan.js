@@ -261,7 +261,7 @@ router.get('/dokumen/:id_dokumen', cek_admin, async function (req, res) {
   } catch (err) { gagal(res, err); }
 });
 
-// body: { aksi: setujui | tolak | revisi, no_sk, tanggal_sk, keterangan }
+// body: { aksi: simpan | tolak | revisi, no_sk, tanggal_sk, keterangan }
 // Draft SK boleh disimpan di tahap penerbitan izin setelah perjanjian sewa TTD diupload, atau untuk SK yang sudah disetujui
 async function simpanDraftSk(req, res, b) {
   var p = await ambil(req.params.id);
@@ -307,38 +307,24 @@ router.post('/proses/:id', cek_admin, async function (req, res) {
     if (b.aksi === 'simpan') return await simpanDraftSk(req, res, b);
     var status = AKSI[b.aksi];
     if (!status) return gagal(res, 'Aksi tidak dikenal', 400);
+    // Persetujuan (status disetujui + tiang & kabel ke data utama) hanya lewat upload izin TTD (/izin/upload)
+    if (status === 'disetujui') return gagal(res, 'Permohonan disetujui setelah Izin yang sudah ditandatangani diupload', 400);
     var p = await ambil(req.params.id);
     if (!p || BISA_DIPROSES.indexOf(p.status) === -1) return gagal(res, 'Permohonan tidak bisa diproses', 400);
-    // SK baru bisa terbit setelah verifikasi s.d. verifikasi persyaratan selesai dan perjanjian sewa TTD diupload
-    if (status === 'disetujui' && p.status === 'diajukan') {
-      if (p.tahap !== 'penerbitan_izin') return gagal(res, 'Permohonan masih di tahap ' + tahapan.TAHAP[p.tahap], 400);
-      var sewa = await tahapan.getPerjanjianSewa(p.permohonan_id);
-      if (!sewa || !sewa.file_ttd) return gagal(res, 'Upload perjanjian sewa yang sudah ditandatangani terlebih dahulu', 400);
-    }
-    if (status === 'disetujui' && !b.no_sk) return gagal(res, 'No. SK wajib diisi', 400);
-    if (status !== 'disetujui' && !b.keterangan) return gagal(res, 'Keterangan wajib diisi', 400);
-
-    if (status === 'disetujui') {
-      var masukSetujui = await setujuiPermohonan(p, b.no_sk, b.tanggal_sk, b.keterangan, getUser(req).id_user);
-      return res.json({ status: 200, message: 'sukses', data: { masuk_data_utama: masukSetujui } });
-    }
+    if (!b.keterangan) return gagal(res, 'Keterangan wajib diisi', 400);
 
     // Revisi / tolak; SK yang dicabut -> salinan digitasi di data utama dihapus lagi
-    var masuk = null;
     if (p.status === 'disetujui') await helper.hapusDariDataUtama(p.permohonan_id);
 
     await sql_enak.raw(
       `UPDATE permohonan
-          SET status = ?, keterangan = ?, no_sk = ?, tanggal_sk = ?,
+          SET status = ?, keterangan = ?, no_sk = NULL, tanggal_sk = NULL,
               diprosesAt = NOW(), diproses_oleh = ?, lastUpdateAt = NOW()
         WHERE permohonan_id = ?`,
-      [status, b.keterangan || null,
-       status === 'disetujui' ? b.no_sk : null,
-       status === 'disetujui' ? (b.tanggal_sk || null) : null,
-       getUser(req).id_user, p.permohonan_id]
+      [status, b.keterangan, getUser(req).id_user, p.permohonan_id]
     );
-    if (status !== 'disetujui') notifikasiDikembalikan(p, status, b.keterangan);
-    res.json({ status: 200, message: 'sukses', data: { masuk_data_utama: masuk } });
+    notifikasiDikembalikan(p, status, b.keterangan);
+    res.json({ status: 200, message: 'sukses', data: null });
   } catch (err) { gagal(res, err); }
 });
 
@@ -844,14 +830,14 @@ router.post('/izin/upload/:id', cek_admin, tahapan.upload_ttd, async function (r
       tahapan.hapusFile(file.filename);
       return gagal(res, 'Izin hanya bisa diupload setelah data draft SK disimpan', 400);
     }
-    // SK TTD dari draft yang belum disetujui: upload sekaligus menerbitkan izin (sama seperti "Simpan Draft SK")
-    if (draft) await setujuiPermohonan(p, p.no_sk, p.tanggal_sk, p.keterangan, getUser(req).id_user);
+    // SK TTD dari draft yang belum disetujui: upload sekaligus menyetujui permohonan (utilitas: tiang & kabel ke data utama)
+    var masuk = draft ? await setujuiPermohonan(p, p.no_sk, p.tanggal_sk, p.keterangan, getUser(req).id_user) : null;
     await tahapan.simpanTtd('sk', p.permohonan_id, file);
     tahapan.kirimNotifikasi(p, 'Izin Pemanfaatan Ruang Milik Jalan Telah Terbit',
       '<p>Izin pemanfaatan ruang milik jalan untuk ' + JENIS.objek + ' atas permohonan Anda <b>telah terbit</b> ' +
       'dengan Nomor <b>' + tahapan.escHtml(p.no_sk) + '</b>. Dokumen izin terlampir.</p>',
       [tahapan.lampiran(file.filename, file.originalname)]);
-    res.json({ status: 200, message: 'sukses', data: null });
+    res.json({ status: 200, message: 'sukses', data: { masuk_data_utama: masuk } });
   } catch (err) { gagal(res, err); }
 });
 

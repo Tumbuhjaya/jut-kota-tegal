@@ -145,7 +145,7 @@
   </div>
 </div>
 
-<!-- Langkah 2: draft SK (setujui permohonan) / revisi / tolak -->
+<!-- Langkah 2: draft SK (disetujui setelah upload SK TTD) / revisi / tolak -->
 <div class="modal fade" id="modalSk" tabindex="-1" aria-labelledby="judulSk" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
@@ -174,8 +174,8 @@
         <button type="button" class="btn btn-secondary mr-auto" data-dismiss="modal"><i class="fas fa-times"></i>&nbsp;&nbsp;Tutup</button>
         <button type="button" class="btn btn-warning btn-proses" onclick="proses('revisi')"><i class="fas fa-undo"></i>&nbsp;&nbsp;Kembalikan untuk Revisi</button>
         <button type="button" class="btn btn-danger btn-proses" onclick="proses('tolak')"><i class="fas fa-ban"></i>&nbsp;&nbsp;Tolak</button>
-        <!-- <button type="button" class="btn btn-info btn-proses" id="btn-simpan-data-sk" onclick="simpanDataSk()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button> -->
-        <button type="button" class="btn btn-primary btn-proses" onclick="proses('setujui')"><i class="fas fa-check"></i>&nbsp;&nbsp;Simpan</button>
+        <% /* Hanya menyimpan draft; permohonan disetujui setelah Izin TTD diupload */ %>
+        <button type="button" class="btn btn-primary btn-proses" onclick="simpanDataSk()"><i class="fas fa-check"></i>&nbsp;&nbsp;Simpan</button>
         <% /* Muncul setelah data draft SK tersimpan (No. SK terisi) */ %>
         <!-- <a href="#" id="btn-cetak-sk" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-print"></i>&nbsp;&nbsp;Cetak Draft SK</a> -->
       </div>
@@ -245,7 +245,7 @@
   $(document).on('show.bs.dropdown', '#list-data .dropdown', function () { $(this).closest('.table-responsive').css('overflow', 'visible'); });
   $(document).on('hidden.bs.dropdown', '#list-data .dropdown', function () { $(this).closest('.table-responsive').css('overflow', ''); });
 
-  // Penerbitan izin: 1) draft perjanjian sewa -> 2) upload perjanjian TTD -> 3) draft SK (setujui) -> 4) upload SK TTD
+  // Penerbitan izin: 1) draft perjanjian sewa -> 2) upload perjanjian TTD -> 3) draft SK -> 4) upload SK TTD (setujui)
   function tahapPenerbitan(r) { return r.status === 'diajukan' && r.tahap === 'penerbitan_izin'; }
   // Item dropdown: aksi diawali '/' = link (tab baru), selain itu onclick. Item nonaktif menampilkan alasan di bawah label.
   function itemDropdown(ikon, label, aksi, aktif, alasan) {
@@ -289,7 +289,7 @@
     if (!tahapPenerbitan(r)) return '';
     if (!Number(r.ada_sewa)) return 'Buat draft perjanjian kerjasama (PKS)';
     if (!Number(r.ada_sewa_ttd)) return 'Menunggu upload perjanjian kerjasama (PKS) TTD';
-    return r.no_sk ? 'Draft Izin Pemanfaatan Rumija tersimpan, belum disetujui' : 'siap buat draft Izin Pemanfaatan Rumija';
+    return r.no_sk ? 'Draft Izin Pemanfaatan Rumija tersimpan, menunggu upload Izin Pemanfaatan Rumija TTD' : 'siap buat draft Izin Pemanfaatan Rumija';
   }
 
   let data_table = $('#list-data').DataTable({
@@ -487,7 +487,7 @@
       keterangan: $('#keterangan_sk').val()
     }).done(function () {
       tombolCetakSk(id, true);
-      swal('Berhasil', 'Data draft SK disimpan. Silakan cetak draft SK melalui tombol "Cetak Draft SK".', 'success');
+      swal('Draft Izin Pemanfaatan Rumija Berhasil Disimpan', 'Silakan cetak Draft Izin Pemanfaatan Rumija lalu upload Izin Pemanfaatan Rumija yang sudah ditandatangani. Permohonan disetujui setelah upload.', 'success');
       data_table.ajax.reload(null, false);
     }).fail(function (xhr) {
       pesanGagal(xhr, 'Gagal menyimpan data draft SK');
@@ -496,21 +496,16 @@
     });
   }
 
-  var LABEL_AKSI = { setujui: 'menyetujui permohonan dan membuat draft SK', tolak: 'menolak permohonan', revisi: 'mengembalikan permohonan untuk revisi' };
+  // Revisi / tolak (persetujuan lewat upload Izin TTD)
+  var LABEL_AKSI = { tolak: 'menolak permohonan', revisi: 'mengembalikan permohonan untuk revisi' };
   async function proses(aksi) {
-    if (aksi === 'setujui' && !$('#no_sk').val()) return swal('Lengkapi data', 'Nomor SK wajib diisi', 'warning');
-    if (aksi !== 'setujui' && !$('#keterangan_sk').val().trim()) return swal('Lengkapi data', 'Keterangan wajib diisi', 'warning');
+    if (!$('#keterangan_sk').val().trim()) return swal('Lengkapi data', 'Keterangan wajib diisi', 'warning');
     var yakin = await swal({
-      title: 'Izin Pemanfaatan Rumija Disetujui ?',
-        text: 'Anda akan ' + LABEL_AKSI[aksi] + '.' +
-          (aksi === 'setujui'
-            ? ('<%= jenis_izin.kode %>' === 'reklame'
-                ? ' Pemberitahuan Izin Pemanfaatan Rumija telah disetujui akan dikirimkan melalui email pemohon.'
-                : ' Data Tiang & kabel hasil digitasi pemohon akan dimasukkan ke data utama tiang dan kabel.')
-            : ' Pemohon akan diberi tahu lewat email.') + ' Lanjutkan?',
-      icon: aksi === 'setujui' ? 'info' : 'warning',
-      dangerMode: aksi !== 'setujui',
-      buttons: ['Batal', 'Ya, Setujui']
+      title: aksi === 'tolak' ? 'Tolak Permohonan ?' : 'Kembalikan untuk Revisi ?',
+      text: 'Anda akan ' + LABEL_AKSI[aksi] + '. Pemohon akan diberi tahu lewat email. Lanjutkan?',
+      icon: 'warning',
+      dangerMode: true,
+      buttons: ['Batal', 'Ya']
     });
     if (!yakin) return;
     $('.btn-proses').prop('disabled', true);
@@ -519,12 +514,9 @@
       no_sk: $('#no_sk').val(),
       tanggal_sk: $('#tanggal_sk').val(),
       keterangan: $('#keterangan_sk').val()
-    }).done(function (res) {
-      var m = res.data && res.data.masuk_data_utama;
+    }).done(function () {
       $('#modalSk').modal('hide');
-      swal('Draft Izin Pemanfaatan Rumija Berhasil Disimpan', m
-        ? '' + m.tiang + ' tiang dan ' + m.kabel + ' kabel masuk ke data utama. Silakan cetak Draft Izin Pemanfaatan Rumija lalu upload Izin Pemanfaatan Rumija yang sudah ditandatangani.'
-        : 'Permohonan berhasil diproses', 'success');
+      swal('Berhasil', 'Permohonan berhasil diproses', 'success');
       data_table.ajax.reload(null, false);
     }).fail(function (xhr) {
       pesanGagal(xhr, 'Gagal memproses permohonan');
@@ -541,7 +533,8 @@
             berhasil: 'Perjanjian kerjasama (PKS) berhasil diupload. Silakan lanjut membuat draft Izin Pemanfaatan Rumija.' },
     sk:   { judul: 'Upload Izin Pemanfaatan Rumija', url: '<%= base %>/izin/upload/', nama: 'Izin Pemanfaatan Rumija',
             info: 'Izin Pemanfaatan Rumija yang sudah di tandatangani akan dikirim ke email pemohon sebagai pemberitahuan izin telah terbit. Upload ulang akan mengganti file dan mengirim email lagi.',
-            konfirmasi: 'Izin Pemanfaatan Rumija dikirim ke email pemohon sebagai pemberitahuan izin telah terbit. Lanjutkan?',
+            konfirmasi: 'Permohonan akan disetujui' + ('<%= jenis_izin.kode %>' === 'jaringan_utilitas' ? ', data tiang & kabel hasil digitasi pemohon dimasukkan ke data utama tiang dan kabel,' : '') +
+              ' dan Izin Pemanfaatan Rumija dikirim ke email pemohon sebagai pemberitahuan izin telah terbit. Lanjutkan?',
             berhasil: 'Izin Pemanfaatan Rumija berhasil diupload dan dikirim ke email pemohon.' }
   };
   var jenis_upload = null;
@@ -566,9 +559,10 @@
     formData.append('file', f);
     $('#btn-simpan-upload').prop('disabled', true);
     $.ajax({ type: 'POST', url: rooturl + u.url + id_aktif, data: formData, processData: false, contentType: false })
-      .done(function () {
+      .done(function (res) {
+        var m = res.data && res.data.masuk_data_utama;
         $('#modalUpload').modal('hide');
-        swal('Berhasil', u.berhasil, 'success');
+        swal('Berhasil', u.berhasil + (m ? ' ' + m.tiang + ' tiang dan ' + m.kabel + ' kabel masuk ke data utama.' : ''), 'success');
         data_table.ajax.reload(null, false);
       }).fail(function (xhr) {
         pesanGagal(xhr, 'Gagal mengupload ' + u.nama);
