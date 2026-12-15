@@ -119,9 +119,16 @@
         { "data": 'jml_titik', "className": 'text-center' },
         <% if (jenis_izin.pakai_retribusi) { %>{ "data": 'retribusi', "className": 'text-right', "render": rupiah },<% } %>
         <% } %>
-        { "data": 'status', "render": function (d) {
-            var s = STATUS[d] || { label: d, badge: 'light' };
-            return '<div class="w-100-flex" style="justify-content: center;align-items: center;gap: 5px;"><span class="badge badge-' + s.badge + ' mb-0">' + s.label + '</span></div>';
+        { "data": null, "render": function (r) {
+            var s = STATUS[r.status] || { label: r.status, badge: 'light' };
+            // Sudah direvisi pemohon: diajukan ulang di tahap verifikasi dan catatan revisi admin masih tersimpan
+            // (pengajuan pertama selalu tanpa keterangan; keterangan dikosongkan saat lolos verifikasi)
+            var direvisi = r.status === 'diajukan' && r.tahap === 'verifikasi' && !!$.trim(r.keterangan || '');
+            // Satu badge saja: sudah direvisi pemohon menggantikan "Menunggu Verifikasi"
+            var badge = direvisi
+              ? '<span class="badge badge-info mb-0" title="Catatan revisi: ' + esc(r.keterangan).replace(/"/g, '&quot;') + '"><i class="fas fa-redo-alt"></i> Sudah Direvisi Pemohon</span>'
+              : '<span class="badge badge-' + s.badge + ' mb-0">' + s.label + '</span>';
+            return '<div class="w-100-flex" style="justify-content: center;align-items: center;gap: 5px;">' + badge + '</div>';
         } },
         { "data": null, "render": function (r) {
             return '<div class="w-100-flex" style="justify-content: center;gap: 5px;">' +

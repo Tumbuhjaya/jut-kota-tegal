@@ -4,7 +4,12 @@
     <section class="section">
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
-          <h1>Data Persetujuan Prinsip<%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : ' Jaringan Utilitas' %></h1>
+          <% /* Pembukaan jalan: tahap persetujuan prinsip berupa rekomendasi izin */ %>
+          <% if (jenis_izin.kode === 'pembukaan_jalan') { %>
+          <h1>Data Rekomendasi Izin <%= jenis_izin.label %></h1>
+          <% } else { %>
+          <h1>Data Persetujuan Prinsip - Izin <%= jenis_izin.kode !== 'jaringan_utilitas' ? '' + jenis_izin.label + '' : ' Jaringan Utilitas' %></h1>
+          <% } %>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -68,11 +73,13 @@
 <% include ../../../template-backoffice/footer.ejs %>
 
 <!-- Modal -->
+<% /* Pembukaan jalan: draft berupa Rekomendasi Izin, tanpa SKRD & jaminan */ %>
+<% var AKSES_PP = jenis_izin.kode === 'pembukaan_jalan'; var LBL_PP = AKSES_PP ? 'Rekomendasi Izin' : 'Persetujuan Prinsip'; %>
 <div class="modal fade" id="modalDraft" tabindex="-1" aria-labelledby="judulDraft" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
         <div class="modal-header">
-            <h5 class="modal-title" id="judulDraft">Buat Draft <%= jenis_izin.label_pp || 'Persetujuan Prinsip' %></h5>
+            <h5 class="modal-title" id="judulDraft">Buat Draft <%= LBL_PP %></h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
             </button>
@@ -81,35 +88,40 @@
             <div class="row">
                 <div class="col-12 col-lg-12 col-xl-12">
                     <div class="form-group">
-                        <label for="tanggal_pp">Tanggal Persetujuan Prinsip</label>
+                        <label for="tanggal_pp">Tanggal <%= LBL_PP %></label>
                         <input type="date" class="form-control" id="tanggal_pp">
                     </div>
 
                     <div class="form-group">
-                        <label for="no_pp">Nomor Persetujuan Prinsip</label>
+                        <label for="no_pp">Nomor <%= LBL_PP %></label>
                         <input type="text" class="form-control" id="no_pp">
                     </div>
 
+                    <% if (!AKSES_PP) { %>
                     <div class="form-group">
                         <label for="no_skrd">Nomor SKRD</label>
                         <input type="text" class="form-control" id="no_skrd" maxlength="100">
                     </div>
+                    <% } %>
                 </div>
             </div>
             <div class="row">
                  <div class="col-12">
                     <div class="form-group">
-                        <label for="editor1">Persyaratan Persetujuan Prinsip</label>
+                        <label for="editor1">Persyaratan <%= LBL_PP %></label>
                         <textarea id="editor1" class="form-control" rows="5"></textarea>
-                        <small class="form-text text-muted mt-2">
-                            <i class="fas fa-info-circle"></i> Kode berikut otomatis diganti dengan data jaminan di bawah saat dicetak (boleh diletakkan di nomor berapa pun):
-                            <code>{jaminan_pelaksanaan}</code>, <code>{jaminan_pemeliharaan}</code>, <code>{asuransi_pihak_ketiga}</code>.
-                            <a href="javascript:void(0)" onclick="pakaiTemplateDefault()">Isi ulang dengan template default</a>
+                        <% /* Pembukaan jalan: tanpa jaminan & tanpa link isi ulang template */ %>
+                        <% if (!AKSES_PP) { %>
+                        <small class="form-text text-danger mt-2">
+                            <i class="fas fa-info-circle"></i> Kode berikut ini : <code>{jaminan_pelaksanaan}</code>, <code>{jaminan_pemeliharaan}</code>, <code>{asuransi_pihak_ketiga}</code> yang berada di nomor (3,4,5) jangan Anda hapus atau ubah struktur codenya biarkan seperti itu karena kode tersebut akan menampilkan hasil yang Anda input dari isian jaminan pelaksanaan, jaminan pemeliharaaan dan Asuransi Pihak Ketiga. Anda hanya bisa melakukan perubahan posisi saja mau tetap di nomor (3,4,5) atau mau Anda ubah di nomor berikutnya.
+                            <br/>
+                            <i class="fas fa-info-circle"></i> <a href="javascript:void(0)" onclick="pakaiTemplateDefault()">Isi ulang dengan template default</a>. Bisa Anda gunakan ketika template persyaratan yang Anda buat masih kosong atau ingin mengembalikan ke template default.
                         </small>
+                        <% } %>
                     </div>
                 </div>
             </div>
-            <% jaminan.forEach(function (j, n) { %>
+            <% (AKSES_PP ? [] : jaminan).forEach(function (j, n) { %>
             <hr>
             <h6 class="mb-3"><%= n + 1 %>. <%= j.label %></h6>
             <div class="row">
@@ -241,6 +253,9 @@
     var URL_TAHAP = rooturl + '<%= base %>/persetujuan_prinsip';
     // Pembukaan jalan: sementara alur berhenti di draft rekomendasi (tanpa upload TTD -> tahap berikutnya)
     var LABEL_PP = '<%= jenis_izin.label_pp || 'Persetujuan Prinsip' %>';
+    // Label tahap pada kolom status: pembukaan jalan = Rekomendasi Izin (sama dengan judul halaman)
+    var LABEL_STATUS_PP = '<%= jenis_izin.kode === 'pembukaan_jalan' ? 'Rekomendasi Izin' : 'Persetujuan Prinsip' %>';
+    var AKSES_PP = <%= jenis_izin.kode === 'pembukaan_jalan' ? 'true' : 'false' %>; // tanpa SKRD & jaminan
     var BISA_UPLOAD_PP = <%= jenis_izin.tahap_terakhir === 'persetujuan_prinsip' ? 'false' : 'true' %>;
     var id_aktif = null;
 
@@ -257,6 +272,8 @@
     var UTILITAS_PP = <%= jenis_izin.kode === 'jaringan_utilitas' ? 'true' : 'false' %>;
     var RETRIBUSI_PP = <%= jenis_izin.pakai_retribusi ? 'true' : 'false' %>;
     function templatePersyaratan() {
+      // Pembukaan jalan (rekomendasi izin): tanpa template, persyaratan diketik sendiri oleh admin
+      if (AKSES_PP) return '';
       return '<ol>' +
         '<li>Rencana teknis rinci, yang meliputi :<ol>' +
           '<li>Gambar Lokasi Pembangunan/Penempatan ' + OBJEK_PP + ' (Disertai koordinat dan peta format Kmz/Shp.)</li>' +
@@ -270,9 +287,8 @@
           '<li>Nomor Induk Berusaha (NIB) dan Sertifikat Standar Berbasis Resiko yang diterbitkan oleh OSS</li>' +
           (UTILITAS_PP ? '<li>Sertifikat Izin Usaha Penyelenggaraan Telekomunikasi yang masih berlaku</li>' : '') +
         '</ol></li>' +
-        '<li>{jaminan_pelaksanaan}</li>' +
-        '<li>{jaminan_pemeliharaan}</li>' +
-        '<li>{asuransi_pihak_ketiga}</li>' +
+        // Pembukaan jalan tidak memakai jaminan -> poin jaminan tidak dimasukkan ke template
+        (AKSES_PP ? '' : '<li>{jaminan_pelaksanaan}</li><li>{jaminan_pemeliharaan}</li><li>{asuransi_pihak_ketiga}</li>') +
         '<li>Pakta Komitmen Keselamatan Konstruksi di atas kertas bermaterai sesuai peraturan yang berlaku;</li>' +
         (RETRIBUSI_PP ? '<li>Surat Tanda Setor Retribusi untuk Pembangunan/Penempatan ' + OBJEK_PP + '.</li>' : '') +
       '</ol>';
@@ -333,13 +349,13 @@
         <% } %>
         { "data": 'tim_teknis', "render": function (d) { return d ? esc(d).replace(/\n/g, '<br/>') : '-'; } },
         { "data": null, "className": 'text-center', "render": function (r) {
-            if (r.tahap !== 'verifikasi_persyaratan') return '<span class="badge badge-info">Persetujuan Prinsip</span>';
+            if (r.tahap !== 'verifikasi_persyaratan') return '<span class="badge badge-info">' + LABEL_STATUS_PP + '</span>';
             // uploadPersyaratanAt kosong = pemohon belum (kembali) mengirim ZIP persyaratan
             if (!r.uploadPersyaratanAt) {
-              return '<span class="badge badge-secondary">Menunggu Persyaratan<br/>Persetujuan Prinsip Pemohon</span>' +
+              return '<span class="badge badge-secondary">Menunggu Persyaratan<br/>' + LABEL_STATUS_PP + ' Pemohon</span>' +
                 (r.keterangan_persyaratan ? '<br/><small class="text-danger">belum terpenuhi, menunggu kiriman ulang</small>' : '');
             }
-            return '<span class="badge badge-warning">Pemohon Telah Mengupload<br/>Persyaratan Persetujuan Prinsip</span>' +
+            return '<span class="badge badge-warning">Pemohon Telah Mengupload<br/>Persyaratan ' + LABEL_STATUS_PP + '</span>' +
               '<br/><small class="text-muted">dikirim ' + moment(r.uploadPersyaratanAt).format('DD/MM/YYYY HH:mm') + '</small>';
         } },
         { "data": null, "render": function (r) {
@@ -388,7 +404,7 @@
       id_aktif = id;
       $.get(URL_TAHAP + '/data/' + id).done(function (res) {
         var pp = res.data.persetujuan || {};
-        $('#judulDraft').text((res.data.persetujuan ? 'Ubah' : 'Buat') + ' Draft Persetujuan Prinsip');
+        $('#judulDraft').text((res.data.persetujuan ? 'Ubah' : 'Buat') + ' Draft ' + LABEL_STATUS_PP);
         $('#no_pp').val(pp.no_pp || '');
         $('#no_skrd').val(pp.no_skrd || '');
         $('#tanggal_pp').val(pp.tanggal_pp ? moment(pp.tanggal_pp).format('YYYY-MM-DD') : '');
@@ -405,7 +421,7 @@
     }
 
     function simpanDraft() {
-      if (!$('#no_pp').val() || !$('#tanggal_pp').val()) return swal('Lengkapi data', 'Nomor & tanggal persetujuan prinsip wajib diisi', 'warning');
+      if (!$('#no_pp').val() || !$('#tanggal_pp').val()) return swal('Lengkapi data', 'Nomor & tanggal ' + LABEL_STATUS_PP.toLowerCase() + ' wajib diisi', 'warning');
       var data = {
         no_pp: $('#no_pp').val(),
         tanggal_pp: $('#tanggal_pp').val(),

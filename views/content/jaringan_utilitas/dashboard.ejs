@@ -520,6 +520,8 @@
                                 <div class="row">
                                     <div class="col-12">
                                         <% var UTILITAS = jenis_izin.kode === 'jaringan_utilitas'; %>
+                                        <% /* Pembukaan jalan: alur berhenti di rekomendasi izin, tidak ada SK -> kolom Nomor SK disembunyikan */ %>
+                                        <% var PAKAI_SK = jenis_izin.kode !== 'pembukaan_jalan'; %>
                                         <h6 style="font-size: 24px" class="custom-title"><strong>Data Permohonan Izin <%= jenis_izin.label %></h6>
                                         <ul class="list-inline mb-0">
                                             <li class="list-inline-item"><a href="/perizinan/shortcut" style="color: #0c1e35;font-weight: 300;">Beranda</a></li>
@@ -546,7 +548,7 @@
                                                         <% } %>
                                                         <th class="text-center" colspan="<%= UTILITAS ? 4 : (jenis_izin.pakai_retribusi ? 3 : 2) %>">Total</th>
                                                         <th class="text-center" style="min-width: 100px;" rowspan="2">Status</th>
-                                                        <th class="text-center" rowspan="2">Nomor SK</th>
+                                                        <% if (PAKAI_SK) { %><th class="text-center" rowspan="2">Nomor SK</th><% } %>
                                                         <th class="text-center" style="min-width: 100px;" rowspan="2">Option</th>
                                                     </tr>
                                                     <tr>
@@ -604,7 +606,8 @@
         var TAHAP = [
             { kode: 'verifikasi',             label: 'Tahap Verifikasi<br/>Digitasi Lokasi Izin' },
             { kode: 'peninjauan_lapangan',    label: 'Tahap Peninjauan Lapangan' },
-            { kode: 'persetujuan_prinsip',    label: 'Tahap Persetujuan Prinsip' },
+            // Pembukaan jalan: tahap persetujuan prinsip berupa Rekomendasi Izin
+            { kode: 'persetujuan_prinsip',    label: '<%= jenis_izin.kode === 'pembukaan_jalan' ? 'Rekomendasi Izin' : 'Tahap Persetujuan Prinsip' %>' },
             { kode: 'verifikasi_persyaratan', label: 'Lengkapi Persyaratan<br/>Persetujuan Prinsip' },
             { kode: 'penerbitan_izin',        label: 'Penerbitan Izin' }
         ];
@@ -677,7 +680,7 @@
                     return badgeStatus(r) +
                            (r.keterangan ? '<br/> <span style="font-size: 12px;font-weight: normal;">Catatan : <br/>' + esc(r.keterangan) + '</span>' : '');
                 } },
-                { data: 'no_sk', render: function (d) { return esc(d || '-'); } },
+                <% if (PAKAI_SK) { %>{ data: 'no_sk', render: function (d) { return esc(d || '-'); } },<% } %>
                 { data: null, render: function (r) {
                     var url = rooturl + '<%= base %>/ruas_jalan/' + r.permohonan_id;
                     var html = '<div class="w-100-flex" style="justify-content: center;flex-wrap: wrap;align-items: center;gap: 5px;">';
@@ -711,10 +714,10 @@
         async function hapus(id) {
             const yakin = await swal({
                 title: 'Hapus Data',
-                text: 'Permohonan beserta ruas, tiang dan kabelnya akan dihapus. Lanjutkan?',
+                text: 'Yakin anda ingin menghapus data ini, Lanjutkan?',
                 icon: 'warning',
                 dangerMode: true,
-                buttons: ['Tidak', 'Ya']
+                buttons: ['Tidak', 'Ya, Hapus']
             });
             if (!yakin) return;
             $.get(rooturl + '<%= base %>/api/hapus/' + id)

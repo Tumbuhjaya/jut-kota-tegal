@@ -22,15 +22,15 @@ var JENIS_IZIN = {
     verifikasi_awal: true   // provider + dokumen diverifikasi admin sebelum isi ruas
   },
   reklame: {
-    kode: 'reklame', label: 'Iklan & Media Informasi', objek: 'reklame', objek_cetak: 'Iklan & Media Informasi',
-    label_titik: 'Titik Reklame',
+    kode: 'reklame', label: 'Iklan & Media Informasi', objek: 'Iklan & Media Informasi', objek_cetak: 'Iklan & Media Informasi',
+    label_titik: 'Titik Iklan & Media Informasi',
     url_pemohon: '/perizinan/reklame', url_backoffice: '/manajemen_reklame',
     digitasi: ['titik'], pakai_provider: false, pakai_retribusi: false,
     verifikasi_awal: false  // tanpa provider, pemohon langsung isi & ajukan; dokumen diperiksa saat verifikasi permohonan
   },
   pembukaan_jalan: {
     kode: 'pembukaan_jalan', label: 'Penggunaan Bagian Jalan', objek: 'pembukaan jalan / akses', objek_cetak: 'Penggunaan Bagian Jalan',
-    label_titik: 'Titik Akses',
+    label_titik: 'Titik Penggunaan Bagian Jalan',
     url_pemohon: '/perizinan/pembukaan_jalan', url_backoffice: '/manajemen_pembukaan_jalan',
     digitasi: ['akses'], pakai_provider: false, pakai_retribusi: true,
     verifikasi_awal: false,
@@ -56,8 +56,8 @@ var JENIS_DOKUMEN = {
 };
 // Reklame memakai jenis dokumen yang sama dengan label sesuai objek iklan, tanpa pernyataan retribusi
 var JENIS_DOKUMEN_REKLAME = Object.assign({}, JENIS_DOKUMEN, {
-  surat_kuasa: 'Surat Kuasa Pengurusan permohonan izin pembangunan/penempatan Iklan',
-  gambar_lokasi: 'Gambar Lokasi Pembangunan/Penempatan Iklan',
+  surat_kuasa: 'Surat Kuasa Pengurusan permohonan izin pembangunan/penempatan iklan & media informasi',
+  gambar_lokasi: 'Gambar Lokasi Pembangunan/Penempatan iklan & media informasi',
   jadwal_pelaksanaan: 'Jadwal Waktu Pelaksanaan',
   rencana_anggaran: 'Rencana Anggaran Biaya (RAB)'
 });
@@ -646,7 +646,6 @@ function buatExcelReklame(data) {
   ws.getCell('A1').value = 'Rincian Permohonan Izin Reklame';
   ws.getCell('A1').font = { bold: true, size: 14 };
   [
-    ['Vendor', (p.vendor && (p.vendor.fullname || p.vendor.username)) || '-'],
     ['Pemohon', (p.nama_pemohon || '-') + (p.jabatan_pemohon ? ' (' + p.jabatan_pemohon + ')' : '')],
     ['Telp / Email', (p.telp_pemohon || '-') + ' / ' + (p.email_pemohon || '-')],
     ['Status', p.status === 'diajukan' && TAHAP_LABEL[p.tahap] ? 'Diproses - ' + TAHAP_LABEL[p.tahap] : (STATUS_LABEL[p.status] || p.status)],
@@ -659,7 +658,8 @@ function buatExcelReklame(data) {
     ws.getCell('C' + r).value = ': ' + info[1];
     ws.mergeCells('C' + r + ':G' + r);
   });
-  var H = 9;
+  // Info tanpa baris Vendor (reklame) -> tabel ruas mulai baris 8
+  var H = 8;
   ws.getRow(H).values = ['No.', 'Ruas Jalan', 'Prov', 'Kab/Kota', 'No. Ruas', 'Panjang SK (Km)', 'Jumlah Titik'];
   var r = H + 1;
   data.ruas.forEach(function (x, i) {

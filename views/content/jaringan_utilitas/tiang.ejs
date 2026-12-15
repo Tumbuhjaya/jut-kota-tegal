@@ -582,7 +582,7 @@
                                             <li class="list-inline-item"><a href="<%= base %>/ruas_jalan/<%= permohonan.permohonan_id %>" style="color: #0c1e35;font-weight: 300;">Digitasi Lokasi Izin</a></li>
                                             <li class="list-inline-item"><i class="fas fa-chevron-right" style="color: #0c1e35;"></i></li>
 
-                                            <li class="list-inline-item"><span style="color: #FFC000;" class="font-weight-bold">Digitasi Tiang</span></li>
+                                            <li class="list-inline-item"><span style="color: #FFC000;" class="font-weight-bold">Digitasi <%= jenis === 'titik' ? 'Titik Lokasi' : (jenis === 'akses' ? 'Titik Lokasi' : 'Tiang') %></span></li>
                                         </ul>
                                         <hr>
                                     </div>

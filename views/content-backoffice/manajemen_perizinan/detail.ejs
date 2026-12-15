@@ -4,8 +4,8 @@
     return {
       tiang: { label: 'Tiang',         warna: '#6777ef', teks: '#fff' },
       kabel: { label: 'Kabel',         warna: '#fc544b', teks: '#fff' },
-      titik: { label: 'Titik Reklame', warna: '#f7ca18', teks: '#34395e' },
-      akses: { label: 'Titik Akses',   warna: '#28a745', teks: '#fff' }
+      titik: { label: 'Titik Iklan & Media Informasi', warna: '#f7ca18', teks: '#34395e' },
+      akses: { label: 'Titik Penggunaan Bagian Jalan',   warna: '#28a745', teks: '#fff' }
     }[kode];
   }).filter(Boolean);
 %>
@@ -16,6 +16,12 @@
   });
 %>
 <% include ../../template-backoffice/header.ejs %>
+<style>
+  /* Judul bagian: sama dengan judul seksi di dashboard backoffice (views/content-backoffice/index.ejs) */
+  .sec-title { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .sec-title h3 { margin: 0; font-size: 18px; font-weight: 700; color: #34395e; }
+  .sec-title .line { flex: 1; height: 2px; background: linear-gradient(90deg, #e4e6fc, transparent); }
+</style>
   <div class="main-content">
     <section class="section">
         <div class="w-100" style="padding: 0 30px;">
@@ -36,13 +42,12 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <div class="w-100-flex" style="justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 10px;">
-                                        <h5 class="mb-0" style="color: #FFC000;"><i class="fas fa-file-contract" style="font-size: 24px;"></i>&nbsp;&nbsp;Informasi Permohonan</h5>
+                                    <div class="w-100-flex" style="justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 10px;margin: 4px 0 16px;">
+                                        <div class="sec-title mb-0" style="flex: 1;"><h3><i class="fas fa-file-contract text-primary"></i>&nbsp; Informasi Permohonan</h3><span class="line"></span></div>
                                         <div>
                                             <a href="#" id="btn_cetak" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-print"></i> Cetak SK</a>
                                         </div>
                                     </div>
-                                    <hr>
                                 </div>
                             </div>
 
@@ -54,10 +59,12 @@
                                                 <!-- <tr><td class="font-weight-bold text-left" style="width: 200px;">Status</td><td style="width:15px;">:</td><td id="d_status">-</td></tr> -->
                                                 <tr><td class="font-weight-bold text-left" style="width: 200px;">Tanggal Permohonan</td><td style="width:15px;">:</td><td id="d_diajukan">-</td></tr>
                                                 <!-- <tr><td class="font-weight-bold text-left">Vendor</td><td>:</td><td id="d_vendor">-</td></tr> -->
-                                                <tr><td class="font-weight-bold text-left">Peninjauan Lapangan</td><td>:</td><td id="d_sewa">-</td></tr>
-                                                <tr><td class="font-weight-bold text-left">Persetujuan Prinsip</td><td>:</td><td id="d_sewa">-</td></tr>
+                                                <tr><td class="font-weight-bold text-left">Peninjauan Lapangan</td><td>:</td><td id="d_peninjauan">-</td></tr>
+                                                <tr><td class="font-weight-bold text-left"><%= jenis_izin.kode === 'pembukaan_jalan' ? 'Rekomendasi Izin' : 'Persetujuan Prinsip' %></td><td>:</td><td id="d_pp">-</td></tr>
+                                                <% if (jenis_izin.kode !== 'pembukaan_jalan') { %>
                                                 <tr><td class="font-weight-bold text-left">Perjanjian Kerjasama (PKS)</td><td>:</td><td id="d_sewa">-</td></tr>
-                                                <tr><td class="font-weight-bold text-left">SK Izin</td><td>:</td><td id="d_sk">-</td></tr>
+                                                <tr><td class="font-weight-bold text-left">SK Izin Pemanfaatan Rumija</td><td>:</td><td id="d_sk">-</td></tr>
+                                                <% } %>
                                                 <!-- <tr><td class="font-weight-bold text-left">Keterangan</td><td>:</td><td id="d_keterangan">-</td></tr> -->
                                             </tbody>
                                         </table>
@@ -75,8 +82,10 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <h5 style="color: #FFC000;"><i class="fas fa-user" style="font-size: 24px;"></i>&nbsp;&nbsp;Informasi Pemohon</h5>
-                                    <hr>
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-user text-primary"></i>&nbsp; Informasi Pemohon</h3>
+                                        <span class="line"></span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -100,8 +109,10 @@
                             <div id="bagian-perusahaan">
                             <div class="row mt-5">
                                 <div class="col-12">
-                                    <h5 style="color: #FFC000;"><i class="fas fa-building" style="font-size: 24px;"></i>&nbsp;&nbsp;Informasi Perusahaan (Provider)</h5>
-                                    <hr>
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-building text-primary"></i>&nbsp; Informasi Perusahaan (Provider)</h3>
+                                        <span class="line"></span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -134,8 +145,10 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <h5 style="color: #FFC000;"><i class="fas fa-th-list" style="font-size: 24px;"></i>&nbsp;&nbsp;Syarat Administrasi &amp; Teknis</h5>
-                                    <hr>
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-th-list text-primary"></i>&nbsp; Syarat Administrasi &amp; Teknis</h3>
+                                        <span class="line"></span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -168,8 +181,10 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <h5 style="color:#FFC000"><i class="fas fa-map-marked-alt" style="font-size: 24px;"></i>&nbsp;&nbsp;Peta Digitasi Lokasi Izin (<%= LAYER_PETA.map(function (l) { return l.label; }).join(' & ') %>)</h5>
-                                    <hr>
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-map-marked-alt text-primary"></i>&nbsp; Peta Digitasi Lokasi Izin (<%= LAYER_PETA.map(function (l) { return l.label; }).join(' & ') %>)</h3>
+                                        <span class="line"></span>
+                                    </div>
                                     <div id="map" class="w-100" style="height: 500px;background-color: whitesmoke;"></div>
                                     <div class="mt-2">
                                         <% LAYER_PETA.forEach(function (l) { %>
@@ -182,8 +197,10 @@
                             <div class="row <%= jenis_izin.pakai_retribusi ? 'mt-5' : 'mt-3' %>">
                                 <div class="col-12">
                                     <% if (jenis_izin.pakai_retribusi) { %>
-                                    <h5 style="color: #FFC000;"><i class="fas fa-file-invoice-dollar" style="font-size: 24px;"></i>&nbsp;&nbsp;Retribusi Izin Berdasarkan Ruas Jalan</h5>
-                                    <hr>
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-file-invoice-dollar text-primary"></i>&nbsp; Retribusi Izin Berdasarkan Ruas Jalan</h3>
+                                        <span class="line"></span>
+                                    </div>
                                     <% } %>
                                     <div class="table-responsive">
                                         <table class="table table-bordered table-hover table-striped w-100" id="tabel_ruas">
@@ -282,7 +299,7 @@
         var c = f.geojson.coordinates;
         var kat = KOMPONEN.filter(function (k) { return k.kode === f.kategori; })[0];
         var m = L.circleMarker([c[1], c[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#28a745', fillOpacity: 1 })
-          .bindPopup('<b>Titik Akses</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Kategori: ' + esc(kat ? kat.label : f.kategori) +
+          .bindPopup('<b>Titik Penggunaan Bagian Jalan</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Kategori: ' + esc(kat ? kat.label : f.kategori) +
             '<br/>Luas: ' + angka(f.luas) + ' m²<br/>Ket: ' + esc(f.keterangan))
           .addTo(digitasiLayer);
         (layerPerRuas[f.permohonan_ruas_id] = layerPerRuas[f.permohonan_ruas_id] || []).push(m);
@@ -290,7 +307,7 @@
       (digitasi.titik || []).forEach(function (f) {
         var c = f.geojson.coordinates;
         var m = L.circleMarker([c[1], c[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#f7ca18', fillOpacity: 1 })
-          .bindPopup('<b>Titik Reklame</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Jumlah: ' + f.jumlah + '<br/>Ket: ' + esc(f.keterangan))
+          .bindPopup('<b>Titik Iklan & Media Informasi</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Jumlah: ' + f.jumlah + '<br/>Ket: ' + esc(f.keterangan))
           .addTo(digitasiLayer);
         (layerPerRuas[f.permohonan_ruas_id] = layerPerRuas[f.permohonan_ruas_id] || []).push(m);
       });
@@ -392,6 +409,22 @@
         : '-');
       $('#d_keterangan').html(esc(p.keterangan));
 
+      // Nomor & tanggal tahapan: diambil dari endpoint data masing-masing tahapan (sudah ada di backend)
+      $.get(rooturl + '<%= base %>/peninjauan_lapangan/data/' + ID_PERMOHONAN).done(function (r) {
+        var pl = r && r.data && r.data.peninjauan;
+        $('#d_peninjauan').html(pl && (pl.no_ba || pl.tanggal_ba)
+          ? esc(noTgl(pl.no_ba, pl.tanggal_ba)) +
+            (pl.file_ba ? ' <a href="' + rooturl + '<%= base %>/peninjauan_lapangan/file/' + ID_PERMOHONAN + '" target="_blank" class="badge badge-secondary">BA TTD</a>' : '')
+          : '-');
+      });
+      $.get(rooturl + '<%= base %>/persetujuan_prinsip/data/' + ID_PERMOHONAN).done(function (r) {
+        var pp = r && r.data && r.data.persetujuan;
+        $('#d_pp').html(pp && (pp.no_pp || pp.tanggal_pp)
+          ? esc(noTgl(pp.no_pp, pp.tanggal_pp)) +
+            (pp.file_ttd ? ' <a href="' + rooturl + '<%= base %>/persetujuan_prinsip/file/' + ID_PERMOHONAN + '" target="_blank" class="badge badge-secondary">TTD</a>' : '')
+          : '-');
+      });
+
       $('#btn_cetak').attr('href', rooturl + '<%= base %>/cetak_sk/' + ID_PERMOHONAN).toggle(p.status === 'disetujui');
 
       var t = { total: 0 };
@@ -427,6 +460,11 @@
         }).join('') +
         (PAKAI_RETRIBUSI ? '<th class="text-right">' + rupiah(t.total) + '</th>'
           : '<th class="text-center">' + angka(data.ruas.reduce(function (a, r) { return a + Number(r.jumlah_titik || 0); }, 0)) + '</th>') + '</tr>');
+    }
+
+    // "Nomor (DD/MM/YYYY)"
+    function noTgl(no, tgl) {
+      return (no || '-') + (tgl ? ' (' + moment(tgl).format('DD/MM/YYYY') + ')' : '');
     }
 
     function muat() {

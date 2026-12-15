@@ -1,0 +1,185 @@
+<%
+  /* Formulir C.2 — Pemberian Rekomendasi Penggunaan Ruang Pengawasan Jalan (jenis izin pembukaan_jalan).
+     Data sama dengan cetak persetujuan prinsip (tahapan.getDataCetak): permohonan, ruas, konfig, persetujuan, peninjauan. */
+  var BULAN_R = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var TITIK_R = '.....';
+  function tglR(t) {
+    if (!t) return TITIK_R;
+    var d = new Date(t);
+    return d.getDate() + ' ' + BULAN_R[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function isiR(v) { return v == null || String(v).trim() === '' ? TITIK_R : v; }
+
+  var pR = permohonan, kR = konfig, ppR = persetujuan || {}, baR = (typeof peninjauan !== 'undefined' && peninjauan) || {};
+
+  // Lokasi = ruas jalan hasil digitasi pemohon (unik, dipisah koma)
+  var lokasiR = [];
+  (typeof ruas !== 'undefined' && ruas ? ruas : []).forEach(function (r) {
+    var nm = String(r.label_ruas || '').trim();
+    if (nm && nm !== '-' && lokasiR.indexOf(nm) === -1) lokasiR.push(nm);
+  });
+  var teksLokasi = lokasiR.length ? lokasiR.join(', ') : TITIK_R;
+
+  // Surat permohonan: nomor diisi admin saat verifikasi permohonan, tanggal = tanggal permohonan diajukan
+  var noSuratR = baR.no_surat_permohonan || pR.no_surat_permohonan;
+  var tglSuratR = pR.diajukanAt || pR.insertedAt;
+%>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekomendasi Penggunaan Ruang Pengawasan Jalan <%= ppR.no_pp || '' %></title>
+  <style>
+    @page { size: A4 portrait; margin: 15mm 18mm 20mm 22mm; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5pt; color: #000; background: #e5e5e5;
+           -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kertas { width: 210mm; min-height: 297mm; margin: 10mm auto; padding: 15mm 18mm 20mm 22mm;
+              background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.25); }
+
+    .formulir { text-align: right; font-style: italic; margin-bottom: 3mm; }
+
+    /* Kop surat: garis tebal + garis tipis */
+    .kop { display: flex; align-items: center; padding-bottom: 5px; border-bottom: 3px solid #000; position: relative; }
+    .kop::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; border-bottom: 1px solid #000; }
+    .kop img { width: 20mm; height: auto; }
+    .kop .teks { flex: 1; text-align: center; line-height: 1.3; padding-right: 5mm; }
+    .kop .pemerintah { font-size: 14pt; }
+    .kop .instansi { font-size: 16pt; font-weight: bold; }
+    .kop .alamat { font-size: 11pt; }
+
+    /* Judul formulir dengan garis bawah selebar halaman */
+    .judul { margin-top: 9mm; text-align: center; font-weight: bold; line-height: 1.3; padding-bottom: 1mm; border-bottom: 1px solid #000; }
+
+    .tempat-tgl { text-align: right; margin-top: 5mm; }
+
+    table.surat { border-collapse: collapse; line-height: 1.4; }
+    table.surat td { padding: 0; vertical-align: top; }
+    table.surat td.lbl { width: 22mm; }
+    table.surat td.sep { width: 5mm; }
+
+    .tujuan { margin-top: 6mm; line-height: 1.4; }
+    .tujuan .baris { display: flex; }
+    .tujuan .yth { width: 13mm; flex-shrink: 0; }
+
+    .perihal { margin-top: 6mm; }
+
+    p { margin: 0; text-align: justify; line-height: 1.4; }
+    .indent { text-indent: 15mm; }
+    .pembuka { margin-top: 6mm; }
+
+    /* Ketentuan (HTML CKEditor): poin utama a, b, c (sesuai formulir); sub-poin 1, 2, 3 */
+    .ketentuan { margin-top: 5mm; line-height: 1.4; text-align: justify; }
+    .ketentuan p { margin: 0; }
+    .ketentuan ol, .ketentuan ul { margin: 0; padding-left: 6mm; }
+    .ketentuan > ol { list-style-type: lower-alpha; }
+    .ketentuan ol ol { list-style-type: decimal; }
+    .ketentuan ol ol ol { list-style-type: lower-roman; }
+    .ketentuan li { padding-left: 1mm; }
+
+    .penutup { margin-top: 6mm; }
+
+    .ttd { width: 82mm; margin-left: auto; margin-top: 8mm; line-height: 1.35; page-break-inside: avoid; break-inside: avoid; }
+    .ttd .ruang { height: 24mm; }
+    .ttd .nama { text-decoration: underline; }
+
+    .tembusan { margin-top: 10mm; line-height: 1.4; page-break-inside: avoid; break-inside: avoid; }
+    .tembusan ol { margin: 0; padding-left: 10mm; }
+
+    .aksi { text-align: center; padding: 10px 0 0; }
+    .aksi button { font-size: 12pt; padding: 8px 24px; cursor: pointer; }
+
+    @media print {
+      body { background: #fff; }
+      .aksi { display: none; }
+      .kertas { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aksi">
+    <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <div class="kertas">
+    <!-- <div class="formulir">Formulir C.2.</div> -->
+
+    <div class="kop">
+      <img src="<%= kR.logo %>" alt="" onerror="this.style.visibility='hidden'">
+      <div class="teks">
+        <div class="pemerintah"><%= isiR(kR.pemerintah) %></div>
+        <div class="instansi"><%= isiR(kR.instansi) %></div>
+        <div class="alamat"><%= isiR(kR.alamat) %></div>
+        <div class="alamat"><%= isiR(kR.kontak) %></div>
+      </div>
+    </div>
+
+    <div class="judul">
+      <div>PEMBERIAN REKOMENDASI</div>
+      <div>PENGGUNAAN RUANG PENGAWASAN JALAN</div>
+    </div>
+
+    <% /* 1. Tanggal & nomor dari draft persetujuan prinsip (rekomendasi) */ %>
+    <div class="tempat-tgl"><%= isiR(kR.tempat) %>, <%= tglR(ppR.tanggal_pp) %></div>
+
+    <table class="surat">
+      <tr><td class="lbl">Nomor</td><td class="sep">:</td><td><%= isiR(ppR.no_pp) %></td></tr>
+      <tr><td class="lbl">Lampiran</td><td class="sep">:</td><td>-</td></tr>
+    </table>
+
+    <% /* 3. Tujuan = identitas pemohon */ %>
+    <div class="tujuan">
+      <div class="baris">
+        <div class="yth">Yth.</div>
+        <div>
+          <div>Sdr. <%= isiR(pR.nama_pemohon) %></div>
+          <% if (pR.jabatan_pemohon) { %><div><%= pR.jabatan_pemohon %></div><% } %>
+        </div>
+      </div>
+      <div>di</div>
+      <div>Tegal</div>
+    </div>
+
+    <% /* 2. Lokasi = ruas jalan hasil digitasi pemohon */ %>
+    <table class="surat perihal">
+      <tr>
+        <td class="lbl">Perihal</td><td class="sep">:</td>
+        <td style="text-align: justify;">Pemberian Rekomendasi Penggunaan Ruang Pengawasan Jalan di lokasi <%= teksLokasi %></td>
+      </tr>
+    </table>
+
+    <% /* 4. Nomor & tanggal surat permohonan */ %>
+    <p class="indent pembuka">Memperhatikan surat permohonan rekomendasi saudara Nomor: <%= isiR(noSuratR) %>
+      tanggal <%= tglR(tglSuratR) %> perihal Permohonan Rekomendasi Penggunaan Ruang Pengawasan Jalan di lokasi
+      <%= teksLokasi %>, setelah kami evaluasi dan melakukan peninjauan lapangan, maka rekomendasi kami berikan
+      dengan ketentuan sebagai berikut:</p>
+
+    <% /* 5. Ketentuan = isian persyaratan (CKEditor) pada draft rekomendasi */ %>
+    <div class="ketentuan"><%- ppR.persyaratan || '<p>' + TITIK_R + '</p>' %></div>
+
+    <div class="penutup">
+      <p class="indent">Demikian rekomendasi penggunaan ruang pengawasan jalan ini kami berikan untuk dapat
+        dilaksanakan dengan baik.</p>
+    </div>
+
+    <div class="ttd">
+      <div><%= isiR(kR.jabatan_ttd) %></div>
+      <div class="ruang"></div>
+      <div class="nama"><%= isiR(kR.nama_ttd) %></div>
+      <div><%= isiR(kR.pangkat_ttd) %></div>
+      <div>NIP. <%= isiR(kR.nip_ttd) %></div>
+    </div>
+
+    <div class="tembusan">
+      <div>Tembusan disampaikan kepada :</div>
+      <ol>
+        <li>…………………………….</li>
+        <li>…………………………….</li>
+        <li>…………………………….</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>

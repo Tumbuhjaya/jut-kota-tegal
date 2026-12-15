@@ -576,7 +576,7 @@
                                         <div class="alert alert-danger">
                                             Persetujuan prinsip ini <strong>&ldquo;BUKAN IZIN&rdquo;</strong> dan pemohon dilarang melakukan kegiatan apapun
                                             sebelum Izin Pemanfaatan Ruang Milik Jalan Kota diterbitkan.<br/><br/>
-                                            Apabila pemohon tidak melengkapi persyaratan sebagaimana dimaksud diatas <strong>&ldquo;dalam jangka waktu paling lama 28 (dua puluh delapan) hari kerja&rdquo;</strong> sejak persetujuan prinsip ini diterbitkan, maka persetujuan prinsip ini dinyatakan <strong>&ldquo;tidak berlaku.&rdquo;</strong><br/><br/>
+                                            Apabila pemohon tidak melengkapi persyaratan sebagaimana dimaksud diatas <strong>&ldquo;dalam jangka waktu paling lama <%= jenis_izin.kode === 'reklame' ? '14 (empat belas)' : '28 (dua puluh delapan)' %> hari kerja&rdquo;</strong> sejak persetujuan prinsip ini diterbitkan, maka persetujuan prinsip ini dinyatakan <strong>&ldquo;tidak berlaku.&rdquo;</strong><br/><br/>
 
                                             <% if (pp.file_ttd) { %>
                                             <a href="<%= base %>/persyaratan/file/pp/<%= permohonan.permohonan_id %>" class="btn btn-success fw-600 mb-3"><i class="fas fa-file-signature"></i>&nbsp;&nbsp;Download Dokumen Persetujuan Prinsip</a>

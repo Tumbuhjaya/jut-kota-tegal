@@ -1,4 +1,4 @@
-<% var JENIS_CETAK = typeof jenis !== 'undefined' && jenis ? jenis : null; var REKLAME = !!JENIS_CETAK && JENIS_CETAK.kode === 'reklame'; var AKSES = !!JENIS_CETAK && JENIS_CETAK.kode === 'pembukaan_jalan'; var TANPA_PROVIDER = !!JENIS_CETAK && !JENIS_CETAK.pakai_provider; var OBJEK = JENIS_CETAK ? JENIS_CETAK.objek_cetak : 'Bangunan dan Jaringan Utilitas'; %><%
+<% /* Pembukaan jalan: dicetak sebagai Formulir C.2 Rekomendasi Penggunaan Ruang Pengawasan Jalan */ %><% if (typeof jenis !== 'undefined' && jenis && jenis.kode === 'pembukaan_jalan') { %><% include cetak_rekomendasi %><% } else { %><% var JENIS_CETAK = typeof jenis !== 'undefined' && jenis ? jenis : null; var REKLAME = !!JENIS_CETAK && JENIS_CETAK.kode === 'reklame'; var AKSES = !!JENIS_CETAK && JENIS_CETAK.kode === 'pembukaan_jalan'; var TANPA_PROVIDER = !!JENIS_CETAK && !JENIS_CETAK.pakai_provider; var OBJEK = JENIS_CETAK ? JENIS_CETAK.objek_cetak : 'Bangunan dan Jaringan Utilitas'; %><%
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var KOSONG = '.....';
   function tanggal(t) {
@@ -153,11 +153,11 @@
         <div>Sdr. <%= isi(p.nama_pemohon) %></div>
         <div><%= isi(p.jabatan_pemohon) %></div>
         <div><%= isi(ps.nama_perusahaan || (TANPA_PROVIDER && p.vendor ? (p.vendor.fullname || p.vendor.username) : '')) %></div>
-        <% (alamat.length ? alamat : [KOSONG]).forEach(function (a) { %>
+        <!-- <% (alamat.length ? alamat : [KOSONG]).forEach(function (a) { %>
         <div><%= a %></div>
-        <% }) %>
-        <div>di</div>
-        <div><%= KOSONG %></div>
+        <% }) %> -->
+        <div>di -</div>
+        <div>Tempat,</div>
       </div>
     </div>
 
@@ -176,7 +176,7 @@
         pembangunan apapun sebelum Izin Pemanfaatan Ruang Milik Jalan Kota diterbitkan.</p>
       <p class="indent">Demikian Persetujuan Prinsip ini kami berikan guna dilengkapi persyaratannya untuk dapat
         diproses lebih lanjut. Apabila pemohon tidak melengkapi persyaratan sebagaimana dimaksud diatas dalam jangka
-        waktu paling lama 28 (dua puluh delapan) hari kerja sejak persetujuan prinsip ini diterbitkan, maka
+        waktu paling lama <%= REKLAME ? '14 (empat belas)' : '28 (dua puluh delapan)' %> hari kerja sejak persetujuan prinsip ini diterbitkan, maka
         persetujuan prinsip ini dinyatakan tidak berlaku.</p>
     </div>
 
@@ -190,3 +190,4 @@
   </div>
 </body>
 </html>
+<% } %>

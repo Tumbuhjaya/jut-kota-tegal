@@ -4,7 +4,7 @@
     <section class="section">
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
-          <h1>Data Penerbitan Izin Jaringan Utilitas <%= jenis_izin.kode !== 'jaringan_utilitas' ? ' (' + jenis_izin.label + ')' : '' %></h1>
+          <h1>Data Penerbitan Izin <%= jenis_izin.kode !== 'jaringan_utilitas' ? '' + jenis_izin.label + '' : 'Jaringan Utilitas' %></h1>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -123,7 +123,8 @@
             <input type="text" class="form-control" id="no_perjanjian">
           </div>
         </div>
-        <div class="form-group mb-0">
+        <% /* Disembunyikan; textarea tetap ada agar CKEditor & simpanSewa() tidak error (isi lama tetap terkirim) */ %>
+        <div class="form-group mb-0" style="display: none;">
           <label for="isi_perjanjian">Ketentuan Perjanjian Kerjasama </label>
           <textarea id="isi_perjanjian" class="form-control" rows="5"></textarea>
           <small class="text-muted d-block mt-1">
@@ -174,7 +175,7 @@
         <button type="button" class="btn btn-warning btn-proses" onclick="proses('revisi')"><i class="fas fa-undo"></i>&nbsp;&nbsp;Kembalikan untuk Revisi</button>
         <button type="button" class="btn btn-danger btn-proses" onclick="proses('tolak')"><i class="fas fa-ban"></i>&nbsp;&nbsp;Tolak</button>
         <!-- <button type="button" class="btn btn-info btn-proses" id="btn-simpan-data-sk" onclick="simpanDataSk()"><i class="fas fa-save"></i>&nbsp;&nbsp;Simpan</button> -->
-        <button type="button" class="btn btn-primary btn-proses" onclick="proses('setujui')"><i class="fas fa-check"></i>&nbsp;&nbsp;Simpan & Setujui</button>
+        <button type="button" class="btn btn-primary btn-proses" onclick="proses('setujui')"><i class="fas fa-check"></i>&nbsp;&nbsp;Simpan</button>
         <% /* Muncul setelah data draft SK tersimpan (No. SK terisi) */ %>
         <!-- <a href="#" id="btn-cetak-sk" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-print"></i>&nbsp;&nbsp;Cetak Draft SK</a> -->
       </div>
@@ -501,8 +502,12 @@
     if (aksi !== 'setujui' && !$('#keterangan_sk').val().trim()) return swal('Lengkapi data', 'Keterangan wajib diisi', 'warning');
     var yakin = await swal({
       title: 'Izin Pemanfaatan Rumija Disetujui ?',
-      text: 'Anda akan ' + LABEL_AKSI[aksi] + '.' +
-        (aksi === 'setujui' ? ' Data Tiang & kabel hasil digitasi pemohon akan dimasukkan ke data utama tiang dan kabel.' : ' Pemohon akan diberi tahu lewat email.') + ' Lanjutkan?',
+        text: 'Anda akan ' + LABEL_AKSI[aksi] + '.' +
+          (aksi === 'setujui'
+            ? ('<%= jenis_izin.kode %>' === 'reklame'
+                ? ' Pemberitahuan Izin Pemanfaatan Rumija telah disetujui akan dikirimkan melalui email pemohon.'
+                : ' Data Tiang & kabel hasil digitasi pemohon akan dimasukkan ke data utama tiang dan kabel.')
+            : ' Pemohon akan diberi tahu lewat email.') + ' Lanjutkan?',
       icon: aksi === 'setujui' ? 'info' : 'warning',
       dangerMode: aksi !== 'setujui',
       buttons: ['Batal', 'Ya, Setujui']
