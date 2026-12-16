@@ -339,58 +339,69 @@
                 <li><a class="nav-link" href="layout-top-navigation.html">Top Navigation</a></li>
               </ul>
             </li> -->
-            <li><a class="nav-link" href="/peta_spasial" target="_blank"><i class="fas fa-th-large"></i> <span>Peta_spasial</span></a></li>
+            <li class="menu-header">DASHBOARD</li>
+            <li><a class="nav-link" href="/backoffice"><i class="fas fa-tachometer-alt"></i>Monev Izin </a></li>
+
+            <li><a class="nav-link" href="/peta_spasial" target="_blank"><i class="fas fa-globe"></i>Peta Sebaran Izin</a></li>
             <li class="menu-header">MANAJEMEN MASTER</li>
-            <li><a class="nav-link" href="/manajemen_master/penandatangan"><i class="fas fa-user"></i> <span>Penandatangan</span></a></li>
-            <li><a class="nav-link" href="/manajemen_master/perusahaan"><i class="far fa-building"></i> <span>Perusahaan</span></a></li>
-            <li><a class="nav-link" href="/manajemen_master/provider"><i class="fas fa-vector-square"></i> <span>Provider</span></a></li>
+            <li><a class="nav-link" href="/manajemen_master/penandatangan"><i class="fas fa-file-signature"></i><span>Penandatangan</span></a></li>
+            <li><a class="nav-link" href="/manajemen_master/perusahaan"><i class="far fa-building"></i><span>Perusahaan</span></a></li>
+            <li><a class="nav-link" href="/manajemen_master/provider"><i class="fas fa-user-tag"></i><span>Provider</span></a></li>
             <li class="menu-header">MANAJEMEN DATA</li>
-            <li><a class="nav-link" href="/manajemen_tiang"><i class="fas fa-map-pin"></i> <span>Utilitas Tiang</span></a></li>
-            <li><a class="nav-link" href="/manajemen_kabel"><i class="fas fa-vector-square"></i> <span>Utilitas Kabel</span></a></li>
-            <!-- <li><a class="nav-link" href="/manajemen_kabel" style="line-height: 20px;"><i class="fas fa-times"></i> <span>Utilitas Tidak Teridentifikasi</span></a></li> -->
             <li class="dropdown">
-              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown" style="line-height: 20px;"><i class="fas fa-times"></i> <span>Utilitas Tidak Teridentifikasi</span></a>
+              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="fas fa-columns"></i><span>Utilitas Telekomunikasi</span></a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="/manajemen_tidak_teridentifikasi/tiang">Tiang</a></li>
-                <li><a class="nav-link" href="/manajemen_tidak_teridentifikasi/kabel">Kabel</a></li>
+                <li><a class="nav-link" href="/manajemen_tiang"><i class="fas fa-chevron-circle-right"></i>Tiang</a></li>
+                <li><a class="nav-link" href="/manajemen_kabel"><i class="fas fa-chevron-circle-right"></i>Kabel</a></li>
+                <li class="dropdown">
+                <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="far fa-question-circle"></i><span>Tidak Teridentifikasi</span></a>
+                <ul class="dropdown-menu" style="margin-left: 15px;">
+                  <li><a class="nav-link" href="/manajemen_tidak_teridentifikasi/tiang"><i class="fas fa-chevron-circle-right"></i>Tiang</a></li>
+                  <li><a class="nav-link" href="/manajemen_tidak_teridentifikasi/kabel"><i class="fas fa-chevron-circle-right"></i>Kabel</a></li>
+                </ul>
+              </li>
               </ul>
             </li>
+            <li class="menu-header">MANAJEMEN LAPORAN</li>
+            <li class="dropdown">
+              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="fas fa-file-alt"></i>Utilitas Telekomunikasi</a>
+              <ul class="dropdown-menu">
+                <li><a class="nav-link" href="/manajemen_laporan/ruas_jalan"><i class="fas fa-chevron-circle-right"></i>Ruas Jalan</a></li>
+                <li><a class="nav-link" href="/manajemen_laporan/provider"><i class="fas fa-chevron-circle-right"></i>Provider</a></li>
+              </ul>
+            </li>
+
             
-
+            <li class="menu-header">Izin Pemanfaatan Bagian Jalan</li>
             <li class="dropdown">
-              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="fas fa-columns"></i> <span>Laporan</span></a>
+              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="fas fa-bezier-curve"></i>Jaringan Utilitas</a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="/manajemen_laporan/ruas_jalan">Berdasarkan Ruas Jalan</a></li>
-                <li><a class="nav-link" href="/manajemen_laporan/provider">Berdasarkan Provider</a></li>
+                <li><a class="nav-link" href="/manajemen_perizinan/provider"><i class="fas fa-chevron-circle-right"></i><span>Permohonan Izin</span></a></li>
+                <li><a class="nav-link" href="/manajemen_perizinan/permohonan"><i class="fas fa-chevron-circle-right"></i> <span>Digitasi Lokasi Izin</span></a></li>
+                <li><a class="nav-link" href="/manajemen_perizinan/peninjauan_lapangan"><i class="fas fa-chevron-circle-right"></i> <span>Peninjauan Lapangan</span></a></li>
+                <li><a class="nav-link" href="/manajemen_perizinan/persetujuan_prinsip"><i class="fas fa-chevron-circle-right"></i> <span>Persetujuan Prinsip</span></a></li>
+                <li><a class="nav-link" href="/manajemen_perizinan"><i class="fas fa-chevron-circle-right"></i> <span>Penerbitan Izin</span></a></li>
               </ul>
             </li>
-            <li class="menu-header">Izin Jaringan Utilitas</li>
-            <li><a class="nav-link" href="/manajemen_perizinan/provider"><i class="fas fa-archive"></i> <span>Permohonan Izin</span></a></li>
-            <li><a class="nav-link" href="/manajemen_perizinan/permohonan"><i class="fas fa-archive"></i> <span>Digitasi Lokasi Izin</span></a></li>
-            <li><a class="nav-link" href="/manajemen_perizinan/peninjauan_lapangan"><i class="fas fa-archive"></i> <span>Peninjauan Lapangan</span></a></li>
-            <li><a class="nav-link" href="/manajemen_perizinan/persetujuan_prinsip"><i class="fas fa-archive"></i> <span>Persetujuan Prinsip</span></a></li>
-            <li><a class="nav-link" href="/manajemen_perizinan"><i class="fas fa-archive"></i> <span>Penerbitan Izin</span></a></li>
 
-            <li class="menu-header">Izin Iklan & Media Informasi</li>
-            <li><a class="nav-link" href="/manajemen_reklame/permohonan"><i class="fas fa-ad"></i> <span>Permohonan Izin</span></a></li>
-            <li><a class="nav-link" href="/manajemen_reklame/peninjauan_lapangan"><i class="fas fa-ad"></i> <span>Peninjauan Lapangan</span></a></li>
-            <li><a class="nav-link" href="/manajemen_reklame/persetujuan_prinsip"><i class="fas fa-ad"></i> <span>Persetujuan Prinsip</span></a></li>
-            <li><a class="nav-link" href="/manajemen_reklame"><i class="fas fa-ad"></i> <span>Penerbitan Izin</span></a></li>
-
-            <li class="menu-header">Izin Penggunaan Bagian Jalan</li>
-            <li><a class="nav-link" href="/manajemen_pembukaan_jalan/permohonan"><i class="fas fa-road"></i> <span>Permohonan Izin</span></a></li>
-            <li><a class="nav-link" href="/manajemen_pembukaan_jalan/peninjauan_lapangan"><i class="fas fa-road"></i> <span>Peninjauan Lapangan</span></a></li>
-            <li><a class="nav-link" href="/manajemen_pembukaan_jalan/persetujuan_prinsip"><i class="fas fa-road"></i> <span>Rekomendasi Izin</span></a></li>
-            <!-- <li><a class="nav-link" href="/manajemen_pembukaan_jalan"><i class="fas fa-road"></i> <span>Data Perizinan</span></a></li> -->
-
-            <!-- <li class="menu-header">PERIZINAN</li>
             <li class="dropdown">
-              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="fas fa-file-signature"></i> <span>Perizinan</span></a>
+              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="fas fa-ad"></i>Iklan & Media Informasi</a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="/manajemen_perizinan">Permohonan Izin</a></li>
-                <li><a class="nav-link" href="/manajemen_perizinan/sinkron_tiang">Sinkron Tiang</a></li>
+                <li><a class="nav-link" href="/manajemen_reklame/permohonan"><i class="fas fa-chevron-circle-right"></i><span>Permohonan Izin</span></a></li>
+                <li><a class="nav-link" href="/manajemen_reklame/peninjauan_lapangan"><i class="fas fa-chevron-circle-right"></i><span>Peninjauan Lapangan</span></a></li>
+                 <li><a class="nav-link" href="/manajemen_reklame/persetujuan_prinsip"><i class="fas fa-chevron-circle-right"></i> <span>Persetujuan Prinsip</span></a></li>
+                <li><a class="nav-link" href="/manajemen_reklame"><i class="fas fa-chevron-circle-right"></i> <span>Penerbitan Izin</span></a></li>
               </ul>
-            </li> -->
+            </li>
+
+            <li class="dropdown">
+              <a href="#" class="nav-link has-dropdown" data-toggle="dropdown"><i class="fas fa-road"></i>Penggunaan Bagian Jalan</a>
+              <ul class="dropdown-menu">
+                  <li><a class="nav-link" href="/manajemen_pembukaan_jalan/permohonan"><i class="fas fa-chevron-circle-right"></i><span>Permohonan Izin</span></a></li>
+                  <li><a class="nav-link" href="/manajemen_pembukaan_jalan/peninjauan_lapangan"><i class="fas fa-chevron-circle-right"></i> <span>Peninjauan Lapangan</span></a></li>
+                  <li><a class="nav-link" href="/manajemen_pembukaan_jalan/persetujuan_prinsip"><i class="fas fa-chevron-circle-right"></i> <span>Rekomendasi Izin</span></a></li>
+              </ul>
+            </li>
             <li class="menu-header">MANAJEMEN PENGGUNA</li>
             <li><a class="nav-link" href="/manajemen_users/pendaftaran_akun" style="line-height: 20px;"><i class="fas fa-user-plus"></i> <span>Daftar Akun Perizinan</span></a></li>
             <li><a class="nav-link" href="/manajemen_users"><i class="fas fa-user"></i> <span>Data Pengguna</span></a></li>

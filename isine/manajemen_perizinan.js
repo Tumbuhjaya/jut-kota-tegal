@@ -347,9 +347,14 @@ async function ambilTahap(req, res, tahap) {
 // Email ke pemohon saat permohonan dikembalikan untuk revisi / ditolak
 function notifikasiDikembalikan(p, status, keterangan) {
   var tolak = status === 'ditolak';
+  // Jaringan utilitas: yang dikembalikan/ditolak adalah digitasi lokasi; reklame & pembukaan jalan: permohonannya
+  var pembuka = JENIS.kode === 'jaringan_utilitas'
+    ? '<p>Digitasi lokasi izin untuk ' + JENIS.objek + ' yang Anda ajukan ' +
+      (tolak ? '<b>ditolak</b>.' : '<b>dikembalikan untuk direvisi</b>. Silakan perbaiki lalu kirim kembali digitasi lokasi izin.') + '</p>'
+    : '<p>Permohonan izin pemanfaatan ruang milik jalan untuk ' + JENIS.objek + ' yang Anda ajukan ' +
+      (tolak ? '<b>ditolak</b>.' : '<b>dikembalikan untuk direvisi</b>. Silakan perbaiki lalu kirim permohonan kembali.') + '</p>';
   tahapan.kirimNotifikasi(p, tolak ? 'Permohonan Ditolak' : 'Permohonan Perlu Revisi',
-    '<p>Permohonan izin pemanfaatan ruang milik jalan untuk ' + JENIS.objek + ' yang Anda ajukan ' +
-    (tolak ? '<b>ditolak</b>.' : '<b>dikembalikan untuk direvisi</b>. Silakan perbaiki lalu ajukan kembali.') + '</p>' +
+    pembuka +
     '<p>Keterangan:<br/>' + tahapan.escHtml(keterangan).replace(/\n/g, '<br/>') + '</p>');
 }
 

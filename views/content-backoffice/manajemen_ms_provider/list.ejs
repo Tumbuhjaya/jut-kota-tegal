@@ -26,12 +26,12 @@
               </div>
               <div class="card-body">
                 <div class="table-responsive">
-                  <table class="table table-bordered" id="list-data">
+                  <table class="table table-bordered table-striped table-hover w-100" id="list-data">
                     <thead>                                 
                       <tr>
                         <th class="text-center">No.</th>
-                        <th>Provider</th>
-                        <th>Perusahaan</th>
+                        <th class="text-center">Perusahaan</th>
+                        <th class="text-center">Provider</th>
                         <th class="text-center">Option</th>
                       </tr>
                     </thead>
@@ -71,6 +71,7 @@
     "language": {
       "sProcessing":   "Sedang memproses...",
       "sLengthMenu":   "_MENU_",
+      "sSearch":   "Cari:",
       "sZeroRecords":  "Tidak ditemukan data yang sesuai",
       "sInfo":         "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
       "sInfoEmpty":    "Menampilkan 0 sampai 0 dari 0 entri",
@@ -93,8 +94,8 @@
     },
     "columns": [
       { "data": null, "defaultContent": '', "className": 'text-center' },
-      { "data": 'provider', render: esc },
       { "data": 'nama_perusahaan', render: esc },
+      { "data": 'provider', render: esc },
       { "data": 'provider_id', "orderable": false, render: function (id) {
         return `
           <div class="w-100-flex" style="justify-content: center;">

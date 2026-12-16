@@ -53,7 +53,7 @@
                               <div class="row">
                                 <div class="col-12">
                                     <div class="sec-title">
-                                        <h3><i class="fas fa-user text-primary"></i>&nbsp; Informasi Pemohon</h3>
+                                        <h3 ><i class="fas fa-user text-warning" style="font-size: 24px;"></i>&nbsp; Informasi Pemohon</h3>
                                         <span class="line"></span>
                                     </div>
                                 </div>
@@ -103,7 +103,7 @@
                               <div class="row">
                                   <div class="col-12">
                                       <div class="sec-title">
-                                          <h3><i class="fas fa-building text-primary"></i>&nbsp; Informasi Perusahaan (Provider)</h3>
+                                          <h3><i class="fas fa-building text-warning" style="font-size: 24px;"></i>&nbsp; Informasi Perusahaan (Provider)</h3>
                                           <span class="line"></span>
                                       </div>
                                   </div>
@@ -161,7 +161,7 @@
                           <div class="row">
                                 <div class="col-12">
                                     <div class="sec-title">
-                                        <h3><i class="fas fa-map-marked-alt text-primary"></i>&nbsp; Digitasi Lokasi Izin (<%= LAYER_PETA.map(function (l) { return l.label; }).join(' dan ') %>)</h3>
+                                        <h3><i class="fas fa-map-marked-alt text-warning" style="font-size: 24px;"></i>&nbsp; Digitasi Lokasi Izin (<%= LAYER_PETA.map(function (l) { return l.label; }).join(' dan ') %>)</h3>
                                         <span class="line"></span>
                                     </div>
                                     <div id="map" class="w-100" style="height: 500px;background-color: whitesmoke;"></div>
@@ -178,7 +178,7 @@
                                 <div class="col-12">
                                     <% if (jenis_izin.pakai_retribusi) { %>
                                     <div class="sec-title">
-                                        <h3><i class="fas fa-file-invoice-dollar text-primary"></i>&nbsp; Retribusi Izin Berdasarkan Ruas Jalan</h3>
+                                        <h3><i class="fas fa-file-invoice-dollar text-warning" style="font-size: 24px;"></i>&nbsp; Retribusi Izin Berdasarkan Ruas Jalan</h3>
                                         <span class="line"></span>
                                     </div>
                                     <% } %>
@@ -231,7 +231,7 @@
                             <div class="row">
                                 <div class="col-12">
                                     <div class="sec-title">
-                                        <h3><i class="fas fa-th-list text-primary"></i>&nbsp; Syarat Administrasi &amp; Teknis</h3>
+                                        <h3><i class="fas fa-th-list text-warning" style="font-size: 24px;"></i>&nbsp; Syarat Administrasi &amp; Teknis</h3>
                                         <span class="line"></span>
                                     </div>
                                 </div>
@@ -281,7 +281,7 @@
                             <div class="row">
                                 <div class="col-12">
                                     <div class="sec-title">
-                                        <h3><i class="fas fa-clipboard-check text-primary"></i>&nbsp; <%= jenis_izin.kode === 'jaringan_utilitas' ? 'Verifikasi Digitasi Lokasi Izin' : 'Verifikasi Permohonan Izin' %></h3>
+                                        <h3><i class="fas fa-clipboard-check text-warning" style="font-size: 24px;"></i>&nbsp; <%= jenis_izin.kode === 'jaringan_utilitas' ? 'Verifikasi Digitasi Lokasi Izin' : 'Verifikasi Permohonan Izin' %></h3>
                                         <span class="line"></span>
                                     </div>
                                 </div>

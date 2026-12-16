@@ -4,7 +4,7 @@
     <section class="section">
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
-          <h1>Laporan Berdasarkan Ruas Jalan</h1>
+          <h1>Laporan Utilitas Telekomunikasi Berdasarkan Ruas Jalan</h1>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="#">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -16,10 +16,10 @@
         <div class="row">
           <div class="col-lg-12 col-xl-12">
             <div class="card">
-              <div class="card-header" style="display: block;">
+              <div class="card-body">
                 <div class="alert alert-light" role="alert">
                   <div class="form-group mb-2">
-                    <label for="">Silahkan pilih kecamatan terlebih dahulu</label>
+                    <label for="">Filter data berdasarkan kecamatan :</label>
                     <select class="form-control select2" name="id_kec" id="id_kec">
                       <option value="">-- Pilih --</option>
                     </select>
@@ -28,20 +28,19 @@
                     <i class="fas fa-search"></i> Cari
                   </button>
                 </div>
-              </div>
-              <div class="card-body">
+
                 <div class="table-responsive">
-                  <table class="table table-bordered" id="list-data">
+                  <table class="table table-bordered table-striped table-hover w-100" id="list-data">
                     <thead>
                       <tr>
                         <th class="text-center">No.</th>
-                        <th>Kecamatan</th>
-                        <th>Kelurahan</th>
-                        <th>Ruas</th>
-                        <th>Ruas Pangkal</th>
-                        <th>Ruas Ujung</th>
-                        <th>Panjang</th>
-                        <th>Option</th>
+                        <th class="text-center">Kecamatan</th>
+                        <th class="text-center">Kelurahan</th>
+                        <th class="text-center">Ruas Jalan</th>
+                        <th class="text-center">Ruas Pangkal</th>
+                        <th class="text-center">Ruas Ujung</th>
+                        <th class="text-center">Panjang Ruas (m)</th>
+                        <th class="text-center">Option</th>
                       </tr>
                     </thead>
                     <tbody></tbody>
@@ -102,6 +101,7 @@ $(document).ready(function () {
     "language": {
       "sProcessing":   "Sedang memproses...",
       "sLengthMenu":   "_MENU_",
+      "sSearch":   "Cari:",
       "sZeroRecords":  "Tidak ditemukan data yang sesuai",
       "sInfo":         "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
       "sInfoEmpty":    "Menampilkan 0 sampai 0 dari 0 entri",
@@ -134,13 +134,14 @@ $(document).ready(function () {
     },
     "columns": [
       { "data": null },
-      { "data": "kecamatan",   defaultContent: '-' },
+      { "data": "kecamatan",    defaultContent: '-' },
       { "data": "desa",        defaultContent: '-' },
       { "data": "nm_ruas",     defaultContent: '-' },
       { "data": "tk_ruas_aw",  defaultContent: '-' },
       { "data": "tk_ruas_ak",  defaultContent: '-' },
       {
         "data": "panjang",
+        "className": 'text-right',
         defaultContent: '-',
         "render": function (data) {
           if (data === null || data === undefined || data === '') return '-';
@@ -161,10 +162,10 @@ $(document).ready(function () {
                   <i class="fas fa-print"></i> Cetak
                 </a>
                 <div class="dropdown-menu" aria-labelledby="dropdownMenuLink-${data}">
-                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak/${data}" target="_blank">Cetak Utilitas</a>
-                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak_a3/${data}" target="_blank">Cetak Utilitas A3</a>
-                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak_tiang_provider/${data}" target="_blank">Cetak Tiang Provider</a>
-                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak_tiang_provider_a3/${data}" target="_blank">Cetak A3 Tiang Provider</a>
+                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak/${data}" target="_blank">Cetak Gelaran Utilitas (A4)</a>
+                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak_a3/${data}" target="_blank">Cetak Gelaran Utilitas (A3)</a>
+                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak_tiang_provider/${data}" target="_blank">Cetak Tiang Provider (A4)</a>
+                  <a class="dropdown-item" href="${rooturl}/manajemen_laporan/ruas_jalan/cetak_tiang_provider_a3/${data}" target="_blank">Cetak Tiang Provider (A3)</a>
                 </div>
               </div>
             </div>`;

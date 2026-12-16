@@ -82,3 +82,26 @@ tr td:first-child{
     margin-top: 0;
     z-index: 1600 !important;
 }
+/* Sidebar: rapatkan jarak ikon dan teks menu (bawaan: ikon 28px + margin 20px) */
+body:not(.sidebar-mini) .main-sidebar .sidebar-menu li a i {
+    width: 20px;
+    margin-right: 10px;
+}
+
+/* Submenu ikut digeser agar ikonnya tetap sejajar dengan teks menu induk */
+body:not(.sidebar-mini) .main-sidebar .sidebar-menu li ul.dropdown-menu li a {
+    padding-left: 48px;
+}
+
+body:not(.sidebar-mini) .sidebar-style-2 .sidebar-menu li.active ul.dropdown-menu li a {
+    padding-left: 44px;
+}
+
+/* Sidebar: rapatkan jarak atas-bawah antar menu (bawaan: menu 50px, submenu 35px) */
+body:not(.sidebar-mini) .main-sidebar .sidebar-menu li a {
+    height: 42px;
+}
+
+body:not(.sidebar-mini) .main-sidebar .sidebar-menu li ul.dropdown-menu li a {
+    height: 32px;
+}

@@ -219,7 +219,7 @@
         Untuk selanjutnya dalam Perjanjian ini disebut sebagai <b>Pihak Kesatu.</b>
       </li>
       <li>
-        <b><%= perusahaan.nama_direktur || titik %></b> selaku <%= perusahaan.jabatan || 'Direktur Utama' %> <%= namaPerusahaan %>
+        <b><%= perusahaan.nama_direktur || p.nama_pemohon || titik %></b> selaku <%= REKLAME ? (p.jabatan_pemohon || titik) : 'Direktur Utama' %> <%= perusahaan.nama_perusahaan || titik %>
         berkedudukan di <%= perusahaan.alamat || titik %><br>
         Untuk selanjutnya dalam Perjanjian ini disebut sebagai <b>Pihak Kedua</b>.
       </li>
@@ -528,7 +528,7 @@
         </table>
       </li>
       <li>Pihak Kedua<br>
-        Ditujukan kepada <%= p.jabatan_pemohon || titik %> <%= namaPerusahaan %>
+        Ditujukan kepada <%= REKLAME ? (p.jabatan_pemohon || titik) : 'Direktur Utama' %> <%= perusahaan.nama_perusahaan || titik %>
         <table class="kontak">
           <tr><td>Alamat</td><td>:</td><td><%= perusahaan.alamat || titik %></td></tr>
           <tr><td>Telp</td><td>:</td><td><%= perusahaan.no_telepon || p.telp_pemohon || '-' %></td></tr>
@@ -556,10 +556,10 @@
       </div>
       <div>
         <div>Pihak Kedua</div>
-        <div><%= namaPerusahaan %></div>
+        <div><%= perusahaan.nama_perusahaan || titik %></div>
         <div class="ruang"><span class="materai">Materai</span></div>
-        <div class="nama"><%= perusahaan.nama_direktur || titik %></div>
-        <div><%= perusahaan.jabatan || 'Direktur Utama' %></div>
+        <div class="nama"><%= perusahaan.nama_direktur || p.nama_pemohon || titik %></div>
+        <div><%= REKLAME ? (p.jabatan_pemohon || titik) : 'Direktur Utama' %></div>
       </div>
     </div>
   </div>

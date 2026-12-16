@@ -31,7 +31,7 @@
     <section class="section">
       <div class="w-100" style="padding: 0 30px;">
         <div class="section-header">
-          <h1>Laporan Berdasarkan Ruas Jalan</h1>
+          <h1>Laporan Utilitas Telekomunikasi Berdasarkan Provider</h1>
           <div class="section-header-breadcrumb">
             <div class="breadcrumb-item active"><a href="#">Dashboard</a></div>
             <div class="breadcrumb-item">Data</div>
@@ -43,8 +43,11 @@
         <div class="row">
           <div class="col-lg-12 col-xl-12">
             <div class="card">
-              <div class="card-header" style="display: block;">
-                <!-- <a href="/manajemen_basic/insert" class="btn btn-primary custom-btn-card-header"><i class="fas fa-plus"></i> Tambah Data</a> -->
+              <!-- <div class="card-header" style="display: block;">
+                <a href="/manajemen_basic/insert" class="btn btn-primary custom-btn-card-header"><i class="fas fa-plus"></i> Tambah Data</a>
+                
+              </div> -->
+              <div class="card-body">
                 <div class="alert alert-light" role="alert">
                   <div class="form-group mb-2">
                     <label for="">Silahkan pilih kecamatan terlebih dahulu</label>
@@ -52,20 +55,18 @@
                       <option value="">-- Pilih --</option>
                     </select>
                   </div>
-<button type="button" id="btn-cari" class="btn btn-primary" style="border-radius: 4px;">
-  <i class="fas fa-search"></i> Cari
-</button>                  
+                  <button type="button" id="btn-cari" class="btn btn-primary" style="border-radius: 4px;">
+                    <i class="fas fa-search"></i> Cari
+                  </button>                  
                 </div>
-              </div>
-              <div class="card-body">
+
                 <div class="table-responsive">
-                  <table class="table table-bordered table-striped" id="list-data">
+                  <table class="table table-bordered table-striped table-hover w-100" id="list-data">
                     <thead>                                 
                       <tr>
                         <th class="text-center">No.</th>
-                        <th>Provider</th>
-                                                <th>Option</th>
-
+                        <th class="text-center">Provider</th>
+                        <th class="text-center">Option</th>
                       </tr>
                     </thead>
                     <tbody>                                 
@@ -105,6 +106,7 @@
     "language": {
         "sProcessing":   "Sedang memproses...",
         "sLengthMenu":   "_MENU_",
+        "sSearch":   "Cari:",
         "sZeroRecords":  "Tidak ditemukan data yang sesuai",
         "sInfo":         "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
         "sInfoEmpty":    "Menampilkan 0 sampai 0 dari 0 entri",

@@ -576,8 +576,8 @@
                                             <hr>
                                             <% } else if (permohonan.status_provider === 'menunggu') { %>
                                             <div class="alert alert-danger py-2" role="alert">
-                                                <i class="fas fa-hourglass-half"></i>&nbsp; <strong>Menunggu verifikasi dari petugas.</strong>
-                                                Tahap selanjutnya akan terbuka setelah <%= objekVerif %> terverifikasi.
+                                                <i class="fas fa-hourglass-half"></i>&nbsp; <strong>Menunggu verifikasi dari petugas.</strong><br/>
+                                                Tahap selanjutnya (Digitasi Lokasi Izin) akan terbuka setelah <%= objekVerif %> diverifikasi dan disetujui oleh petugas.
                                             </div>
                                             <% } else if (permohonan.status_provider === 'ditolak') { %>
                                             <div class="alert alert-danger py-2" role="alert">
@@ -798,7 +798,7 @@
                                         <hr>
 
                                        <div class="form-group">
-                                            <label for="surat_kuasa">Surat Kuasa Pengurusan permohonan izin pembangunan/penempatan bangunan dan jaringan utlitas</label>
+                                            <label for="surat_kuasa">Surat Kuasa Pengurusan permohonan izin pembangunan/penempatan <%= jenis_izin.kode === 'reklame' ? 'iklan dan media informasi' : (jenis_izin.kode === 'pembukaan_jalan' ? 'penggunaan bagian jalan' : 'bangunan dan jaringan utilitas') %></label>
                                             <div class="custom-file">
                                                 <input type="file" class="custom-file-input" id="surat_kuasa" name="surat_kuasa" accept=".pdf,.jpg,.jpeg,.png">
                                                 <label class="custom-file-label" for="surat_kuasa">Pilih File</label>
@@ -1106,7 +1106,7 @@
             var yakin = await swal({
                 title: 'Kirim Permohonan Izin',
                 text: (PAKAI_PROVIDER ? 'Data permohonan izin Anda dengan provider "' + nama + '" beserta dengan dokumen' : 'Dokumen') +
-                    ' persyaratan akan dikirimkan ke petugas untuk dilakukan proses verifikasi permohonan izin. Pastikan seluruh data sudah sesuai, karena data tidak dapat diubah selama proses verifikasi berlangsung.',
+                    ' persyaratan akan dikirimkan ke petugas untuk dilakukan proses verifikasi permohonan izin. Pastikan seluruh data sudah sesuai, karena data tidak dapat diubah selama proses verifikasi permohonan berlangsung.',
                 icon: 'warning', buttons: ['Batal', 'Ya, Kirim Sekarang']
             });
             if (!yakin) return;
@@ -1119,7 +1119,7 @@
             }).done(function () {
                 swal({
                     title: 'Permohonan Izin Berhasil Dikirim',
-                    text: 'Data permohonan Anda kini dalam masuk tahap verifikasi permohonan oleh petugas. Pemberitahuan hasil verifikasi akan dikirimkan melalui email Anda, setelah proses verifikasi permohonan selesai dilakukan.',
+                    text: 'Data permohonan Anda kini masuk dalam tahap verifikasi permohonan oleh petugas. Pemberitahuan hasil verifikasi akan dikirimkan melalui email Anda, setelah proses verifikasi permohonan selesai dilakukan.',
                     icon: 'success'
                 }).then(function () {
                     window.location.reload();

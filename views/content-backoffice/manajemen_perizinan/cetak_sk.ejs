@@ -1,7 +1,7 @@
 <% var JENIS_CETAK = typeof jenis !== 'undefined' && jenis ? jenis : null; var REKLAME = !!JENIS_CETAK && JENIS_CETAK.kode === 'reklame'; var AKSES = !!JENIS_CETAK && JENIS_CETAK.kode === 'pembukaan_jalan'; var TANPA_PROVIDER = !!JENIS_CETAK && !JENIS_CETAK.pakai_provider; var OBJEK = JENIS_CETAK ? JENIS_CETAK.objek_cetak : 'Bangunan dan Jaringan Utilitas'; %><%
   // Data dari tahapan.getDataCetak(): permohonan, ruas, total, konfig, persetujuan, perjanjian_sewa
   // Data yang tidak tersedia di backend ditampilkan sebagai "......."
-  var KOSONG = '.......';
+  var KOSONG = '..............................';
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   function tanggal(t) {
     if (!t) return KOSONG;
@@ -176,8 +176,8 @@
     </div>
 
     <div class="tujuan">
-      <div>Yth. <%= perusahaan.jabatan || 'Direktur' %> <%= namaPerusahaan %></div>
-      <div class="alamat"><%= isi(perusahaan.alamat) %></div>
+      <div>Yth. <%= REKLAME ? (p.jabatan_pemohon || KOSONG) : 'Direktur Utama' %>, <%= perusahaan.nama_perusahaan || KOSONG %></div>
+      <div class="alamat"><%= isi(perusahaan.alamat||KOSONG) %></div>
       <div class="di">di, </div>
       <div class="alamat">Tempat</div>
     </div>
@@ -185,7 +185,7 @@
     <p class="paragraf">Berdasarkan Surat Kepala Dinas Pekerjaan Umum dan Penataan Ruang Kota Tegal Nomor : <%= isi(pp.no_pp) %>
       tanggal <%= tanggal(pp.tanggal_pp) %> perihal Persetujuan Prinsip Izin Pembangunan/Penempatan <%= OBJEK %>
       dan Perjanjian Kerjasama Pemanfaatan Ruang Milik Jalan Kota antara Kepala Dinas Pekerjaan Umum dan Penataan Ruang Kota Tegal
-      dengan <%= perusahaan.jabatan || 'Direktur' %> <%= namaPerusahaan %> Nomor : <%= isi(ps.no_perjanjian) %> tanggal <%= tanggal(ps.tanggal_perjanjian) %>,
+      dengan <%= REKLAME ? (p.jabatan_pemohon || KOSONG) : 'Direktur Utama' %> <%= perusahaan.nama_perusahaan || KOSONG %> Nomor : <%= isi(ps.no_perjanjian) %> tanggal <%= tanggal(ps.tanggal_perjanjian) %>,
       Serta sehubungan dengan telah dilakukannya :</p>
     <ol class="angka">
       <li>Penyerahan Jaminan Pelaksanaan berupa Bank Garansi dari <%= jPelaksanaan.bank %>, Nomor : <%= jPelaksanaan.nomor %> Tanggal <%= jPelaksanaan.tgl_awal %> sebesar Rp. <%= jPelaksanaan.nominal %> (<%= jPelaksanaan.terbilang %>) yang berlaku mulai tanggal <%= jPelaksanaan.tgl_awal %> sampai dengan <%= jPelaksanaan.tgl_akhir %>;</li>
@@ -280,10 +280,10 @@
       <li>Dalam hal terkait pelaksanaan pekerjaan dan pemeliharaan Bangunan dimaksud, wajib berkoordinasi dengan pihak Dinas Pekerjaan Umum dan Penataan Ruang Kota Tegal.</li>
       <li>Sebagai penanggung jawab dalam pelaksanaan dan pemeliharaan <%= OBJEK %> adalah sebagai berikut :
         <table class="pj">
-          <tr><td>Nama</td><td>: <%= isi(perusahaan.nama_direktur) %></td></tr>
-          <tr><td>Jabatan</td><td>: <%= isi(perusahaan.jabatan || 'Direktur') %></td></tr>
-          <tr><td>Perusahaan</td><td>: <%= namaPerusahaan %></td></tr>
-          <tr><td>Alamat</td><td>: <%= isi(perusahaan.alamat) %></td></tr>
+          <tr><td>Nama</td><td>: <%= isi(perusahaan.nama_direktur || p.nama_pemohon) %></td></tr>
+          <tr><td>Jabatan</td><td>: <%= REKLAME ? (p.jabatan_pemohon || KOSONG) : 'Direktur Utama' %></td></tr>
+          <tr><td>Perusahaan</td><td>: <%= isi(perusahaan.nama_perusahaan || KOSONG) %></td></tr>
+          <tr><td>Alamat</td><td>: <%= isi(perusahaan.alamat || KOSONG) %></td></tr>
           <tr><td>No Telepon</td><td>: <%= isi(perusahaan.no_telepon || p.telp_pemohon) %></td></tr>
         </table>
       </li>

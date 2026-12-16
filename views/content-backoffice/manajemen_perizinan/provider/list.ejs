@@ -1,4 +1,10 @@
 <% include ../../../template-backoffice/header.ejs %>
+<style>
+  /* Judul bagian modal: sama dengan judul seksi di detail peninjauan lapangan */
+  .sec-title { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .sec-title h3 { margin: 0; font-size: 18px; font-weight: 700; color: #34395e; }
+  .sec-title .line { flex: 1; height: 2px; background: linear-gradient(90deg, #e4e6fc, transparent); }
+</style>
   <!-- Main Content -->
   <div class="main-content">
     <section class="section">
@@ -56,8 +62,10 @@
         <div class="modal-body">
           <div class="row">
             <div class="col-12">
-              <h5 class="custom-title" style="color: #FFC000;"><i class="far fa-user" style="font-size: 1.25rem;"></i> Informasi Pemohon</h5>
-              <hr>
+              <div class="sec-title">
+                <h3><i class="fas fa-user text-warning" style="font-size:24px"></i>&nbsp; Informasi Pemohon</h3>
+                <span class="line"></span>
+              </div>
               <table class="table table-sm table-borderless mb-2">
                 <tbody id="m_pemohon"></tbody>
               </table>
@@ -65,8 +73,10 @@
           </div>
           <div class="row mt-3">
             <div class="col-12">
-              <h5 style="color: #FFC000;"><i class="fas fa-th-list" style="font-size: 24px;"></i>&nbsp;&nbsp;Syarat Administrasi &amp; Teknis</h5>
-              <hr>
+              <div class="sec-title">
+                <h3><i class="fas fa-th-list text-warning" style="font-size:24px"></i>&nbsp; Syarat Administrasi &amp; Teknis</h3>
+                <span class="line"></span>
+              </div>
               <div class="table-responsive">
                 <table class="table table-bordered table-striped table-sm mb-0">
                   <thead>
@@ -85,8 +95,10 @@
           <% if (PROVIDER) { %>
             <div class="row mt-3">
               <div class="col-12">
-                <h5 class="custom-title" style="color: #FFC000;"><i class="far fa-building" style="font-size: 1.25rem;"></i> Informasi Provider</h5>
-                <hr>
+                <div class="sec-title">
+                  <h3><i class="fas fa-building text-warning" style="font-size:24px"></i>&nbsp; Informasi Provider</h3>
+                  <span class="line"></span>
+                </div>
                 <div class="form-group">
                   <label>Provider (Versi Pemohon)</label>
                   <input type="text" class="form-control" id="m_usulan" readonly>
@@ -209,7 +221,7 @@
           var d = res.data;
           $('#m_pemohon').html(
             [['Nama', d.pemohon.nama], ['Jabatan', d.pemohon.jabatan], ['No. Telepon', d.pemohon.telp], ['Email', d.pemohon.email]]
-              .map(function (x) { return '<tr><td style="width: 100px;text-align: left;">' + x[0] + '</td><td style="text-align: left;">: ' + esc(x[1]) + '</td></tr>'; }).join(''));
+              .map(function (x) { return '<tr><td style="width: 100px;text-align: left;" class="font-weight-bold">' + x[0] + '</td><td style="width:15px;text-align: center;">:</td><td style="text-align: left;">' + esc(x[1]) + '</td></tr>'; }).join(''));
           var perJenis = {};
           d.dokumen.forEach(function (x) { perJenis[x.jenis_dokumen] = x; });
           // Kelompokkan per judul syarat; jenis dokumen yang tidak masuk kelompok mana pun ditampilkan di "Lainnya"
@@ -265,11 +277,11 @@
       var keterangan = $.trim($('#m_keterangan').val());
       if (!keterangan) return swal('Belum diisi', 'Isi keterangan penolakan terlebih dahulu', 'warning');
       var yakin = await swal({
-        title: 'Tolak Verifikasi',
-        text: 'Pemohon akan diminta memperbaiki ' + (PAKAI_PROVIDER ? 'provider / ' : '') + 'dokumen persyaratan. Lanjutkan?',
-        icon: 'warning', dangerMode: true, buttons: ['Tidak', 'Ya']
+        title: 'Permohonan Izin Ditolak?',
+        // text: 'Pemohon tidak dapat melanjutkan proses perizinan ke tahap selanjutnya.',
+        icon: 'warning', dangerMode: true, buttons: ['Tidak', 'Ya, Tolak']
       });
-      if (yakin) kirim('tolak', { keterangan: keterangan }, 'Verifikasi ditolak, pemohon diminta memperbaiki');
+      if (yakin) kirim('tolak', { keterangan: keterangan }, 'Permohonan izin ditolak, pemohon tidak dapat melanjutkan proses perizinan ke tahap selanjutnya');
     }
 
     $(document).ready(function () {
