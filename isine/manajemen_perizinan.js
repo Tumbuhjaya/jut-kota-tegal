@@ -500,6 +500,11 @@ router.post('/provider/tolak/:id', cek_admin, async function (req, res) {
         WHERE permohonan_id = ?`,
       [keterangan, getUser(req).id_user, p.permohonan_id]
     );
+    tahapan.kirimNotifikasi(p, 'Verifikasi Provider & Dokumen Ditolak',
+      '<p>Usulan provider' + (p.provider_usulan ? ' <b>' + tahapan.escHtml(p.provider_usulan) + '</b>' : '') +
+      ' dan dokumen persyaratan permohonan izin ' + JENIS.objek + ' yang Anda ajukan <b>ditolak</b>.</p>' +
+      '<p>Keterangan:<br/>' + tahapan.escHtml(keterangan).replace(/\n/g, '<br/>') + '</p>' +
+      '<p>Silakan perbaiki usulan provider / dokumen persyaratan, lalu ajukan verifikasi kembali.</p>');
     res.json({ status: 200, message: 'sukses', data: null });
   } catch (err) { gagal(res, err); }
 });
