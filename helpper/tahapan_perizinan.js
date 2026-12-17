@@ -362,8 +362,60 @@ async function kirimNotifikasi(permohonan, judul, isi, berkas) {
   }
 }
 
+// ---------------- Masa berlaku izin terbit ----------------
+// Sama dengan poin 4 cetak SK (cetak_sk.ejs: tglBerakhirIzin): tanggal perjanjian sewa + 5 tahun, tanggal yang sama
+function berlakuSampai(tanggal_perjanjian) {
+  var tp = tanggal_perjanjian ? new Date(tanggal_perjanjian) : null;
+  return tp ? new Date(tp.getFullYear() + 5, tp.getMonth(), tp.getDate()) : null;
+}
+
+// Izin terbit (Data Perizinan): disetujui + file SK TTD sudah diupload, per jenis_izin
+async function listTerbit(jenis) {
+  var [data] = await sql_enak.raw(
+    `SELECT x.permohonan_id, IFNULL(NULLIF(x.nama_pemohon, ''), IFNULL(x.nama_vendor, x.username_vendor)) AS pemohon,
+            x.provider, x.jml_ruas AS ruas, x.jml_tiang AS tiang, x.jml_kabel AS kabel, x.jml_titik AS titik, x.retribusi,
+            x.no_sk, IFNULL(x.tanggal_sk, DATE(pk.uploadSkAt)) AS tanggal_terbit, ps.tanggal_perjanjian,
+            ${JAMINAN.map(function (j) { return `pp.${j.kode}_tgl_awal, pp.${j.kode}_tgl_akhir`; }).join(', ')}
+       FROM (${helper.SQL_REKAP} AND p.jenis_izin = ? AND p.status = 'disetujui') x
+       JOIN permohonan pk ON pk.permohonan_id = x.permohonan_id AND pk.file_sk IS NOT NULL
+       LEFT JOIN permohonan_persetujuan_prinsip pp ON pp.permohonan_id = x.permohonan_id
+       LEFT JOIN permohonan_perjanjian_sewa ps ON ps.permohonan_id = x.permohonan_id
+      ORDER BY pk.uploadSkAt DESC, x.permohonan_id DESC`, [helper.jenisIzin(jenis).kode]);
+  data.forEach(function (d) {
+    d.berlaku_sampai = berlakuSampai(d.tanggal_perjanjian);
+    delete d.tanggal_perjanjian;
+    d.jaminan = {};
+    JAMINAN.forEach(function (j) {
+      d.jaminan[j.kode] = { awal: d[j.kode + '_tgl_awal'], akhir: d[j.kode + '_tgl_akhir'] };
+      delete d[j.kode + '_tgl_awal'];
+      delete d[j.kode + '_tgl_akhir'];
+    });
+  });
+  return data;
+}
+
+// Rekap kartu dashboard: total izin terbit; aktif = belum lewat tanggal berlaku (termasuk hampir habis);
+// hampir_habis = berakhir dalam 1 bulan ke depan; habis = sudah lewat. Hari terakhir berlaku masih aktif.
+async function rekapMasaBerlaku(jenis) {
+  var data = await listTerbit(jenis);
+  var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+  var sebulan = new Date(hariIni); sebulan.setMonth(sebulan.getMonth() + 1);
+  var r = { total: data.length, aktif: 0, hampir_habis: 0, habis: 0 };
+  data.forEach(function (d) {
+    var b = d.berlaku_sampai;
+    if (!b) return; // belum ada perjanjian sewa: masa berlaku tidak diketahui
+    if (b < hariIni) { r.habis++; return; }
+    r.aktif++;
+    if (b <= sebulan) r.hampir_habis++;
+  });
+  return r;
+}
+
 module.exports = {
   TAHAP: TAHAP,
+  berlakuSampai: berlakuSampai,
+  listTerbit: listTerbit,
+  rekapMasaBerlaku: rekapMasaBerlaku,
   KELAYAKAN: KELAYAKAN,
   upload_foto: pakaiUpload(upload_foto),
   upload_ttd: pakaiUpload(upload_ttd),

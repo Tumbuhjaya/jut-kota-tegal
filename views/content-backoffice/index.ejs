@@ -31,6 +31,8 @@
   @media (max-width: 1399px) { .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   /* Baris dengan 3 tahap (izin penggunaan bagian jalan) memenuhi lebar di layar besar */
   @media (min-width: 1400px) { .dash-stats.tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Baris dengan 4 tahap (izin iklan & media informasi) */
+  @media (min-width: 992px) { .dash-stats.empat { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 991px)  { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 575px)  { .dash-stats { grid-template-columns: 1fr; } }
   .stat { position: relative; overflow: hidden; background: #fff; border-radius: 14px; padding: 20px 20px 18px; color: inherit;
@@ -265,7 +267,7 @@
             <h3><i class="fas fa-tasks text-primary"></i>&nbsp; Rekap Tahapan Izin</h3>
             <span class="line"></span>
           </div>
-          <div class="dash-stats mb-0" id="dash-stats-reklame"></div>
+          <div class="dash-stats empat mb-0" id="dash-stats-reklame"></div>
         </div>
 
         <!-- ================= IZIN PENGGUNAAN BAGIAN JALAN ================= -->
@@ -298,7 +300,7 @@
 
 <script type="text/javascript">
   /* =====================================================================
-   * DATA DUMMY — nanti cukup ganti isi objek ini dengan respon backend.
+   * Data dashboard dari server (route /backoffice di jut_kota_tegal.js).
    * ===================================================================== */
   // Jumlah per tahap dari server (route /backoffice), per jenis_izin
   var HITUNG = <%- JSON.stringify(typeof hitung !== 'undefined' ? hitung : {}) %>;
@@ -338,22 +340,22 @@
         warna: '#fc544b', 
         url: '/manajemen_perizinan/persetujuan_prinsip' 
       },
-      { 
-        kode: 'izin',        
-        label: 'Izin Terbit',           
-        nilai: jml('jaringan_utilitas', 'terbit'),  
-                icon: 'fas fa-award',          
-        warna: '#47c363', 
-        url: '/manajemen_perizinan' 
+      {
+        kode: 'izin',
+        label: 'Penerbitan Izin',
+        nilai: jml('jaringan_utilitas', 'penerbitan'),
+                icon: 'fas fa-award',
+        warna: '#47c363',
+        url: '/manajemen_perizinan'
       }
     ],
-    // Tahapan izin iklan & media informasi (reklame): tahap sama dengan jaringan utilitas
+    // Tahapan izin iklan & media informasi (reklame): sama dengan menu reklame, tanpa verifikasi provider
+    // (Permohonan Izin reklame = tabel verifikasi, sama dengan Digitasi Lokasi Izin jaringan utilitas)
     stat_reklame: [
-      { kode: 'akun',       label: 'Permohonan Masuk',     nilai: jml('reklame', 'masuk'), icon: 'fas fa-user-plus',      warna: '#6777ef', url: '/manajemen_reklame/permohonan' },
-      { kode: 'permohonan', label: 'Digitasi Lokasi Izin', nilai: jml('reklame', 'verifikasi'), icon: 'fas fa-file-import',    warna: '#3abaf4', url: '/manajemen_reklame/permohonan' },
+      { kode: 'permohonan', label: 'Permohonan Izin',      nilai: jml('reklame', 'verifikasi'), icon: 'fas fa-file-import',    warna: '#3abaf4', url: '/manajemen_reklame/permohonan' },
       { kode: 'peninjauan', label: 'Peninjauan Lapangan',  nilai: jml('reklame', 'peninjauan'), icon: 'fas fa-hard-hat',       warna: '#ffa426', url: '/manajemen_reklame/peninjauan_lapangan' },
       { kode: 'prinsip',    label: 'Persetujuan Prinsip',  nilai: jml('reklame', 'prinsip'), icon: 'fas fa-file-signature', warna: '#fc544b', url: '/manajemen_reklame/persetujuan_prinsip' },
-      { kode: 'izin',       label: 'Izin Terbit',          nilai: jml('reklame', 'terbit'), icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_reklame' }
+      { kode: 'izin',       label: 'Penerbitan Izin',      nilai: jml('reklame', 'penerbitan'), icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_reklame' }
     ],
     // Tahapan izin penggunaan bagian jalan (pembukaan jalan / akses): 3 tahap tanpa digitasi lokasi izin, diakhiri rekomendasi izin
     stat_pembukaan_jalan: [
@@ -361,13 +363,9 @@
       { kode: 'peninjauan',  label: 'Peninjauan Lapangan',  nilai: jml('pembukaan_jalan', 'peninjauan'), icon: 'fas fa-hard-hat',    warna: '#ffa426', url: '/manajemen_pembukaan_jalan/peninjauan_lapangan' },
       { kode: 'rekomendasi', label: 'Rekomendasi Izin',     nilai: jml('pembukaan_jalan', 'terbit'), icon: 'fas fa-award',       warna: '#47c363', url: '/manajemen_pembukaan_jalan' }
     ],
-    // Masa berlaku izin yang sudah terbit, per jenis izin. DATA DUMMY: endpoint menyusul dari tim backend.
-    // aktif = masih berlaku (termasuk yang akan segera berakhir); segera_berakhir = sisa <= 60 hari; kedaluwarsa = sudah lewat
-    masa_berlaku: {
-      // total_permohonan = seluruh permohonan izin yang masuk ke sistem (semua tahap & status, selain draft)
-      jaringan_utilitas: { total_permohonan: 186, aktif: 128, segera_berakhir: 9, kedaluwarsa: 6 },
-      reklame:           { total_permohonan: 112, aktif: 74,  segera_berakhir: 12, kedaluwarsa: 15 }
-    },
+    // Masa berlaku izin terbit dari server (route /backoffice, data menu Data Perizinan), per jenis izin.
+    // total = izin terbit; aktif = belum lewat tanggal berlaku (termasuk hampir habis); hampir_habis = berakhir < 1 bulan; habis = sudah lewat
+    masa_berlaku: <%- JSON.stringify(typeof masa !== 'undefined' && masa ? masa : {}) %>,
     // Infrastruktur terdaftar dari server (route /backoffice): provider, tiang (unit), kabel (meter)
     infra: <%- JSON.stringify(typeof infra !== 'undefined' && infra ? infra : {
       provider: { total: 0, aktif: 0, baru_bulan_ini: 0 },
@@ -402,9 +400,9 @@
     var MASA = [
       { kode: 'aktif',           label: 'Izin Aktif',           ket: 'Masih berlaku',                     icon: 'fas fa-check-circle',
         g1: '#47c363', g2: '#1fb5ad', sh: 'rgba(71,195,99,.35)' },
-      { kode: 'segera_berakhir', label: 'Akan Segera Berakhir', ket: 'Sisa masa berlaku \u2264 60 hari', icon: 'fas fa-hourglass-half',
+      { kode: 'hampir_habis',    label: 'Hampir Habis',         ket: 'Sisa masa berlaku kurang dari 1 bulan', icon: 'fas fa-hourglass-half',
         g1: '#ffc107', g2: '#ff9f43', sh: 'rgba(255,170,60,.35)' },
-      { kode: 'kedaluwarsa',     label: 'Masa Berlaku Habis',   ket: 'Sudah melewati masa berlaku',       icon: 'fas fa-calendar-times',
+      { kode: 'habis',           label: 'Masa Berlaku Habis',   ket: 'Sudah melewati masa berlaku',       icon: 'fas fa-calendar-times',
         g1: '#fc544b', g2: '#e83e8c', sh: 'rgba(252,84,75,.35)' }
     ];
     function kartuGradasi(m, i, url, nilai, sub) {
@@ -415,24 +413,21 @@
         (sub ? '<div class="sub">' + sub + '</div>' : '') +
         '</a>';
     }
-    // Rekap masa berlaku satu jenis izin: kartu total permohonan masuk + 3 kartu status masa berlaku.
-    // Total izin terbit juga ditulis di judul bagiannya.
-    function kartuMasa(target, j, urlTerbit, urlPermohonan) {
+    // Rekap masa berlaku satu jenis izin: kartu total izin terbit + 3 kartu status masa berlaku.
+    function kartuMasa(target, j, urlTerbit) {
       j = j || {};
-      var total = (j.aktif || 0) + (j.kedaluwarsa || 0); // segera_berakhir sudah termasuk aktif
-      var masuk = j.total_permohonan || 0;
-      $(target + '-total').text(fmt(total) + ' izin terbit');
-      var PERMOHONAN = { label: 'Total Izin', satuan: 'Izin', icon: 'fas fa-inbox',
-                         g1: '#4b5bdc', g2: '#6777ef', sh: 'rgba(103,119,239,.35)' };
+      $(target + '-total').text(fmt(j.total) + ' izin terbit');
+      var TOTAL = { label: 'Total Izin', satuan: 'izin', icon: 'fas fa-inbox',
+                    g1: '#4b5bdc', g2: '#6777ef', sh: 'rgba(103,119,239,.35)' };
       $(target).html(
-        kartuGradasi(PERMOHONAN, 0, urlPermohonan, masuk, '<span>Telah masuk ke sistem</span>') +
+        kartuGradasi(TOTAL, 0, urlTerbit, j.total || 0, '<span>Izin terbit (SK TTD)</span>') +
         MASA.map(function (m, i) {
           return kartuGradasi($.extend({ satuan: 'izin' }, m), i + 1, urlTerbit, j[m.kode] || 0, '<span>' + m.ket + '</span>');
         }).join(''));
     }
     var MB = DASHBOARD.masa_berlaku || {};
-    kartuMasa('#dash-masa-ju', MB.jaringan_utilitas, '/manajemen_perizinan/terbit', '/manajemen_perizinan');
-    kartuMasa('#dash-masa-reklame', MB.reklame, '/manajemen_reklame/terbit', '/manajemen_reklame');
+    kartuMasa('#dash-masa-ju', MB.jaringan_utilitas, '/manajemen_perizinan/terbit');
+    kartuMasa('#dash-masa-reklame', MB.reklame, '/manajemen_reklame/terbit');
 
     // ---------- infrastruktur ----------
     var I = DASHBOARD.infra;

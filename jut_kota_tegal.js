@@ -64,6 +64,7 @@ var dashboard_vendor = require('./isine/dashboard_vendor.js');
 var app = express();
 var connection = require('./database/index.js').connection;
 var sql_enak = require('./database/mysql_enak.js').connection;
+var tahapan_perizinan = require('./helpper/tahapan_perizinan.js');
 
 var router = express.Router();
 var dbgeo = require("dbgeo");
@@ -159,9 +160,15 @@ app.get('/backoffice', cek_login_all,async function (req, res) {
   }
   var hitung = {};
   var infra = null;
+  var masa = {};
   try { hitung = await hitungTahapPerizinan(); } catch (err) { console.log(err); }
   try { infra = await hitungInfrastruktur(); } catch (err) { console.log(err); }
-  res.render('content-backoffice/index',{user:req.user[0], hitung: hitung, infra: infra});
+  // Masa berlaku izin terbit (data Data Perizinan): total, aktif, hampir habis (< 1 bulan), habis
+  try {
+    masa.jaringan_utilitas = await tahapan_perizinan.rekapMasaBerlaku('jaringan_utilitas');
+    masa.reklame = await tahapan_perizinan.rekapMasaBerlaku('reklame');
+  } catch (err) { console.log(err); }
+  res.render('content-backoffice/index',{user:req.user[0], hitung: hitung, infra: infra, masa: masa});
 });
 
 // Ringkasan infrastruktur jaringan utilitas untuk kartu dashboard.
@@ -218,7 +225,9 @@ async function hitungTahapPerizinan() {
            SUM(tahap = 'verifikasi' AND status IN ('diajukan', 'revisi'))                          AS verifikasi,
            SUM(tahap = 'peninjauan_lapangan' AND status = 'diajukan')                              AS peninjauan,
            SUM(tahap IN ('persetujuan_prinsip', 'verifikasi_persyaratan') AND status = 'diajukan') AS prinsip,
-           SUM(status = 'disetujui')                                                               AS terbit
+           SUM(status = 'disetujui')                                                               AS terbit,
+           -- Halaman Penerbitan Izin (<base>/list tanpa filter status) menampilkan semua permohonan selain draft
+           SUM(status <> 'draft')                                                                  AS penerbitan
       FROM permohonan
      WHERE deletedAt IS NULL
      GROUP BY jenis_izin`);
