@@ -59,22 +59,70 @@ router.get('/', cek_admin, function (req, res) {
   res.render('content-backoffice/manajemen_perizinan/list', { user: getUser(req) });
 });
 
-// Data perizinan yang sudah terbit (status disetujui). View masih memakai data dummy;
-// endpoint data menyusul dari tim backend.
+// Data perizinan yang sudah terbit: permohonan disetujui dan file SK bertanda tangan sudah diupload.
+// Tiap menu (utilitas, reklame, pembukaan jalan) hanya menampilkan jenis_izin-nya sendiri.
+function sudahTerbit(p) {
+  return !!(p && p.status === 'disetujui' && p.file_sk);
+}
+
 router.get('/terbit', cek_admin, function (req, res) {
   res.render('content-backoffice/manajemen_perizinan/perizinan/list', { user: getUser(req) });
 });
 
-// Detail perizinan terbit. View masih memakai data dummy (tidak membaca permohonan dari database);
-// yang dikirim hanya konfigurasi statis jenis izin.
-router.get('/terbit/detail/:id', cek_admin, function (req, res) {
+router.get('/terbit/detail/:id', cek_admin, async function (req, res) {
+  var p = await ambil(req.params.id);
+  if (!sudahTerbit(p)) return res.redirect(BASE + '/terbit');
   res.render('content-backoffice/manajemen_perizinan/perizinan/detail', {
     user: getUser(req),
-    permohonan_id: Number(req.params.id) || 0,
+    permohonan_id: p.permohonan_id,
     komponen: KOMPONEN,
     kode_wilayah: helper.KODE_WILAYAH,
     jenis_dokumen: helper.jenisDokumen(JENIS.kode)
   });
+});
+
+router.post('/terbit/list', cek_admin, async function (req, res) {
+  try {
+    var [data] = await sql_enak.raw(
+      `SELECT x.permohonan_id, IFNULL(NULLIF(x.nama_pemohon, ''), IFNULL(x.nama_vendor, x.username_vendor)) AS pemohon,
+              x.provider, x.jml_ruas AS ruas, x.jml_tiang AS tiang, x.jml_kabel AS kabel, x.jml_titik AS titik, x.retribusi,
+              x.no_sk, IFNULL(x.tanggal_sk, DATE(pk.uploadSkAt)) AS tanggal_terbit, ps.tanggal_perjanjian,
+              ${tahapan.JAMINAN.map(function (j) {
+                return `pp.${j.kode}_tgl_awal, pp.${j.kode}_tgl_akhir`;
+              }).join(', ')}
+         FROM (${helper.SQL_REKAP} AND p.jenis_izin = ? AND p.status = 'disetujui') x
+         JOIN permohonan pk ON pk.permohonan_id = x.permohonan_id AND pk.file_sk IS NOT NULL
+         LEFT JOIN permohonan_persetujuan_prinsip pp ON pp.permohonan_id = x.permohonan_id
+         LEFT JOIN permohonan_perjanjian_sewa ps ON ps.permohonan_id = x.permohonan_id
+        ORDER BY pk.uploadSkAt DESC, x.permohonan_id DESC`, [JENIS.kode]);
+    data.forEach(function (d) {
+      // Sama dengan poin 4 cetak SK (cetak_sk.ejs: tglBerakhirIzin): tanggal perjanjian sewa + 5 tahun, tanggal yang sama
+      var tp = d.tanggal_perjanjian ? new Date(d.tanggal_perjanjian) : null;
+      d.berlaku_sampai = tp ? new Date(tp.getFullYear() + 5, tp.getMonth(), tp.getDate()) : null;
+      delete d.tanggal_perjanjian;
+      d.jaminan = {};
+      tahapan.JAMINAN.forEach(function (j) {
+        d.jaminan[j.kode] = { awal: d[j.kode + '_tgl_awal'], akhir: d[j.kode + '_tgl_akhir'] };
+        delete d[j.kode + '_tgl_awal'];
+        delete d[j.kode + '_tgl_akhir'];
+      });
+    });
+    res.json({ status: 200, message: 'sukses', data: data });
+  } catch (err) { gagal(res, err); }
+});
+
+// Data lengkap satu izin terbit untuk halaman detail (sama dengan /data/:id + tahapan sebelumnya)
+router.get('/terbit/data/:id', cek_admin, async function (req, res) {
+  try {
+    var p = await ambil(req.params.id);
+    if (!sudahTerbit(p)) return gagal(res, 'Perizinan tidak ditemukan', 404);
+    var detail = await helper.getDetail(p);
+    detail.digitasi = await helper.getDigitasi(p.permohonan_id);
+    detail.perjanjian_sewa = await tahapan.getPerjanjianSewa(p.permohonan_id);
+    detail.peninjauan = await tahapan.getPeninjauan(p.permohonan_id);
+    detail.persetujuan = await tahapan.getPersetujuan(p.permohonan_id);
+    res.json({ status: 200, message: 'sukses', data: detail });
+  } catch (err) { gagal(res, err); }
 });
 
 // Admin mengisi permohonan atas nama vendor (?id_user=): buat draft lalu ke halaman edit.

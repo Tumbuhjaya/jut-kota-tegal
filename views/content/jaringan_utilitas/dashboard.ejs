@@ -695,8 +695,9 @@
                     if (r.status === 'diajukan' && r.tahap === 'verifikasi_persyaratan') {
                         html += '<a href="' + rooturl + '<%= base %>/persyaratan/' + r.permohonan_id + '" class="btn btn-primary" title="Lengkapi Persyaratan Persetujuan Prinsip"><i class="fas fa-file-upload"></i></a>';
                     }
-                    if (r.status === 'disetujui') {
-                        html += '<a href="' + rooturl + '<%= base %>/cetak_sk/' + r.permohonan_id + '" target="_blank" class="btn btn-success btn-sm" title="Cetak SK"><i class="fas fa-print"></i></a>';
+                    // SK yang sudah ditandatangani (diupload admin), bukan draft cetak
+                    if (r.status === 'disetujui' && Number(r.ada_file_sk)) {
+                        html += '<a href="' + rooturl + '<%= base %>/cetak_sk/' + r.permohonan_id + '" target="_blank" class="btn btn-success btn-sm" title="Lihat SK"><i class="fas fa-file-signature"></i></a>';
                     }
                     return html + '</div>';
                 } },

@@ -39,16 +39,14 @@ router.use(function timeLog(req, res, next) {
 });
 // Validasi tambahan sesuai role. Mengembalikan pesan error, atau null jika lolos.
 // Halaman login depan (/) hanya untuk perusahaan & vendor; admin login lewat /autentifikasi.
-// Vendor (is_admin = 3) login lewat tab Vendor; tidak lagi terikat ke perusahaan.
+// Tab Perusahaan/Vendor di /login_user sudah disembunyikan, jadi keduanya login lewat form yang sama
+// (login_sebagai terisi) dan diarahkan sesuai role setelah login.
 async function cekRoleLogin(req, user) {
   const isVendor = Number(user.is_admin) === 3;
-  const loginVendor = req.body.login_sebagai === 'vendor';
+  const loginDepan = !!req.body.login_sebagai;
 
-  if (req.body.login_sebagai === 'perusahaan' && Number(user.is_admin) !== 2) {
-    return isVendor ? 'Akun vendor harus login melalui tab Vendor' : 'Akun ini bukan akun perusahaan';
-  }
-  if (loginVendor && !isVendor) return 'Akun ini bukan akun vendor';
-  if (!loginVendor && isVendor) return 'Akun vendor harus login melalui tab Vendor';
+  if (loginDepan && Number(user.is_admin) !== 2 && !isVendor) return 'Akun ini bukan akun perusahaan / vendor';
+  if (!loginDepan && isVendor) return 'Akun vendor harus login melalui halaman Login User';
   // Akun hasil daftar mandiri wajib diverifikasi admin sebelum bisa dipakai
   if (user.status_verifikasi === 'menunggu') return 'Akun Anda belum diverifikasi oleh administrator';
   if (user.status_verifikasi === 'ditolak') return 'Pendaftaran akun ditolak' + (user.keterangan_verifikasi ? ': ' + user.keterangan_verifikasi : '');
@@ -98,7 +96,7 @@ if (req.body.target =='penghuni') {
   let c = 0
   let d = 0
   for (let i = 0; i < password.length; i++) {
-      if ( password.charCodeAt(i) >=49 &&password.charCodeAt(i) <=57 ) {
+      if ( password.charCodeAt(i) >=48 &&password.charCodeAt(i) <=57 ) {
       a+=1
       }else if ( password.charCodeAt(i) >=65 &&password.charCodeAt(i) <=90 ) {
       b+=1
@@ -194,11 +192,13 @@ var menuju = "/backoffice";
   res.render('login', { pesan: pesan, tujuan : menuju , captcha});
 
 });
+// Gagal login kembali ke form asalnya agar pesan error (flash) tampil; halaman / tidak menampilkannya
+function kembaliKeForm(req, res, next) {
+  var form = req.body.login_sebagai ? '/login_user' : '/autentifikasi';
+  passport.authenticate('local', { failureRedirect: rooturl + form, failureFlash: true })(req, res, next);
+}
 // define the home page route
-router.post('/login',
-  passport.authenticate('local', { 
-                                   failureRedirect: rooturl+'/',
-                                   failureFlash: true }), function(req, res) {
+router.post('/login', kembaliKeForm, function(req, res) {
     // akun perusahaan langsung ke dashboard perusahaan
     if (Number(req.user[0].is_admin) === 2) {
       return res.redirect(rooturl+'/dashboard_perusahaan')

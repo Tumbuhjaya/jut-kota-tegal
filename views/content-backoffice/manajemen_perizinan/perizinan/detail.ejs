@@ -1,5 +1,5 @@
 <%
-  /* Tampilan sama dengan detail penerbitan izin (../detail.ejs); isi masih DATA DUMMY */
+  /* Tampilan sama dengan detail penerbitan izin (../detail.ejs); data dari <base>/terbit/data/:id */
   /* Judul & keterangan peta per jenis izin (warna = warna penanda di peta, lihat petaDigitasi) */
   var LAYER_PETA = (jenis_izin.digitasi || ['tiang', 'kabel']).map(function (kode) {
     return {
@@ -46,7 +46,7 @@
                                     <div class="w-100-flex" style="justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 10px;margin: 4px 0 16px;">
                                         <div class="sec-title mb-0" style="flex: 1;"><h3><i class="fas fa-file-contract text-warning" style="font-size: 24px;"></i>&nbsp; Riwayat Permohonan</h3><span class="line"></span></div>
                                         <div>
-                                            <a href="#" id="btn_cetak" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-print"></i> Cetak SK</a>
+                                            <a href="#" id="btn_cetak" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-file-signature"></i> Lihat SK TTD</a>
                                         </div>
                                     </div>
                                 </div>
@@ -274,82 +274,6 @@
     var JENIS_DOKUMEN = <%- JSON.stringify(jenis_dokumen) %>;
     var SYARAT = <%- JSON.stringify(SYARAT) %>;
 
-    // =====================================================================
-    // DATA DUMMY: hanya untuk tampilan. Bentuknya mengikuti respon GET <base>/data/:id
-    // (+ peninjauan & persetujuan dari endpoint tahapan) supaya nanti cukup mengganti
-    // fungsi muat() dengan $.get ke endpoint backend.
-    // =====================================================================
-    var TARIF_DUMMY = { t_k30cm: 150000, t_l30cm: 200000, jr_btk15cm: 4000, jr_btl15cm: 6000, jr_atk15cm: 5000, jr_atl15cm: 7500,
-                        jl_pribadi: 2500, usaha_kcl: 5000, usaha_mngh: 7500, usaha_bsr: 10000 };
-    // isi = jumlah per kode komponen; jenis lain diabaikan karena komponennya tidak ada
-    var RUAS_DUMMY = [
-      { id: 1, ruas_id: 101, no: '012', label_ruas: 'Jl. Jenderal Ahmad Yani', panjang: 2.35, titik: 2,
-        isi: { t_k30cm: 24, jr_atk15cm: 820, jl_pribadi: 18 },
-        garis: [[-6.8668, 109.1290], [-6.8672, 109.1340], [-6.8676, 109.1395]] },
-      { id: 2, ruas_id: 102, no: '027', label_ruas: 'Jl. Kolonel Sugiono', panjang: 1.10, titik: 1,
-        isi: { t_k30cm: 18, jr_atk15cm: 430, usaha_kcl: 24 },
-        garis: [[-6.8640, 109.1420], [-6.8690, 109.1428], [-6.8735, 109.1433]] }
-    ];
-
-    function dataDummy() {
-      var ruas = RUAS_DUMMY.map(function (d) {
-        var r = { permohonan_ruas_id: d.id, ruas_id: d.ruas_id, no: d.no, label_ruas: d.label_ruas, luar_ruas: 0,
-                  panjang: d.panjang, jumlah_titik: d.titik, retribusi_total: 0 };
-        KOMPONEN.forEach(function (k) {
-          var jml = d.isi[k.kode] || 0, tarif = TARIF_DUMMY[k.kode] || 0;
-          r[k.jumlah] = jml; r[k.tarif] = tarif; r['retribusi_' + k.kode] = jml * tarif;
-          r.retribusi_total += jml * tarif;
-        });
-        return r;
-      });
-
-      // Digitasi dummy di sepanjang garis ruas
-      var digitasi = { tiang: [], kabel: [], titik: [], akses: [] };
-      RUAS_DUMMY.forEach(function (d) {
-        var lonlat = d.garis.map(function (p) { return [p[1], p[0]]; });
-        if (JENIS === 'jaringan_utilitas') {
-          lonlat.forEach(function (c) {
-            digitasi.tiang.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, jumlah: Math.round(d.isi.t_k30cm / lonlat.length), keterangan: '-', geojson: { coordinates: c } });
-          });
-          digitasi.kabel.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, panjang: d.isi.jr_atk15cm, jumlah: 1, keterangan: '-', geojson: { coordinates: lonlat } });
-        } else if (JENIS === 'reklame') {
-          lonlat.slice(0, d.titik).forEach(function (c) {
-            digitasi.titik.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, jumlah: 1, keterangan: 'Papan reklame', geojson: { coordinates: c } });
-          });
-        } else {
-          var kat = KOMPONEN.filter(function (k) { return d.isi[k.kode]; })[0];
-          digitasi.akses.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, kategori: kat ? kat.kode : '', luas: kat ? d.isi[kat.kode] : 0, keterangan: '-', geojson: { coordinates: lonlat[1] } });
-        }
-      });
-
-      // Semua dokumen persyaratan dianggap sudah diupload, kecuali surat kuasa (opsional)
-      var dokumen = Object.keys(JENIS_DOKUMEN).filter(function (k) { return k !== 'surat_kuasa'; }).map(function (k, i) {
-        return { permohonan_dokumen_id: i + 1, jenis_dokumen: k, label: JENIS_DOKUMEN[k] };
-      });
-
-      return {
-        permohonan: {
-          status: 'disetujui', diajukanAt: '2025-12-01T09:15:00',
-          nama_pemohon: 'Budi Santoso', jabatan_pemohon: 'Direktur Utama', telp_pemohon: '081234567890', email_pemohon: 'budi.santoso@contoh.co.id',
-          provider: PAKAI_PROVIDER ? 'PT Telkom Indonesia' : null,
-          perusahaan: PAKAI_PROVIDER ? { nama_perusahaan: 'PT Telkom Indonesia (Persero) Tbk', nama_direktur: 'Budi Santoso', alamat: 'Jl. Pemuda No. 25, Kota Tegal', no_telepon: '(0283) 351234', email: 'tegal@contoh.co.id' } : null,
-          no_sk: '600/001/IZN/2026', tanggal_sk: '2026-01-15', file_sk: 'ada'
-        },
-        peninjauan: { no_ba: '600/045/BA/2025', tanggal_ba: '2025-12-10', file_ba: 'ada' },
-        persetujuan: { no_pp: '600/052/PP/2025', tanggal_pp: '2025-12-20', file_ttd: 'ada' },
-        perjanjian_sewa: JENIS === 'pembukaan_jalan' ? null : { no_perjanjian: '600/008/PKS/2026', tanggal_perjanjian: '2026-01-08', file_ttd: 'ada' },
-        dokumen: dokumen,
-        ruas: ruas,
-        digitasi: digitasi,
-        garis_ruas: RUAS_DUMMY.map(function (d) { return { nm_ruas: d.label_ruas, garis: d.garis }; })
-      };
-    }
-
-    function belumTersedia() {
-      swal('Informasi', 'File belum tersedia (masih data dummy).', 'info');
-      return false;
-    }
-
     function rupiah(n) {
       return 'Rp ' + Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + ',-';
     }
@@ -370,8 +294,8 @@
     function noTgl(no, t) {
       return (no || '-') + (t ? ' (' + tgl(t) + ')' : '');
     }
-    function badgeFile(teks, warna) {
-      return ' <a href="javascript:void(0)" onclick="return belumTersedia()" class="badge badge-' + (warna || 'secondary') + '">' + teks + '</a>';
+    function badgeFile(teks, url, warna) {
+      return ' <a href="' + rooturl + '<%= base %>' + url + '" target="_blank" class="badge badge-' + (warna || 'secondary') + '">' + teks + '</a>';
     }
 
     // ---------------- peta ----------------
@@ -413,12 +337,19 @@
       });
     }
 
-    // Garis ruas jalan dummy (di halaman asli diambil dari topojson /peta/sk_jalan)
-    function petaRuas(garisRuas) {
-      garisRuas.forEach(function (g) {
-        L.polyline(g.garis, { color: '#f7ca18', weight: 7, opacity: 0.9 }).bindTooltip(g.nm_ruas).addTo(ruasLayer);
+    // Garis ruas jalan dari master_retribusi (topojson /peta/sk_jalan)
+    function petaRuas(ruasIds) {
+      if (!ruasIds.length) return $.Deferred().resolve();
+      return $.getJSON(rooturl + '/peta/sk_jalan').then(function (topo) {
+        Object.keys(topo.objects).forEach(function (k) {
+          L.geoJSON(topojson.feature(topo, topo.objects[k]), {
+            filter: function (f) { return ruasIds.indexOf(Number(f.properties.id)) !== -1; },
+            style: { color: '#f7ca18', weight: 7, opacity: 0.9 },
+            onEachFeature: function (f, layer) { layer.bindTooltip(f.properties.nm_ruas || ''); }
+          }).eachLayer(function (l) { ruasLayer.addLayer(l); });
+        });
+        ruasLayer.bringToBack();
       });
-      ruasLayer.bringToBack();
     }
 
     function zoomRuas(id) {
@@ -461,7 +392,7 @@
             return '<tr><td class="text-center">' + (i + 1) + '</td>' +
               '<td>' + esc(JENIS_DOKUMEN[k]) + '</td>' +
               '<td class="text-center align-middle">' + (perJenis[k]
-                ? '<a href="javascript:void(0)" onclick="return belumTersedia()" class="btn btn-outline-dark btn-sm">-- Lihat File --</a>'
+                ? '<a href="' + rooturl + '<%= base %>/dokumen/' + perJenis[k].permohonan_dokumen_id + '" target="_blank" class="btn btn-outline-dark btn-sm">-- Lihat File --</a>'
                 : '<span class="text-muted"><i>Belum diupload</i></span>') + '</td></tr>';
           }).join('');
       }).join('');
@@ -470,14 +401,14 @@
       // ---- Riwayat permohonan ----
       $('#d_diajukan').text(tgl(p.diajukanAt, true));
       var pl = data.peninjauan;
-      $('#d_peninjauan').html(pl ? esc(noTgl(pl.no_ba, pl.tanggal_ba)) + (pl.file_ba ? badgeFile('BA TTD') : '') : '-');
+      $('#d_peninjauan').html(pl ? esc(noTgl(pl.no_ba, pl.tanggal_ba)) + (pl.file_ba ? badgeFile('BA TTD', '/peninjauan_lapangan/file/' + ID_PERMOHONAN) : '') : '-');
       var pp = data.persetujuan;
-      $('#d_pp').html(pp ? esc(noTgl(pp.no_pp, pp.tanggal_pp)) + (pp.file_ttd ? badgeFile('TTD') : '') : '-');
+      $('#d_pp').html(pp ? esc(noTgl(pp.no_pp, pp.tanggal_pp)) + (pp.file_ttd ? badgeFile('TTD', '/persetujuan_prinsip/file/' + ID_PERMOHONAN) : '') : '-');
       var sewa = data.perjanjian_sewa;
-      $('#d_sewa').html(sewa ? esc(noTgl(sewa.no_perjanjian, sewa.tanggal_perjanjian)) + badgeFile('Draft', 'success') + (sewa.file_ttd ? badgeFile('TTD') : '') : '-');
-      $('#d_sk').html(p.no_sk ? esc(noTgl(p.no_sk, p.tanggal_sk)) + (p.file_sk ? badgeFile('SK TTD') : '') : '-');
+      $('#d_sewa').html(sewa ? esc(noTgl(sewa.no_perjanjian, sewa.tanggal_perjanjian)) + badgeFile('Draft', '/perjanjian_sewa/cetak/' + ID_PERMOHONAN, 'success') + (sewa.file_ttd ? badgeFile('TTD', '/perjanjian_sewa/file/' + ID_PERMOHONAN) : '') : '-');
+      $('#d_sk').html(p.no_sk ? esc(noTgl(p.no_sk, p.tanggal_sk)) + (p.file_sk ? badgeFile('SK TTD', '/izin/file/' + ID_PERMOHONAN) : '') : '-');
 
-      $('#btn_cetak').attr('href', 'javascript:void(0)').attr('target', null).attr('onclick', 'return belumTersedia()').toggle(p.status === 'disetujui');
+      $('#btn_cetak').attr('href', rooturl + '<%= base %>/izin/file/' + ID_PERMOHONAN).toggle(!!p.file_sk);
 
       // ---- Tabel ruas & retribusi ----
       var t = { total: 0 };
@@ -514,14 +445,16 @@
           : '<th class="text-center">' + angka(data.ruas.reduce(function (a, r) { return a + Number(r.jumlah_titik || 0); }, 0)) + '</th>') + '</tr>');
     }
 
-    // Nanti diganti: $.get(rooturl + '<base>/data/' + ID_PERMOHONAN).done(function (res) { ... res.data ... })
     function muat() {
-      var data = dataDummy();
-      tampil(data);
-      ruasLayer.clearLayers(); digitasiLayer.clearLayers(); layerPerRuas = {};
-      petaDigitasi(data.digitasi);
-      petaRuas(data.garis_ruas);
-      zoomSemua();
+      return $.get(rooturl + '<%= base %>/terbit/data/' + ID_PERMOHONAN).done(function (res) {
+        tampil(res.data);
+        ruasLayer.clearLayers(); digitasiLayer.clearLayers(); layerPerRuas = {};
+        petaDigitasi(res.data.digitasi);
+        var ruasIds = res.data.ruas.filter(function (r) { return r.ruas_id && !Number(r.luar_ruas); }).map(function (r) { return Number(r.ruas_id); });
+        petaRuas(ruasIds).always(zoomSemua);
+      }).fail(function () {
+        swal('Gagal', 'Gagal memuat data perizinan', 'error');
+      });
     }
 
     muat();

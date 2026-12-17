@@ -1,10 +1,10 @@
 <% include ../../../template-backoffice/header.ejs %>
 <% var JU = jenis_izin.kode === 'jaringan_utilitas'; %>
-<% /* Urutan & label kolom jaminan; kode = nama field di data (r.jaminan[kode].awal / .akhir) */ %>
+<% /* Urutan & label kolom jaminan; kode = kolom jaminan persetujuan prinsip (r.jaminan[kode].awal / .akhir) */ %>
 <% var JAMINAN = [
-  { kode: 'pemeliharaan', label: 'Jaminan Pemeliharaan' },
-  { kode: 'pelaksanaan', label: 'Jaminan Pelaksanaan' },
-  { kode: 'asuransi', label: 'Polis Asuransi' }
+  { kode: 'jaminan_pemeliharaan', label: 'Jaminan Pemeliharaan' },
+  { kode: 'jaminan_pelaksanaan', label: 'Jaminan Pelaksanaan' },
+  { kode: 'asuransi_pihak_ketiga', label: 'Polis Asuransi' }
 ]; %>
   <!-- Main Content -->
   <div class="main-content">
@@ -79,49 +79,8 @@
   var PAKAI_RETRIBUSI = <%= jenis_izin.pakai_retribusi ? 'true' : 'false' %>;
   var JAMINAN = <%- JSON.stringify(JAMINAN.map(function (j) { return j.kode; })) %>;
 
-  // DATA DUMMY: hanya untuk tampilan. Ganti dengan data dari endpoint backend
-  // (permohonan berstatus 'disetujui') setelah endpoint-nya tersedia.
-  // Email pengingat dikirim mulai 60 hari (2 bulan) sebelum masa berlaku izin / jaminan berakhir
-  var BATAS_PENGINGAT = 60;
-
-  var DUMMY = JU ? [
-    { tanggal_terbit: '2026-01-15', pemohon: 'Budi Santoso', provider: 'PT Telkom Indonesia', ruas: 3, tiang: 42, kabel: 1250.5, retribusi: 18750000, berlaku_sampai: '2031-01-15' },
-    { tanggal_terbit: '2026-03-02', pemohon: 'Siti Rahmawati', provider: 'PT Indosat Tbk', ruas: 1, tiang: 12, kabel: 380, retribusi: 5700000, berlaku_sampai: '2031-03-02' },
-    { tanggal_terbit: '2026-05-20', pemohon: 'Andi Wijaya', provider: 'PT XL Axiata Tbk', ruas: 5, tiang: 76, kabel: 2410.75, retribusi: 36150000, berlaku_sampai: '2031-05-20' },
-    { tanggal_terbit: '2026-08-11', pemohon: 'Dewi Lestari', provider: 'PT Biznet Networks', ruas: 2, tiang: 25, kabel: 820, retribusi: 12300000, berlaku_sampai: '2031-08-11' },
-    // Contoh izin yang masa berlakunya sudah habis
-    { tanggal_terbit: '2021-06-10', pemohon: 'Hendra Gunawan', provider: 'PT Smartfren Telecom Tbk', ruas: 2, tiang: 30, kabel: 960, retribusi: 14400000, berlaku_sampai: '2026-06-10' }
-  ] : [
-    { tanggal_terbit: '2026-02-10', pemohon: 'CV Media Kreasi', ruas: 1, titik: 2, retribusi: 4500000, berlaku_sampai: '2027-02-10' },
-    { tanggal_terbit: '2026-04-18', pemohon: 'PT Cahaya Advertising', ruas: 2, titik: 4, retribusi: 9000000, berlaku_sampai: '2027-04-18' },
-    { tanggal_terbit: '2026-07-07', pemohon: 'Toko Sumber Rejeki', ruas: 1, titik: 1, retribusi: 2250000, berlaku_sampai: '2027-07-07' },
-    // Contoh izin yang masa berlakunya sudah habis
-    { tanggal_terbit: '2025-09-01', pemohon: 'CV Sinar Promosi', ruas: 1, titik: 3, retribusi: 6750000, berlaku_sampai: '2026-09-01', tanpa_pengingat: true }
-  ];
-
-  // Dummy jaminan: pelaksanaan & asuransi 1 tahun sejak terbit, pemeliharaan 1 tahun setelahnya
-  function tambahTahun(s, n) { var d = new Date(s); d.setFullYear(d.getFullYear() + n); return d.toISOString().slice(0, 10); }
-  DUMMY.forEach(function (r, i) {
-    r.id = i + 1; // dummy permohonan_id untuk tautan detail
-    r.jaminan = {
-      pelaksanaan:  { awal: r.tanggal_terbit, akhir: tambahTahun(r.tanggal_terbit, 1) },
-      pemeliharaan: { awal: tambahTahun(r.tanggal_terbit, 1), akhir: tambahTahun(r.tanggal_terbit, 2) },
-      asuransi:     { awal: r.tanggal_terbit, akhir: tambahTahun(r.tanggal_terbit, 1) }
-    };
-    // Dummy email pengingat: { jumlah, terakhir } atau null bila belum pernah terkirim
-    r.pengingat = r.tanpa_pengingat ? null : pengingatDummy(r.berlaku_sampai);
-    JAMINAN.forEach(function (kode) { r.jaminan[kode].pengingat = pengingatDummy(r.jaminan[kode].akhir); });
-  });
-
-  // Simulasi email otomatis: dikirim mulai BATAS_PENGINGAT hari sebelum tanggal akhir, lalu tiap 30 hari,
-  // berhenti di tanggal akhir
-  function pengingatDummy(akhir) {
-    var mulai = new Date(akhir); mulai.setDate(mulai.getDate() - BATAS_PENGINGAT);
-    var jumlah = 0, terakhir = null, kirim = new Date(mulai);
-    var sampai = new Date(Math.min(new Date(), new Date(akhir)));
-    while (kirim <= sampai) { jumlah++; terakhir = new Date(kirim); kirim.setDate(kirim.getDate() + 30); }
-    return jumlah ? { jumlah: jumlah, terakhir: terakhir.toISOString().slice(0, 10) } : null;
-  }
+  // Data dari <base>/terbit/list: hanya permohonan disetujui yang file SK TTD-nya sudah diupload,
+  // sesuai jenis izin menu ini. Berlaku sampai = poin 4 cetak SK (tanggal perjanjian sewa + 5 tahun).
 
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -152,19 +111,6 @@
     else { teks = 'Sisa ' + angka(sisa) + ' hari'; warna = sisa <= 30 ? 'warning' : 'success'; }
     return '<br/><span class="badge badge-' + warna + ' mt-1">' + teks + '</span>';
   }
-  // Info email pengingat ke pemohon; pg = { jumlah, terakhir } atau null.
-  // Belum terkirim hanya diberi tanda bila sudah masuk masa pengingat (<= BATAS_PENGINGAT hari)
-  function infoPengingat(akhir, pg) {
-    if (pg && pg.jumlah > 0) {
-      return '<small class="d-block mt-1 text-muted"><i class="fas fa-envelope"></i> Pengingat terkirim ' + pg.jumlah + 'x' +
-        '<br/>terakhir ' + tanggal(pg.terakhir) + '</small>';
-    }
-    if (akhir && hitungSisa(akhir) <= BATAS_PENGINGAT) {
-      return '<small class="d-block mt-1 text-danger"><i class="fas fa-envelope"></i> Pengingat belum terkirim</small>';
-    }
-    return '';
-  }
-
   function barisData(r) {
     var kolom = [
       '',
@@ -181,22 +127,23 @@
     kolom.push(
       // Tanggal terbit & masa berlaku dalam satu sel
       '<small class="text-muted">Diterbitkan</small><br/>' + tanggal(r.tanggal_terbit) +
-      '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(r.berlaku_sampai) + sisaHari(r.berlaku_sampai) +
-      infoPengingat(r.berlaku_sampai, r.pengingat)
+      '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(r.berlaku_sampai) + sisaHari(r.berlaku_sampai)
     );
     JAMINAN.forEach(function (kode) {
       var j = (r.jaminan && r.jaminan[kode]) || {};
       // Tanggal awal & akhir jaminan dalam satu sel
       kolom.push('<small class="text-muted">Diterbitkan</small><br/>' + tanggal(j.awal) +
-        '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(j.akhir) + sisaHari(j.akhir) +
-        infoPengingat(j.akhir, j.pengingat));
+        '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(j.akhir) + sisaHari(j.akhir));
     });
     kolom.push(
-      // Lewat dari tanggal "berlaku sampai dengan" = izin kedaluwarsa
-      r.berlaku_sampai && hitungSisa(r.berlaku_sampai) < 0
-        ? '<span class="badge badge-danger">Masa berlaku izin<br/>telah habis</span>'
-        : '<span class="badge badge-success">Aktif</span>',
-      '<a href="<%= base %>/terbit/detail/' + r.id + '" class="btn btn-sm btn-info" title="Lihat Detail"><i class="fas fa-eye"></i></a>'
+      // Aktif sampai dengan tanggal "berlaku sampai dengan" (hari itu masih aktif); lewat = tidak aktif.
+      // Tanpa tanggal berlaku (mis. belum ada perjanjian sewa) status tidak bisa ditentukan
+      !r.berlaku_sampai
+        ? '-'
+        : hitungSisa(r.berlaku_sampai) < 0
+          ? '<span class="badge badge-danger">Tidak Aktif</span><br/><small class="text-muted">Masa berlaku izin<br/>telah habis</small>'
+          : '<span class="badge badge-success">Aktif</span>',
+      '<a href="<%= base %>/terbit/detail/' + r.permohonan_id + '" class="btn btn-sm btn-info" title="Lihat Detail"><i class="fas fa-eye"></i></a>'
     );
     return kolom;
   }
@@ -220,13 +167,19 @@
           "sLast":     "Terakhir"
         }
       },
-      "data": DUMMY.map(barisData),
+      "data": [],
       "ordering": false,
       "columnDefs": [
         { "targets": "_all", "className": "align-middle" },
         // Sel izin (1) + sel jaminan (3) berada tepat sebelum Status & Option
         { "targets": [0, -6, -5, -4, -3], "className": "text-center align-middle" }
       ]
+    });
+
+    $.post(rooturl + '<%= base %>/terbit/list').done(function (res) {
+      data_table.rows.add((res.data || []).map(barisData)).draw();
+    }).fail(function () {
+      swal('Gagal', 'Gagal memuat data perizinan', 'error');
     });
 
     // Nomor urut mengikuti halaman & pencarian

@@ -292,11 +292,13 @@ JENIS.digitasi.forEach(function (jenis) {
   router.get(JU + '/ruas_jalan/' + jenis + '/:id_permohonan/:id_ruas', cek_pemohon, viewDigitasi(jenis));
 });
 
-// Cetak SK: hanya permohonan yang sudah disetujui
+// SK untuk pemohon: file SK bertanda tangan yang diupload admin (bukan draft cetak)
 router.get(JU + '/cetak_sk/:id_permohonan', cek_pemohon, async function (req, res) {
-  var p = await helper.getPermohonan(req.params.id_permohonan, idPemilik(req), JENIS.kode);
-  if (!p || p.status !== 'disetujui') return res.status(404).send('SK belum tersedia');
-  res.render('content-backoffice/manajemen_perizinan/cetak_sk', await helper.getDataSk(p));
+  try {
+    var p = await helper.getPermohonan(req.params.id_permohonan, idPemilik(req), JENIS.kode);
+    if (!p || p.status !== 'disetujui' || !p.file_sk) return res.status(404).send('SK belum tersedia');
+    tahapan.kirimFile(res, p.file_sk, p.nama_asli_sk, true);
+  } catch (err) { gagal(res, err); }
 });
 
 // ---------------- Kelengkapan persyaratan persetujuan prinsip ----------------
