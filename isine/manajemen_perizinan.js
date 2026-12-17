@@ -6,6 +6,7 @@ var sql_enak = require('../database/mysql_enak.js').connection;
 var helper = require('../helpper/permohonan.js');
 var tahapan = require('../helpper/tahapan_perizinan.js');
 var pengingat = require('../helpper/pengingat_pp.js');
+var pengingatIzin = require('../helpper/pengingat_izin.js');
 
 function getUser(req) {
   return (req.user && req.user[0]) ? req.user[0] : null;
@@ -83,7 +84,8 @@ router.get('/terbit/detail/:id', cek_admin, async function (req, res) {
 
 router.post('/terbit/list', cek_admin, async function (req, res) {
   try {
-    res.json({ status: 200, message: 'sukses', data: await tahapan.listTerbit(JENIS.kode) });
+    // Catatan email pengingat masa berlaku izin & jaminan (helpper/pengingat_izin.js)
+    res.json({ status: 200, message: 'sukses', data: await pengingatIzin.lampirkanPengingat(await tahapan.listTerbit(JENIS.kode)) });
   } catch (err) { gagal(res, err); }
 });
 

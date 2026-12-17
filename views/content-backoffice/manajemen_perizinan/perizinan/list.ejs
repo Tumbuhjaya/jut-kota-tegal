@@ -111,6 +111,17 @@
     else { teks = 'Sisa ' + angka(sisa) + ' hari'; warna = sisa <= 30 ? 'warning' : 'success'; }
     return '<br/><span class="badge badge-' + warna + ' mt-1">' + teks + '</span>';
   }
+  // Info email pengingat ke pemohon (helpper/pengingat_izin.js); pg = { jumlah, terakhir, dalam_masa } atau null.
+  // Izin: mulai 2 bulan sebelum habis; jaminan & polis: mulai 1 minggu sebelum habis; berhenti 1 minggu setelah habis
+  function infoPengingat(pg) {
+    if (!pg) return '';
+    if (pg.jumlah > 0) {
+      return '<small class="d-block mt-1 text-muted"><i class="fas fa-envelope"></i> Pengingat terkirim ' + pg.jumlah + 'x' +
+        '<br/>terakhir ' + tanggal(pg.terakhir) + '</small>';
+    }
+    if (pg.dalam_masa) return '<small class="d-block mt-1 text-danger"><i class="fas fa-envelope"></i> Pengingat belum terkirim</small>';
+    return '';
+  }
   function barisData(r) {
     var kolom = [
       '',
@@ -127,13 +138,15 @@
     kolom.push(
       // Tanggal terbit & masa berlaku dalam satu sel
       '<small class="text-muted">Diterbitkan</small><br/>' + tanggal(r.tanggal_terbit) +
-      '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(r.berlaku_sampai) + sisaHari(r.berlaku_sampai)
+      '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(r.berlaku_sampai) + sisaHari(r.berlaku_sampai) +
+      infoPengingat(r.pengingat)
     );
     JAMINAN.forEach(function (kode) {
       var j = (r.jaminan && r.jaminan[kode]) || {};
       // Tanggal awal & akhir jaminan dalam satu sel
       kolom.push('<small class="text-muted">Diterbitkan</small><br/>' + tanggal(j.awal) +
-        '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(j.akhir) + sisaHari(j.akhir));
+        '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(j.akhir) + sisaHari(j.akhir) +
+        infoPengingat(j.pengingat));
     });
     kolom.push(
       // Aktif sampai dengan tanggal "berlaku sampai dengan" (hari itu masih aktif); lewat = tidak aktif.

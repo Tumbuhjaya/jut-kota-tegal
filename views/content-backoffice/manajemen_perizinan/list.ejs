@@ -340,7 +340,7 @@
             var langkah = langkahPenerbitan(r);
             langkah = langkah ? '<br/><small class="text-muted">' + langkah + '</small>' : '';
             if (r.status === 'diajukan' && TAHAP[r.tahap]) {
-              return '<span class="badge badge-' + (r.tahap === 'penerbitan_izin' ? 'primary' : 'info') + '">' + TAHAP[r.tahap] + '</span>' + langkah + alertTerlambat(r) + keteranganJaminan(r);
+              return '<span class="badge badge-' + (r.tahap === 'penerbitan_izin' ? 'primary' : 'info') + '">' + TAHAP[r.tahap] + '</span>' + langkah + /* alertTerlambat(r) + */ keteranganJaminan(r); // peringatan 21 hari PP dinonaktifkan sementara
             }
             var s = STATUS[r.status] || { label: r.status, badge: 'light' };
             return '<span class="badge badge-' + s.badge + '">' + s.label + '</span>' + langkah + keteranganJaminan(r);
@@ -371,7 +371,8 @@
         { "width": "170px", "targets": <%= jenis_izin.kode === 'jaringan_utilitas' ? 10 : 7 + (jenis_izin.pakai_retribusi ? 1 : 0) %> }
     ],
     "createdRow": function (row, r) {
-        if (r.terlambat_pp) $(row).addClass('table-danger');
+        // Peringatan 21 hari sejak persetujuan prinsip dinonaktifkan sementara
+        // if (r.terlambat_pp) $(row).addClass('table-danger');
     }
   });
 
