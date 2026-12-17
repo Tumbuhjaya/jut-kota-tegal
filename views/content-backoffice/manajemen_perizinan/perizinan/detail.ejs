@@ -1,0 +1,528 @@
+<%
+  /* Tampilan sama dengan detail penerbitan izin (../detail.ejs); isi masih DATA DUMMY */
+  /* Judul & keterangan peta per jenis izin (warna = warna penanda di peta, lihat petaDigitasi) */
+  var LAYER_PETA = (jenis_izin.digitasi || ['tiang', 'kabel']).map(function (kode) {
+    return {
+      tiang: { label: 'Tiang',         warna: '#6777ef', teks: '#fff' },
+      kabel: { label: 'Kabel',         warna: '#fc544b', teks: '#fff' },
+      titik: { label: 'Titik Iklan & Media Informasi', warna: '#f7ca18', teks: '#34395e' },
+      akses: { label: 'Titik Penggunaan Bagian Jalan',   warna: '#28a745', teks: '#fff' }
+    }[kode];
+  }).filter(Boolean);
+%>
+<%
+  /* Pembagian dokumen persyaratan (kunci = helpper/permohonan.js JENIS_DOKUMEN) */
+  var SYARAT = jenis_izin.syarat_dokumen.map(function (s) {
+    return { judul: s.judul.replace('Persyaratan', 'Syarat'), kunci: s.kunci };
+  });
+%>
+<% include ../../../template-backoffice/header.ejs %>
+<style>
+  /* Judul bagian: sama dengan judul seksi di dashboard backoffice (views/content-backoffice/index.ejs) */
+  .sec-title { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .sec-title h3 { margin: 0; font-size: 18px; font-weight: 700; color: #34395e; }
+  .sec-title .line { flex: 1; height: 2px; background: linear-gradient(90deg, #e4e6fc, transparent); }
+</style>
+  <div class="main-content">
+    <section class="section">
+        <div class="w-100" style="padding: 0 30px;">
+            <div class="section-header" style="border-radius: 0.25rem;">
+                <h1>Detail Perizinan - Izin <%= jenis_izin.kode !== 'jaringan_utilitas' ? '' + jenis_izin.label + '' : ' Jaringan Utilitas' %></h1>
+                <div class="section-header-breadcrumb">
+                    <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
+                    <div class="breadcrumb-item active"><a href="<%= base %>/terbit">Data Perizinan</a></div>
+                    <div class="breadcrumb-item">Detail Perizinan</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-body">
+            <div class="row">
+                <div class="col-12 col-lg-12 col-xl-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="w-100-flex" style="justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 10px;margin: 4px 0 16px;">
+                                        <div class="sec-title mb-0" style="flex: 1;"><h3><i class="fas fa-file-contract text-warning" style="font-size: 24px;"></i>&nbsp; Riwayat Permohonan</h3><span class="line"></span></div>
+                                        <div>
+                                            <a href="#" id="btn_cetak" target="_blank" class="btn btn-success" style="display: none;"><i class="fas fa-print"></i> Cetak SK</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-borderless table-sm mb-0">
+                                            <tbody>
+                                                <!-- <tr><td class="font-weight-bold text-left" style="width: 200px;">Status</td><td style="width:15px;">:</td><td id="d_status">-</td></tr> -->
+                                                <tr><td class="font-weight-bold text-left" style="width: 200px;">Tanggal Permohonan</td><td style="width:15px;">:</td><td id="d_diajukan">-</td></tr>
+                                                <!-- <tr><td class="font-weight-bold text-left">Vendor</td><td>:</td><td id="d_vendor">-</td></tr> -->
+                                                <tr><td class="font-weight-bold text-left">Peninjauan Lapangan</td><td>:</td><td id="d_peninjauan">-</td></tr>
+                                                <tr><td class="font-weight-bold text-left"><%= jenis_izin.kode === 'pembukaan_jalan' ? 'Rekomendasi Izin' : 'Persetujuan Prinsip' %></td><td>:</td><td id="d_pp">-</td></tr>
+                                                <% if (jenis_izin.kode !== 'pembukaan_jalan') { %>
+                                                <tr><td class="font-weight-bold text-left">Perjanjian Kerjasama (PKS)</td><td>:</td><td id="d_sewa">-</td></tr>
+                                                <tr><td class="font-weight-bold text-left">SK Izin Pemanfaatan Rumija</td><td>:</td><td id="d_sk">-</td></tr>
+                                                <% } %>
+                                                <!-- <tr><td class="font-weight-bold text-left">Keterangan</td><td>:</td><td id="d_keterangan">-</td></tr> -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-lg-12 col-xl-12">
+                    <div class="card">
+                        <div class="card-body">
+                          <div class="row">
+                            <div class="col-12 col-lg-6 col-xl-6">
+                              <div class="row">
+                                <div class="col-12">
+                                  <div class="sec-title">
+                                    <h3><i class="fas fa-user text-warning" style="font-size: 24px;"></i>&nbsp; Informasi Pemohon</h3>
+                                    <span class="line"></span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                  <div class="col-12">
+                                      <div class="table-responsive">
+                                          <table class="table table-bordered table-borderless table-sm mb-0">
+                                              <tbody>
+                                                  <tr><td class="font-weight-bold text-left" style="width: 200px;">Nama</td><td style="width:15px;">:</td><td id="d_nama">-</td></tr>
+                                                  <tr><td class="font-weight-bold text-left" style="width: 200px;">Jabatan</td><td>:</td><td id="d_jabatan">-</td></tr>
+                                                  <tr><td class="font-weight-bold text-left" style="width: 200px;">No. Telepon (WhatsApp)</td><td>:</td><td id="d_telp">-</td></tr>
+                                                  <tr><td class="font-weight-bold text-left" style="width: 200px;">Email</td><td>:</td><td id="d_email">-</td></tr>
+                                                  <% if (jenis_izin.pakai_provider) { %><tr><td class="font-weight-bold text-left" style="width: 200px;" id="l_provider">Provider</td><td>:</td><td id="d_provider">-</td></tr><% } %>
+                                              </tbody>
+                                          </table>
+                                      </div>
+                                  </div>
+                              </div>
+                            </div>
+                            <div class="col-12 col-lg-6 col-xl-6">
+                              <!-- Informasi perusahaan: disembunyikan untuk jenis izin tanpa provider -->
+                              <div id="bagian-perusahaan">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="sec-title">
+                                            <h3><i class="fas fa-building text-warning" style="font-size: 24px;"></i>&nbsp; Informasi Perusahaan (Provider)</h3>
+                                            <span class="line"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="alert alert-danger mb-3" id="info-perusahaan-kosong" style="display: none;">Provider pada permohonan ini belum terhubung ke data perusahaan.</div>
+
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-borderless table-sm mb-0">
+                                                <tbody>
+                                                    <tr><td class="font-weight-bold text-left" style="width: 200px;">Nama Perusahaan</td><td style="width:15px;">:</td><td id="d_nama_perusahaan">-</td></tr>
+                                                    <tr><td class="font-weight-bold text-left">Nama Direktur</td><td>:</td><td id="d_direktur_perusahaan">-</td></tr>
+                                                    <tr><td class="font-weight-bold text-left" style="width: 200px;">Alamat</td><td>:</td><td id="d_alamat_perusahaan">-</td></tr>
+                                                    <tr><td class="font-weight-bold text-left" style="width: 200px;">No. Telepon</td><td>:</td><td id="d_telp_perusahaan">-</td></tr>
+                                                    <tr><td class="font-weight-bold text-left" style="width: 200px;">Email</td><td>:</td><td id="d_email_perusahaan">-</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-lg-12 col-xl-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-th-list text-warning" style="font-size: 24px;"></i>&nbsp; Syarat Administrasi &amp; Teknis</h3>
+                                        <span class="line"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-striped table-sm mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center" style="width: 50px;">No.</th>
+                                                    <th class="text-center">Dokumen Persyaratan</th>
+                                                    <th class="text-center" style="width: 140px;">File Persyaratan</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tabel_syarat">
+                                                <tr><td colspan="3" class="text-center"><i>Memuat...</i></td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-lg-12 col-xl-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-map-marked-alt text-warning" style="font-size: 24px;"></i>&nbsp; Peta Digitasi Lokasi Izin (<%= LAYER_PETA.map(function (l) { return l.label; }).join(' & ') %>)</h3>
+                                        <span class="line"></span>
+                                    </div>
+                                    <div id="map" class="w-100" style="height: 500px;background-color: whitesmoke;"></div>
+                                    <div class="mt-2">
+                                        <% LAYER_PETA.forEach(function (l) { %>
+                                        <span class="badge" style="background-color: <%= l.warna %>; color: <%= l.teks %>;"><%= l.label %></span>
+                                        <% }) %>
+                                    </div>
+                                </div>
+                            </div>
+                            <% /* Izin tanpa retribusi (reklame): judul retribusi tidak ditampilkan, tabel ruas cukup di bawah judul peta digitasi */ %>
+                            <div class="row <%= jenis_izin.pakai_retribusi ? 'mt-5' : 'mt-3' %>">
+                                <div class="col-12">
+                                    <% if (jenis_izin.pakai_retribusi) { %>
+                                    <div class="sec-title">
+                                        <h3><i class="fas fa-file-invoice-dollar text-warning" style="font-size: 24px;"></i>&nbsp; Retribusi Izin Berdasarkan Ruas Jalan</h3>
+                                        <span class="line"></span>
+                                    </div>
+                                    <% } %>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-hover table-striped w-100" id="tabel_ruas">
+                                            <thead>
+                                                <tr>
+                                                    <th rowspan="3" class="text-center">No.</th>
+                                                    <th rowspan="3" style="min-width: 50px;" class="text-center">Option</th>
+                                                    <th rowspan="3" style="min-width: 250px;" class="text-center">Ruas Jalan</th>
+                                                    <th colspan="3" rowspan="3" class="text-center">Nomor Ruas</th>
+                                                    <th rowspan="2" class="text-center">Panjang SK Jalan</th>
+                                                    <% komponen.forEach(function (k) { %>
+                                                    <th colspan="3" class="text-center"><%= k.label %></th>
+                                                    <% }) %>
+                                                    <th rowspan="3" class="text-center" style="min-width: 180px;"><%= jenis_izin.pakai_retribusi ? 'Jumlah Total Retribusi (Rp)' : 'Jumlah Titik' %></th>
+                                                </tr>
+                                                <tr>
+                                                    <% komponen.forEach(function (k) { %>
+                                                    <th class="text-center">Jumlah</th>
+                                                    <th class="text-center">Nilai Retribusi</th>
+                                                    <th class="text-center">Total</th>
+                                                    <% }) %>
+                                                </tr>
+                                                <tr>
+                                                    <th class="text-center">Km</th>
+                                                    <% komponen.forEach(function (k) { %>
+                                                    <th class="text-center"><%= k.satuan %></th>
+                                                    <th class="text-center">Rp/<%= k.satuan %>/Tahun</th>
+                                                    <th class="text-center">Rp/Tahun</th>
+                                                    <% }) %>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                            <tfoot></tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">
+    <div class="footer-left">
+      <% include ../../../template-backoffice/copyright-left.ejs %>
+    </div>
+    <div class="footer-right">
+      <% include ../../../template-backoffice/copyright-right.ejs %>
+    </div>
+  </footer>
+
+<% include ../../../template-backoffice/footer.ejs %>
+<script type="text/javascript">
+    var ID_PERMOHONAN = <%= permohonan_id %>;
+    var JENIS = '<%= jenis_izin.kode %>';
+    var PAKAI_RETRIBUSI = <%= jenis_izin.pakai_retribusi ? 'true' : 'false' %>;
+    var PAKAI_PROVIDER = <%= jenis_izin.pakai_provider ? 'true' : 'false' %>;
+    var KOMPONEN = <%- JSON.stringify(komponen) %>; // komponen retribusi per ruas (helpper/permohonan.js)
+    var KODE_WILAYAH = <%- JSON.stringify(kode_wilayah) %>;
+    var JENIS_DOKUMEN = <%- JSON.stringify(jenis_dokumen) %>;
+    var SYARAT = <%- JSON.stringify(SYARAT) %>;
+
+    // =====================================================================
+    // DATA DUMMY: hanya untuk tampilan. Bentuknya mengikuti respon GET <base>/data/:id
+    // (+ peninjauan & persetujuan dari endpoint tahapan) supaya nanti cukup mengganti
+    // fungsi muat() dengan $.get ke endpoint backend.
+    // =====================================================================
+    var TARIF_DUMMY = { t_k30cm: 150000, t_l30cm: 200000, jr_btk15cm: 4000, jr_btl15cm: 6000, jr_atk15cm: 5000, jr_atl15cm: 7500,
+                        jl_pribadi: 2500, usaha_kcl: 5000, usaha_mngh: 7500, usaha_bsr: 10000 };
+    // isi = jumlah per kode komponen; jenis lain diabaikan karena komponennya tidak ada
+    var RUAS_DUMMY = [
+      { id: 1, ruas_id: 101, no: '012', label_ruas: 'Jl. Jenderal Ahmad Yani', panjang: 2.35, titik: 2,
+        isi: { t_k30cm: 24, jr_atk15cm: 820, jl_pribadi: 18 },
+        garis: [[-6.8668, 109.1290], [-6.8672, 109.1340], [-6.8676, 109.1395]] },
+      { id: 2, ruas_id: 102, no: '027', label_ruas: 'Jl. Kolonel Sugiono', panjang: 1.10, titik: 1,
+        isi: { t_k30cm: 18, jr_atk15cm: 430, usaha_kcl: 24 },
+        garis: [[-6.8640, 109.1420], [-6.8690, 109.1428], [-6.8735, 109.1433]] }
+    ];
+
+    function dataDummy() {
+      var ruas = RUAS_DUMMY.map(function (d) {
+        var r = { permohonan_ruas_id: d.id, ruas_id: d.ruas_id, no: d.no, label_ruas: d.label_ruas, luar_ruas: 0,
+                  panjang: d.panjang, jumlah_titik: d.titik, retribusi_total: 0 };
+        KOMPONEN.forEach(function (k) {
+          var jml = d.isi[k.kode] || 0, tarif = TARIF_DUMMY[k.kode] || 0;
+          r[k.jumlah] = jml; r[k.tarif] = tarif; r['retribusi_' + k.kode] = jml * tarif;
+          r.retribusi_total += jml * tarif;
+        });
+        return r;
+      });
+
+      // Digitasi dummy di sepanjang garis ruas
+      var digitasi = { tiang: [], kabel: [], titik: [], akses: [] };
+      RUAS_DUMMY.forEach(function (d) {
+        var lonlat = d.garis.map(function (p) { return [p[1], p[0]]; });
+        if (JENIS === 'jaringan_utilitas') {
+          lonlat.forEach(function (c) {
+            digitasi.tiang.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, jumlah: Math.round(d.isi.t_k30cm / lonlat.length), keterangan: '-', geojson: { coordinates: c } });
+          });
+          digitasi.kabel.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, panjang: d.isi.jr_atk15cm, jumlah: 1, keterangan: '-', geojson: { coordinates: lonlat } });
+        } else if (JENIS === 'reklame') {
+          lonlat.slice(0, d.titik).forEach(function (c) {
+            digitasi.titik.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, jumlah: 1, keterangan: 'Papan reklame', geojson: { coordinates: c } });
+          });
+        } else {
+          var kat = KOMPONEN.filter(function (k) { return d.isi[k.kode]; })[0];
+          digitasi.akses.push({ permohonan_ruas_id: d.id, nm_ruas: d.label_ruas, kategori: kat ? kat.kode : '', luas: kat ? d.isi[kat.kode] : 0, keterangan: '-', geojson: { coordinates: lonlat[1] } });
+        }
+      });
+
+      // Semua dokumen persyaratan dianggap sudah diupload, kecuali surat kuasa (opsional)
+      var dokumen = Object.keys(JENIS_DOKUMEN).filter(function (k) { return k !== 'surat_kuasa'; }).map(function (k, i) {
+        return { permohonan_dokumen_id: i + 1, jenis_dokumen: k, label: JENIS_DOKUMEN[k] };
+      });
+
+      return {
+        permohonan: {
+          status: 'disetujui', diajukanAt: '2025-12-01T09:15:00',
+          nama_pemohon: 'Budi Santoso', jabatan_pemohon: 'Direktur Utama', telp_pemohon: '081234567890', email_pemohon: 'budi.santoso@contoh.co.id',
+          provider: PAKAI_PROVIDER ? 'PT Telkom Indonesia' : null,
+          perusahaan: PAKAI_PROVIDER ? { nama_perusahaan: 'PT Telkom Indonesia (Persero) Tbk', nama_direktur: 'Budi Santoso', alamat: 'Jl. Pemuda No. 25, Kota Tegal', no_telepon: '(0283) 351234', email: 'tegal@contoh.co.id' } : null,
+          no_sk: '600/001/IZN/2026', tanggal_sk: '2026-01-15', file_sk: 'ada'
+        },
+        peninjauan: { no_ba: '600/045/BA/2025', tanggal_ba: '2025-12-10', file_ba: 'ada' },
+        persetujuan: { no_pp: '600/052/PP/2025', tanggal_pp: '2025-12-20', file_ttd: 'ada' },
+        perjanjian_sewa: JENIS === 'pembukaan_jalan' ? null : { no_perjanjian: '600/008/PKS/2026', tanggal_perjanjian: '2026-01-08', file_ttd: 'ada' },
+        dokumen: dokumen,
+        ruas: ruas,
+        digitasi: digitasi,
+        garis_ruas: RUAS_DUMMY.map(function (d) { return { nm_ruas: d.label_ruas, garis: d.garis }; })
+      };
+    }
+
+    function belumTersedia() {
+      swal('Informasi', 'File belum tersedia (masih data dummy).', 'info');
+      return false;
+    }
+
+    function rupiah(n) {
+      return 'Rp ' + Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + ',-';
+    }
+    function angka(n) {
+      return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+    function esc(t) {
+      return $('<div>').text(t == null || t === '' ? '-' : t).html();
+    }
+    function dua(n) { return (n < 10 ? '0' : '') + n; }
+    // DD/MM/YYYY (+ HH:mm bila jam = true)
+    function tgl(s, jam) {
+      if (!s) return '-';
+      var d = new Date(s);
+      return dua(d.getDate()) + '/' + dua(d.getMonth() + 1) + '/' + d.getFullYear() + (jam ? ' ' + dua(d.getHours()) + ':' + dua(d.getMinutes()) : '');
+    }
+    // "Nomor (DD/MM/YYYY)"
+    function noTgl(no, t) {
+      return (no || '-') + (t ? ' (' + tgl(t) + ')' : '');
+    }
+    function badgeFile(teks, warna) {
+      return ' <a href="javascript:void(0)" onclick="return belumTersedia()" class="badge badge-' + (warna || 'secondary') + '">' + teks + '</a>';
+    }
+
+    // ---------------- peta ----------------
+    var map = L.map('map', { center: [-6.8694, 109.1402], zoom: 13, maxZoom: 22 });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 22, maxNativeZoom: 19 }).addTo(map);
+    var ruasLayer = L.featureGroup().addTo(map);
+    var digitasiLayer = L.featureGroup().addTo(map);
+    var layerPerRuas = {}; // permohonan_ruas_id -> [layer]
+
+    function petaDigitasi(digitasi) {
+      (digitasi.akses || []).forEach(function (f) {
+        var c = f.geojson.coordinates;
+        var kat = KOMPONEN.filter(function (k) { return k.kode === f.kategori; })[0];
+        var m = L.circleMarker([c[1], c[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#28a745', fillOpacity: 1 })
+          .bindPopup('<b>Titik Penggunaan Bagian Jalan</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Kategori: ' + esc(kat ? kat.label : f.kategori) +
+            '<br/>Luas: ' + angka(f.luas) + ' m²<br/>Ket: ' + esc(f.keterangan))
+          .addTo(digitasiLayer);
+        (layerPerRuas[f.permohonan_ruas_id] = layerPerRuas[f.permohonan_ruas_id] || []).push(m);
+      });
+      (digitasi.titik || []).forEach(function (f) {
+        var c = f.geojson.coordinates;
+        var m = L.circleMarker([c[1], c[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#f7ca18', fillOpacity: 1 })
+          .bindPopup('<b>Titik Iklan & Media Informasi</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Jumlah: ' + f.jumlah + '<br/>Ket: ' + esc(f.keterangan))
+          .addTo(digitasiLayer);
+        (layerPerRuas[f.permohonan_ruas_id] = layerPerRuas[f.permohonan_ruas_id] || []).push(m);
+      });
+      (digitasi.tiang || []).forEach(function (f) {
+        var c = f.geojson.coordinates;
+        var m = L.circleMarker([c[1], c[0]], { radius: 6, color: '#fff', weight: 2, fillColor: '#6777ef', fillOpacity: 1 })
+          .bindPopup('<b>Tiang</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Jumlah: ' + f.jumlah + '<br/>Ket: ' + esc(f.keterangan))
+          .addTo(digitasiLayer);
+        (layerPerRuas[f.permohonan_ruas_id] = layerPerRuas[f.permohonan_ruas_id] || []).push(m);
+      });
+      (digitasi.kabel || []).forEach(function (f) {
+        var l = L.polyline(f.geojson.coordinates.map(function (p) { return [p[1], p[0]]; }), { color: '#fc544b', weight: 4 })
+          .bindPopup('<b>Kabel</b><br/>Ruas: ' + esc(f.nm_ruas || 'Di luar ruas') + '<br/>Panjang: ' + angka(f.panjang) + ' m<br/>Jumlah: ' + f.jumlah + '<br/>Ket: ' + esc(f.keterangan))
+          .addTo(digitasiLayer);
+        (layerPerRuas[f.permohonan_ruas_id] = layerPerRuas[f.permohonan_ruas_id] || []).push(l);
+      });
+    }
+
+    // Garis ruas jalan dummy (di halaman asli diambil dari topojson /peta/sk_jalan)
+    function petaRuas(garisRuas) {
+      garisRuas.forEach(function (g) {
+        L.polyline(g.garis, { color: '#f7ca18', weight: 7, opacity: 0.9 }).bindTooltip(g.nm_ruas).addTo(ruasLayer);
+      });
+      ruasLayer.bringToBack();
+    }
+
+    function zoomRuas(id) {
+      var g = L.featureGroup(layerPerRuas[id] || []);
+      if (g.getLayers().length) map.fitBounds(g.getBounds(), { padding: [30, 30], maxZoom: 19 });
+      $('html, body').animate({ scrollTop: $('#map').offset().top - 100 }, 300);
+    }
+
+    function zoomSemua() {
+      var g = L.featureGroup(ruasLayer.getLayers().concat(digitasiLayer.getLayers()));
+      if (g.getLayers().length) map.fitBounds(g.getBounds(), { padding: [30, 30], maxZoom: 19 });
+    }
+
+    // ---------------- data ----------------
+    function tampil(data) {
+      var p = data.permohonan;
+      if (!PAKAI_PROVIDER) $('#bagian-perusahaan').hide();
+      $('#d_nama').text(p.nama_pemohon || '-');
+      $('#d_jabatan').text(p.jabatan_pemohon || '-');
+      $('#d_telp').text(p.telp_pemohon || '-');
+      $('#d_email').text(p.email_pemohon || '-');
+      $('#d_provider').text(PAKAI_PROVIDER ? (p.provider || '-') : '');
+
+      var ps = p.perusahaan || {};
+      $('#info-perusahaan-kosong').toggle(PAKAI_PROVIDER && !p.perusahaan);
+      $('#d_nama_perusahaan').text(ps.nama_perusahaan || '-');
+      $('#d_direktur_perusahaan').text(ps.nama_direktur || '-');
+      $('#d_alamat_perusahaan').text(ps.alamat || '-');
+      $('#d_telp_perusahaan').text(ps.no_telepon || '-');
+      $('#d_email_perusahaan').text(ps.email || '-');
+
+      // Tabel syarat per kelompok
+      var perJenis = {};
+      data.dokumen.forEach(function (d) { perJenis[d.jenis_dokumen] = d; });
+      var htmlSyarat = SYARAT.map(function (g) {
+        var kunci = g.kunci.filter(function (k) { return JENIS_DOKUMEN[k]; });
+        if (!kunci.length) return '';
+        return '<tr><th colspan="3" style="background-color: #f4f6f9;">' + esc(g.judul) + '</th></tr>' +
+          kunci.map(function (k, i) {
+            return '<tr><td class="text-center">' + (i + 1) + '</td>' +
+              '<td>' + esc(JENIS_DOKUMEN[k]) + '</td>' +
+              '<td class="text-center align-middle">' + (perJenis[k]
+                ? '<a href="javascript:void(0)" onclick="return belumTersedia()" class="btn btn-outline-dark btn-sm">-- Lihat File --</a>'
+                : '<span class="text-muted"><i>Belum diupload</i></span>') + '</td></tr>';
+          }).join('');
+      }).join('');
+      $('#tabel_syarat').html(htmlSyarat || '<tr><td colspan="3" class="text-center"><i>Belum ada dokumen</i></td></tr>');
+
+      // ---- Riwayat permohonan ----
+      $('#d_diajukan').text(tgl(p.diajukanAt, true));
+      var pl = data.peninjauan;
+      $('#d_peninjauan').html(pl ? esc(noTgl(pl.no_ba, pl.tanggal_ba)) + (pl.file_ba ? badgeFile('BA TTD') : '') : '-');
+      var pp = data.persetujuan;
+      $('#d_pp').html(pp ? esc(noTgl(pp.no_pp, pp.tanggal_pp)) + (pp.file_ttd ? badgeFile('TTD') : '') : '-');
+      var sewa = data.perjanjian_sewa;
+      $('#d_sewa').html(sewa ? esc(noTgl(sewa.no_perjanjian, sewa.tanggal_perjanjian)) + badgeFile('Draft', 'success') + (sewa.file_ttd ? badgeFile('TTD') : '') : '-');
+      $('#d_sk').html(p.no_sk ? esc(noTgl(p.no_sk, p.tanggal_sk)) + (p.file_sk ? badgeFile('SK TTD') : '') : '-');
+
+      $('#btn_cetak').attr('href', 'javascript:void(0)').attr('target', null).attr('onclick', 'return belumTersedia()').toggle(p.status === 'disetujui');
+
+      // ---- Tabel ruas & retribusi ----
+      var t = { total: 0 };
+      KOMPONEN.forEach(function (k) { t[k.kode] = { jumlah: 0, retribusi: 0 }; });
+      var $tb = $('#tabel_ruas tbody').empty();
+      data.ruas.forEach(function (r, i) {
+        var selKomponen = KOMPONEN.map(function (k) {
+          t[k.kode].jumlah += Number(r[k.jumlah] || 0);
+          t[k.kode].retribusi += Number(r['retribusi_' + k.kode] || 0);
+          return '<td class="text-center">' + angka(r[k.jumlah]) + '</td>' +
+            '<td class="text-right">' + rupiah(r[k.tarif]) + '</td>' +
+            '<td class="text-right">' + rupiah(r['retribusi_' + k.kode]) + '</td>';
+        }).join('');
+        t.total += Number(r.retribusi_total);
+        $tb.append('<tr>' +
+          '<td class="text-center">' + (i + 1) + '.</td>' +
+          '<td><div class="w-100-flex" style="justify-content: center;align-items: center;">' +
+            '<button type="button" class="btn btn-info" onclick="zoomRuas(' + r.permohonan_ruas_id + ')"><i class="fas fa-search-plus"></i></button></div></td>' +
+          '<td>' + esc(r.label_ruas) + '</td>' +
+          // Nomor ruas = kode provinsi | kode kab/kota | nomor ruas
+          '<td class="text-center">' + (Number(r.luar_ruas) ? '-' : KODE_WILAYAH.prov) + '</td>' +
+          '<td class="text-center">' + (Number(r.luar_ruas) ? '-' : KODE_WILAYAH.kab) + '</td>' +
+          '<td class="text-center">' + esc(r.no) + '</td>' +
+          '<td class="text-center">' + (r.panjang != null ? angka(r.panjang) : '-') + '</td>' +
+          selKomponen +
+          (PAKAI_RETRIBUSI ? '<td class="text-right">' + rupiah(r.retribusi_total) + '</td>' : '<td class="text-center">' + angka(r.jumlah_titik) + '</td>') +
+          '</tr>');
+      });
+      $('#tabel_ruas tfoot').html('<tr><th colspan="7" class="text-right">Total</th>' +
+        KOMPONEN.map(function (k) {
+          return '<th class="text-center">' + angka(t[k.kode].jumlah) + '</th><th></th><th class="text-right">' + rupiah(t[k.kode].retribusi) + '</th>';
+        }).join('') +
+        (PAKAI_RETRIBUSI ? '<th class="text-right">' + rupiah(t.total) + '</th>'
+          : '<th class="text-center">' + angka(data.ruas.reduce(function (a, r) { return a + Number(r.jumlah_titik || 0); }, 0)) + '</th>') + '</tr>');
+    }
+
+    // Nanti diganti: $.get(rooturl + '<base>/data/' + ID_PERMOHONAN).done(function (res) { ... res.data ... })
+    function muat() {
+      var data = dataDummy();
+      tampil(data);
+      ruasLayer.clearLayers(); digitasiLayer.clearLayers(); layerPerRuas = {};
+      petaDigitasi(data.digitasi);
+      petaRuas(data.garis_ruas);
+      zoomSemua();
+    }
+
+    muat();
+</script>

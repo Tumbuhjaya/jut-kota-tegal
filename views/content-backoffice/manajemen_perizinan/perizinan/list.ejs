@@ -1,0 +1,240 @@
+<% include ../../../template-backoffice/header.ejs %>
+<% var JU = jenis_izin.kode === 'jaringan_utilitas'; %>
+<% /* Urutan & label kolom jaminan; kode = nama field di data (r.jaminan[kode].awal / .akhir) */ %>
+<% var JAMINAN = [
+  { kode: 'pemeliharaan', label: 'Jaminan Pemeliharaan' },
+  { kode: 'pelaksanaan', label: 'Jaminan Pelaksanaan' },
+  { kode: 'asuransi', label: 'Polis Asuransi' }
+]; %>
+  <!-- Main Content -->
+  <div class="main-content">
+    <section class="section">
+      <div class="w-100" style="padding: 0 30px;">
+        <div class="section-header">
+          <h1>Data Perizinan - Izin <%= JU ? 'Jaringan Utilitas' : jenis_izin.label %></h1>
+          <div class="section-header-breadcrumb">
+            <div class="breadcrumb-item active"><a href="/backoffice">Dashboard</a></div>
+            <div class="breadcrumb-item">Data Perizinan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-body">
+        <div class="row">
+          <div class="col-lg-12 col-xl-12">
+            <div class="card">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped table-hover w-100" id="list-data">
+                    <thead>
+                      <% /* Header 2 baris: hanya Total yang punya sub kolom; tanggal awal/akhir jaminan ada di dalam sel */ %>
+                      <tr>
+                        <th class="text-center align-middle" rowspan="2">No.</th>
+                        <th class="text-center align-middle" rowspan="2">Pemohon</th>
+                        <% if (JU) { %>
+                        <th class="text-center align-middle" rowspan="2">Provider</th>
+                        <% } %>
+                        <th class="text-center" colspan="<%= JU ? 4 : (jenis_izin.pakai_retribusi ? 3 : 2) %>">Total</th>
+                        <th class="text-center align-middle" rowspan="2" style="min-width: 150px;">Izin Pemanfaatan<br/>Bagian Jalan</th>
+                        <% JAMINAN.forEach(function (j) { %>
+                        <th class="text-center align-middle" rowspan="2" style="min-width: 130px;"><%= j.label %></th>
+                        <% }); %>
+                        <th class="text-center align-middle" rowspan="2" style="min-width: 100px;">Status Izin Pemanfaatan Bagian Jalan</th>
+                        <th class="text-center align-middle" rowspan="2" style="min-width: 90px;">Option</th>
+                      </tr>
+                      <tr>
+                        <th class="text-center align-middle">Ruas Jalan</th>
+                        <% if (JU) { %>
+                        <th class="text-center align-middle">Tiang</th>
+                        <th class="text-center align-middle" style="min-width: 100px;">Panjang<br/>Kabel (m)</th>
+                        <th class="text-center align-middle" style="min-width: 130px;">Retribusi (Rp)</th>
+                        <% } else { %>
+                        <th class="text-center align-middle"><%= jenis_izin.label_titik %></th>
+                        <% if (jenis_izin.pakai_retribusi) { %><th class="text-center align-middle" style="min-width: 130px;">Retribusi (Rp)</th><% } %>
+                        <% } %>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="main-footer">
+    <div class="footer-left">
+      <% include ../../../template-backoffice/copyright-left.ejs %>
+    </div>
+    <div class="footer-right">
+      <% include ../../../template-backoffice/copyright-right.ejs %>
+    </div>
+  </footer>
+<% include ../../../template-backoffice/footer.ejs %>
+
+<script type="text/javascript">
+  var JU = <%= JU ? 'true' : 'false' %>;
+  var PAKAI_RETRIBUSI = <%= jenis_izin.pakai_retribusi ? 'true' : 'false' %>;
+  var JAMINAN = <%- JSON.stringify(JAMINAN.map(function (j) { return j.kode; })) %>;
+
+  // DATA DUMMY: hanya untuk tampilan. Ganti dengan data dari endpoint backend
+  // (permohonan berstatus 'disetujui') setelah endpoint-nya tersedia.
+  // Email pengingat dikirim mulai 60 hari (2 bulan) sebelum masa berlaku izin / jaminan berakhir
+  var BATAS_PENGINGAT = 60;
+
+  var DUMMY = JU ? [
+    { tanggal_terbit: '2026-01-15', pemohon: 'Budi Santoso', provider: 'PT Telkom Indonesia', ruas: 3, tiang: 42, kabel: 1250.5, retribusi: 18750000, berlaku_sampai: '2031-01-15' },
+    { tanggal_terbit: '2026-03-02', pemohon: 'Siti Rahmawati', provider: 'PT Indosat Tbk', ruas: 1, tiang: 12, kabel: 380, retribusi: 5700000, berlaku_sampai: '2031-03-02' },
+    { tanggal_terbit: '2026-05-20', pemohon: 'Andi Wijaya', provider: 'PT XL Axiata Tbk', ruas: 5, tiang: 76, kabel: 2410.75, retribusi: 36150000, berlaku_sampai: '2031-05-20' },
+    { tanggal_terbit: '2026-08-11', pemohon: 'Dewi Lestari', provider: 'PT Biznet Networks', ruas: 2, tiang: 25, kabel: 820, retribusi: 12300000, berlaku_sampai: '2031-08-11' },
+    // Contoh izin yang masa berlakunya sudah habis
+    { tanggal_terbit: '2021-06-10', pemohon: 'Hendra Gunawan', provider: 'PT Smartfren Telecom Tbk', ruas: 2, tiang: 30, kabel: 960, retribusi: 14400000, berlaku_sampai: '2026-06-10' }
+  ] : [
+    { tanggal_terbit: '2026-02-10', pemohon: 'CV Media Kreasi', ruas: 1, titik: 2, retribusi: 4500000, berlaku_sampai: '2027-02-10' },
+    { tanggal_terbit: '2026-04-18', pemohon: 'PT Cahaya Advertising', ruas: 2, titik: 4, retribusi: 9000000, berlaku_sampai: '2027-04-18' },
+    { tanggal_terbit: '2026-07-07', pemohon: 'Toko Sumber Rejeki', ruas: 1, titik: 1, retribusi: 2250000, berlaku_sampai: '2027-07-07' },
+    // Contoh izin yang masa berlakunya sudah habis
+    { tanggal_terbit: '2025-09-01', pemohon: 'CV Sinar Promosi', ruas: 1, titik: 3, retribusi: 6750000, berlaku_sampai: '2026-09-01', tanpa_pengingat: true }
+  ];
+
+  // Dummy jaminan: pelaksanaan & asuransi 1 tahun sejak terbit, pemeliharaan 1 tahun setelahnya
+  function tambahTahun(s, n) { var d = new Date(s); d.setFullYear(d.getFullYear() + n); return d.toISOString().slice(0, 10); }
+  DUMMY.forEach(function (r, i) {
+    r.id = i + 1; // dummy permohonan_id untuk tautan detail
+    r.jaminan = {
+      pelaksanaan:  { awal: r.tanggal_terbit, akhir: tambahTahun(r.tanggal_terbit, 1) },
+      pemeliharaan: { awal: tambahTahun(r.tanggal_terbit, 1), akhir: tambahTahun(r.tanggal_terbit, 2) },
+      asuransi:     { awal: r.tanggal_terbit, akhir: tambahTahun(r.tanggal_terbit, 1) }
+    };
+    // Dummy email pengingat: { jumlah, terakhir } atau null bila belum pernah terkirim
+    r.pengingat = r.tanpa_pengingat ? null : pengingatDummy(r.berlaku_sampai);
+    JAMINAN.forEach(function (kode) { r.jaminan[kode].pengingat = pengingatDummy(r.jaminan[kode].akhir); });
+  });
+
+  // Simulasi email otomatis: dikirim mulai BATAS_PENGINGAT hari sebelum tanggal akhir, lalu tiap 30 hari,
+  // berhenti di tanggal akhir
+  function pengingatDummy(akhir) {
+    var mulai = new Date(akhir); mulai.setDate(mulai.getDate() - BATAS_PENGINGAT);
+    var jumlah = 0, terakhir = null, kirim = new Date(mulai);
+    var sampai = new Date(Math.min(new Date(), new Date(akhir)));
+    while (kirim <= sampai) { jumlah++; terakhir = new Date(kirim); kirim.setDate(kirim.getDate() + 30); }
+    return jumlah ? { jumlah: jumlah, terakhir: terakhir.toISOString().slice(0, 10) } : null;
+  }
+
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  function esc(t) {
+    return $('<div>').text(t == null || t === '' ? '-' : t).html();
+  }
+  function tanggal(s) {
+    if (!s) return '-';
+    var d = new Date(s);
+    return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function angka(n, desimal) {
+    return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: desimal || 0 });
+  }
+  // Badge sisa hari sampai tanggal akhir (dihitung dari hari ini):
+  // habis = merah, <= 30 hari = kuning, selebihnya hijau
+  function hitungSisa(akhir) {
+    var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+    var batas = new Date(akhir); batas.setHours(0, 0, 0, 0);
+    return Math.round((batas - hariIni) / 86400000);
+  }
+  function sisaHari(akhir) {
+    if (!akhir) return '';
+    var sisa = hitungSisa(akhir);
+    var teks, warna;
+    if (sisa < 0) { teks = 'Lewat ' + angka(-sisa) + ' hari'; warna = 'danger'; }
+    else if (sisa === 0) { teks = 'Berakhir hari ini'; warna = 'danger'; }
+    else { teks = 'Sisa ' + angka(sisa) + ' hari'; warna = sisa <= 30 ? 'warning' : 'success'; }
+    return '<br/><span class="badge badge-' + warna + ' mt-1">' + teks + '</span>';
+  }
+  // Info email pengingat ke pemohon; pg = { jumlah, terakhir } atau null.
+  // Belum terkirim hanya diberi tanda bila sudah masuk masa pengingat (<= BATAS_PENGINGAT hari)
+  function infoPengingat(akhir, pg) {
+    if (pg && pg.jumlah > 0) {
+      return '<small class="d-block mt-1 text-muted"><i class="fas fa-envelope"></i> Pengingat terkirim ' + pg.jumlah + 'x' +
+        '<br/>terakhir ' + tanggal(pg.terakhir) + '</small>';
+    }
+    if (akhir && hitungSisa(akhir) <= BATAS_PENGINGAT) {
+      return '<small class="d-block mt-1 text-danger"><i class="fas fa-envelope"></i> Pengingat belum terkirim</small>';
+    }
+    return '';
+  }
+
+  function barisData(r) {
+    var kolom = [
+      '',
+      esc(r.pemohon)
+    ];
+    if (JU) kolom.push(esc(r.provider));
+    kolom.push(angka(r.ruas));
+    if (JU) {
+      kolom.push(angka(r.tiang), angka(r.kabel, 2), angka(r.retribusi));
+    } else {
+      kolom.push(angka(r.titik));
+      if (PAKAI_RETRIBUSI) kolom.push(angka(r.retribusi));
+    }
+    kolom.push(
+      // Tanggal terbit & masa berlaku dalam satu sel
+      '<small class="text-muted">Diterbitkan</small><br/>' + tanggal(r.tanggal_terbit) +
+      '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(r.berlaku_sampai) + sisaHari(r.berlaku_sampai) +
+      infoPengingat(r.berlaku_sampai, r.pengingat)
+    );
+    JAMINAN.forEach(function (kode) {
+      var j = (r.jaminan && r.jaminan[kode]) || {};
+      // Tanggal awal & akhir jaminan dalam satu sel
+      kolom.push('<small class="text-muted">Diterbitkan</small><br/>' + tanggal(j.awal) +
+        '<br/><small class="text-muted">Berlaku sampai dengan</small><br/>' + tanggal(j.akhir) + sisaHari(j.akhir) +
+        infoPengingat(j.akhir, j.pengingat));
+    });
+    kolom.push(
+      // Lewat dari tanggal "berlaku sampai dengan" = izin kedaluwarsa
+      r.berlaku_sampai && hitungSisa(r.berlaku_sampai) < 0
+        ? '<span class="badge badge-danger">Masa berlaku izin<br/>telah habis</span>'
+        : '<span class="badge badge-success">Aktif</span>',
+      '<a href="<%= base %>/terbit/detail/' + r.id + '" class="btn btn-sm btn-info" title="Lihat Detail"><i class="fas fa-eye"></i></a>'
+    );
+    return kolom;
+  }
+
+  $(function () {
+    var data_table = $('#list-data').DataTable({
+      "language": {
+        "sProcessing":   "Sedang memproses...",
+        "sLengthMenu":   "_MENU_",
+        "sSearch":       "Cari:",
+        "sZeroRecords":  "Tidak ditemukan data yang sesuai",
+        "sInfo":         "Menampilkan _START_ sampai _END_ dari _TOTAL_ entri",
+        "sInfoEmpty":    "Menampilkan 0 sampai 0 dari 0 entri",
+        "sInfoFiltered": "(disaring dari _MAX_ entri keseluruhan)",
+        "sInfoPostFix":  "",
+        "sUrl":          "",
+        "oPaginate": {
+          "sFirst":    "Pertama",
+          "sPrevious": "Sebelumnya",
+          "sNext":     "Selanjutnya",
+          "sLast":     "Terakhir"
+        }
+      },
+      "data": DUMMY.map(barisData),
+      "ordering": false,
+      "columnDefs": [
+        { "targets": "_all", "className": "align-middle" },
+        // Sel izin (1) + sel jaminan (3) berada tepat sebelum Status & Option
+        { "targets": [0, -6, -5, -4, -3], "className": "text-center align-middle" }
+      ]
+    });
+
+    // Nomor urut mengikuti halaman & pencarian
+    data_table.on('draw.dt', function () {
+      var info = data_table.page.info();
+      data_table.column(0, { search: 'applied', page: 'current' }).nodes().each(function (cell, i) {
+        cell.innerHTML = info.start + i + 1;
+      });
+    }).draw();
+  });
+</script>

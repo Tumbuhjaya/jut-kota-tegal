@@ -59,6 +59,24 @@ router.get('/', cek_admin, function (req, res) {
   res.render('content-backoffice/manajemen_perizinan/list', { user: getUser(req) });
 });
 
+// Data perizinan yang sudah terbit (status disetujui). View masih memakai data dummy;
+// endpoint data menyusul dari tim backend.
+router.get('/terbit', cek_admin, function (req, res) {
+  res.render('content-backoffice/manajemen_perizinan/perizinan/list', { user: getUser(req) });
+});
+
+// Detail perizinan terbit. View masih memakai data dummy (tidak membaca permohonan dari database);
+// yang dikirim hanya konfigurasi statis jenis izin.
+router.get('/terbit/detail/:id', cek_admin, function (req, res) {
+  res.render('content-backoffice/manajemen_perizinan/perizinan/detail', {
+    user: getUser(req),
+    permohonan_id: Number(req.params.id) || 0,
+    komponen: KOMPONEN,
+    kode_wilayah: helper.KODE_WILAYAH,
+    jenis_dokumen: helper.jenisDokumen(JENIS.kode)
+  });
+});
+
 // Admin mengisi permohonan atas nama vendor (?id_user=): buat draft lalu ke halaman edit.
 // API simpan / syarat / digitasi memakai /perizinan/jaringan_utilitas/api yang juga melayani admin.
 router.get('/insert', cek_admin, async function (req, res) {
