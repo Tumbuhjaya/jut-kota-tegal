@@ -598,7 +598,7 @@
             draft:     { label: 'Draft',             badge: 'secondary' },
             diajukan:  { label: 'Menunggu Verifikasi', badge: 'info' },
             revisi:    { label: 'Perlu Revisi',      badge: 'warning' },
-            disetujui: { label: 'Approved',          badge: 'success' },
+            disetujui: { label: 'Izin Terbit',          badge: 'success' },
             ditolak:   { label: 'Ditolak',           badge: 'danger' }
         };
 
@@ -625,7 +625,7 @@
                 }
             }
             var s = STATUS[r.status] || { label: r.status, badge: 'light' };
-            return '<span class="badge badge-' + s.badge + '">' + s.label + '</span>';
+            return '<span style="padding: 0.25rem 0.5rem;line-height: 1.25;font-size: 12px" class="badge badge-' + s.badge + '">' + s.label + '</span>';
         }
 
         function rupiah(n) {
@@ -697,7 +697,7 @@
                     }
                     // SK yang sudah ditandatangani (diupload admin), bukan draft cetak
                     if (r.status === 'disetujui' && Number(r.ada_file_sk)) {
-                        html += '<a href="' + rooturl + '<%= base %>/cetak_sk/' + r.permohonan_id + '" target="_blank" class="btn btn-success btn-sm" title="Lihat SK"><i class="fas fa-file-signature"></i></a>';
+                        html += '<a href="' + rooturl + '<%= base %>/cetak_sk/' + r.permohonan_id + '" target="_blank" class="btn btn-dark" title="Lihat SK"><i class="fas fa-file-signature"></i></a>';
                     }
                     return html + '</div>';
                 } },

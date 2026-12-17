@@ -152,7 +152,7 @@
       <div>
         <div>Sdr. <%= isi(p.nama_pemohon) %></div>
         <div><%= isi(p.jabatan_pemohon) %></div>
-        <div><%= isi(ps.nama_perusahaan || (TANPA_PROVIDER && p.vendor ? (p.vendor.fullname || p.vendor.username) : '')) %></div>
+        <div><%= isi(ps.nama_perusahaan || KOSONG) %></div>
         <!-- <% (alamat.length ? alamat : [KOSONG]).forEach(function (a) { %>
         <div><%= a %></div>
         <% }) %> -->
