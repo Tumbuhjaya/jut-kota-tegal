@@ -226,8 +226,10 @@ async function hitungTahapPerizinan() {
            SUM(tahap = 'peninjauan_lapangan' AND status = 'diajukan')                              AS peninjauan,
            SUM(tahap IN ('persetujuan_prinsip', 'verifikasi_persyaratan') AND status = 'diajukan') AS prinsip,
            SUM(status = 'disetujui')                                                               AS terbit,
-           -- Halaman Penerbitan Izin (<base>/list tanpa filter status) menampilkan semua permohonan selain draft
-           SUM(status <> 'draft')                                                                  AS penerbitan
+           -- Halaman Penerbitan Izin (<base>/list): sudah melewati persetujuan prinsip; yang disetujui + SK TTD
+           -- sudah pindah ke Data Perizinan (dihitung di masa berlaku: aktif / habis)
+           SUM(tahap = 'penerbitan_izin' AND status <> 'draft'
+               AND NOT (status = 'disetujui' AND file_sk IS NOT NULL))                             AS penerbitan
       FROM permohonan
      WHERE deletedAt IS NULL
      GROUP BY jenis_izin`);

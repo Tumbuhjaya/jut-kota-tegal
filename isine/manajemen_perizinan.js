@@ -224,6 +224,12 @@ router.post('/list', cek_admin, async function (req, res) {
     var val = [JENIS.kode];
     if (req.body.status) { sql += ` AND p.status = ?`; val.push(req.body.status); }
     else sql += ` AND p.status <> 'draft'`;
+    // Tahap 5 (Penerbitan Izin) hanya permohonan yang sudah melewati persetujuan prinsip; yang sudah disetujui
+    // dan SK TTD-nya diupload pindah ke Data Perizinan (/terbit). Disetujui tanpa SK TTD tetap di sini untuk upload SK.
+    // Jenis yang alurnya berhenti lebih awal (pembukaan jalan: tahap_terakhir) tetap menampilkan semua tahap.
+    if (!JENIS.tahap_terakhir) {
+      sql += ` AND p.tahap = 'penerbitan_izin' AND NOT (p.status = 'disetujui' AND p.file_sk IS NOT NULL)`;
+    }
     // Status langkah penerbitan izin per baris: draft perjanjian sewa -> perjanjian TTD -> draft SK -> SK TTD
     var [data] = await sql_enak.raw(
       `SELECT x.*, (ps.permohonan_id IS NOT NULL) AS ada_sewa, (ps.file_ttd IS NOT NULL) AS ada_sewa_ttd,

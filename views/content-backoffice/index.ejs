@@ -413,21 +413,29 @@
         (sub ? '<div class="sub">' + sub + '</div>' : '') +
         '</a>';
     }
-    // Rekap masa berlaku satu jenis izin: kartu total izin terbit + 3 kartu status masa berlaku.
-    function kartuMasa(target, j, urlTerbit) {
+    // Rekap masa berlaku satu jenis izin: kartu total permohonan masuk + 3 kartu status masa berlaku izin terbit.
+    // masuk = jumlah kartu tahapan (tahap 1-5) jenis izin tsb.; permohonan yang tidak tampil di tabel tahap mana pun
+    // (ditolak, provider ditolak, provider terverifikasi tapi digitasi belum diajukan) tidak dihitung
+    function totalTahap(stat) { return (stat || []).reduce(function (a, s) { return a + (Number(s.nilai) || 0); }, 0); }
+    // Total izin = permohonan tahap 1-5 + izin terbit (aktif + tidak aktif/habis); tiap permohonan dihitung sekali
+    // karena izin disetujui yang SK TTD-nya sudah diupload tidak lagi dihitung di tahap 5
+    function kartuMasa(target, j, urlTerbit, masuk, urlPermohonan) {
       j = j || {};
       $(target + '-total').text(fmt(j.total) + ' izin terbit');
       var TOTAL = { label: 'Total Izin', satuan: 'izin', icon: 'fas fa-inbox',
                     g1: '#4b5bdc', g2: '#6777ef', sh: 'rgba(103,119,239,.35)' };
+      var total = masuk + (j.aktif || 0) + (j.habis || 0);
       $(target).html(
-        kartuGradasi(TOTAL, 0, urlTerbit, j.total || 0, '<span>Izin terbit (SK TTD)</span>') +
+        kartuGradasi(TOTAL, 0, urlPermohonan, total, '<span>Tahap 1 s.d. ' + (j.jml_tahap || 5) + ' + izin aktif & tidak aktif</span>') +
         MASA.map(function (m, i) {
           return kartuGradasi($.extend({ satuan: 'izin' }, m), i + 1, urlTerbit, j[m.kode] || 0, '<span>' + m.ket + '</span>');
         }).join(''));
     }
     var MB = DASHBOARD.masa_berlaku || {};
-    kartuMasa('#dash-masa-ju', MB.jaringan_utilitas, '/manajemen_perizinan/terbit');
-    kartuMasa('#dash-masa-reklame', MB.reklame, '/manajemen_reklame/terbit');
+    kartuMasa('#dash-masa-ju', $.extend({ jml_tahap: DASHBOARD.stat.length }, MB.jaringan_utilitas),
+      '/manajemen_perizinan/terbit', totalTahap(DASHBOARD.stat), '/manajemen_perizinan/provider');
+    kartuMasa('#dash-masa-reklame', $.extend({ jml_tahap: DASHBOARD.stat_reklame.length }, MB.reklame),
+      '/manajemen_reklame/terbit', totalTahap(DASHBOARD.stat_reklame), '/manajemen_reklame/permohonan');
 
     // ---------- infrastruktur ----------
     var I = DASHBOARD.infra;
