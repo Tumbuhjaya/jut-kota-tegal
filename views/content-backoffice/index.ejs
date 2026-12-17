@@ -253,11 +253,11 @@
           </div>
 
           <!-- Masa berlaku izin terbit (diisi JS dari DASHBOARD.masa_berlaku.reklame) -->
-          <div class="sec-title reveal" style="--d:.1s">
+          <!-- <div class="sec-title reveal" style="--d:.1s">
             <h3><i class="fas fa-hourglass-half text-primary"></i>&nbsp; Rekap Masa Berlaku Izin</h3>
             <span class="line"></span>
             <small id="dash-masa-reklame-total"></small>
-          </div>
+          </div> -->
           <div class="infra empat" id="dash-masa-reklame"></div>
 
           <!-- Tahapan izin (diisi JS dari DASHBOARD.stat_reklame) -->
@@ -422,7 +422,7 @@
       var total = (j.aktif || 0) + (j.kedaluwarsa || 0); // segera_berakhir sudah termasuk aktif
       var masuk = j.total_permohonan || 0;
       $(target + '-total').text(fmt(total) + ' izin terbit');
-      var PERMOHONAN = { label: 'Total Permohonan Masuk', satuan: 'permohonan', icon: 'fas fa-inbox',
+      var PERMOHONAN = { label: 'Total Izin', satuan: 'Izin', icon: 'fas fa-inbox',
                          g1: '#4b5bdc', g2: '#6777ef', sh: 'rgba(103,119,239,.35)' };
       $(target).html(
         kartuGradasi(PERMOHONAN, 0, urlPermohonan, masuk, '<span>Telah masuk ke sistem</span>') +
