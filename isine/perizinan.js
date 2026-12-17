@@ -378,7 +378,13 @@ router.get(JU + '/api/master_ruas', cek_pemohon, async function (req, res) {
 // ---------------- API: permohonan ----------------
 router.post(JU + '/api/list', cek_vendor, async function (req, res) {
   try {
-    var [data] = await sql_enak.raw(helper.SQL_REKAP + ` AND p.id_user = ? AND p.jenis_izin = ? ORDER BY p.permohonan_id DESC`, [getUser(req).id_user, JENIS.kode]);
+    // ada_file_pp: persetujuan prinsip / rekomendasi TTD sudah diupload admin (pembukaan jalan: diunduh dari dashboard)
+    var [data] = await sql_enak.raw(
+      `SELECT x.*, (pp.file_ttd IS NOT NULL) AS ada_file_pp
+         FROM (${helper.SQL_REKAP} AND p.id_user = ? AND p.jenis_izin = ?) x
+         LEFT JOIN permohonan_persetujuan_prinsip pp ON pp.permohonan_id = x.permohonan_id
+        ORDER BY x.permohonan_id DESC`,
+      [getUser(req).id_user, JENIS.kode]);
     data.forEach(function (d) { d.bisa_ubah = helper.bisaUbah(d); });
     res.json({ status: 200, message: 'sukses', data: data });
   } catch (err) { gagal(res, err); }

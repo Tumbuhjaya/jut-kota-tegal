@@ -170,7 +170,7 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
         <div class="modal-header">
-            <h5 class="modal-title" id="judulUpload">Upload Persetujuan Prinsip</h5>
+            <h5 class="modal-title" id="judulUpload">Upload <%= jenis_izin.label_pp || 'Persetujuan Prinsip' %></h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
             </button>
@@ -179,12 +179,16 @@
             <div class="row">
                 <div class="col-12">
                     <div class="form-group">
-                        <label for="file_ttd">Upload Persetujuan Prinsip yang sudah ditandatangani </label>
+                        <label for="file_ttd">Upload <%= jenis_izin.label_pp || 'Persetujuan Prinsip' %> yang sudah ditandatangani </label>
                         <div class="custom-file">
                             <input type="file" class="custom-file-input" id="file_ttd" accept=".pdf,.jpg,.jpeg,.png">
                             <label class="custom-file-label" for="file_ttd">Pilih File</label>
                         </div>
+                        <% if (jenis_izin.tahap_terakhir === 'persetujuan_prinsip') { %>
+                        <small class="text-muted">Setelah diupload, rekomendasi dikirim ke email pemohon dan dapat diunduh pemohon dari dashboard. Data tetap berada di menu ini. Upload ulang akan mengganti file sebelumnya.</small>
+                        <% } else { %>
                         <small class="text-muted">Setelah diupload, persetujuan prinsip dikirim ke email pemohon beserta link untuk mengirim kelengkapan persyaratan. Verifikasi persyaratan dapat dilakukan setelah pemohon mengirim persyaratannya.</small>
+                        <% } %>
                     </div>
                 </div>
             </div>
@@ -251,12 +255,12 @@
 <script type="text/javascript">
     var rooturl = ''
     var URL_TAHAP = rooturl + '<%= base %>/persetujuan_prinsip';
-    // Pembukaan jalan: sementara alur berhenti di draft rekomendasi (tanpa upload TTD -> tahap berikutnya)
     var LABEL_PP = '<%= jenis_izin.label_pp || 'Persetujuan Prinsip' %>';
     // Label tahap pada kolom status: pembukaan jalan = Rekomendasi Izin (sama dengan judul halaman)
     var LABEL_STATUS_PP = '<%= jenis_izin.kode === 'pembukaan_jalan' ? 'Rekomendasi Izin' : 'Persetujuan Prinsip' %>';
     var AKSES_PP = <%= jenis_izin.kode === 'pembukaan_jalan' ? 'true' : 'false' %>; // tanpa SKRD & jaminan
-    var BISA_UPLOAD_PP = <%= jenis_izin.tahap_terakhir === 'persetujuan_prinsip' ? 'false' : 'true' %>;
+    // Pembukaan jalan: rekomendasi TTD = tahap terakhir (tidak lanjut ke verifikasi persyaratan, data tetap di menu ini)
+    var PP_TERAKHIR = <%= jenis_izin.tahap_terakhir === 'persetujuan_prinsip' ? 'true' : 'false' %>;
     var id_aktif = null;
 
     CKEDITOR.replace('editor1', {
@@ -350,6 +354,10 @@
         <% } %>
         { "data": 'tim_teknis', "render": function (d) { return d ? esc(d).replace(/\n/g, '<br/>') : '-'; } },
         { "data": null, "className": 'text-center', "render": function (r) {
+            if (PP_TERAKHIR && r.file_pp) {
+              return '<span class="badge badge-success">' + LABEL_PP + ' TTD<br/>Telah Diupload</span>' +
+                (r.uploadPpAt ? '<br/><small class="text-muted">' + moment(r.uploadPpAt).format('DD/MM/YYYY HH:mm') + '</small>' : '');
+            }
             if (r.tahap !== 'verifikasi_persyaratan') return '<span class="badge badge-info">' + LABEL_STATUS_PP + '</span>';
             // uploadPersyaratanAt kosong = pemohon belum (kembali) mengirim ZIP persyaratan
             if (!r.uploadPersyaratanAt) {
@@ -378,9 +386,10 @@
               '<button type="button" class="btn btn-warning" title="' + (ada ? 'Ubah' : 'Buat') + ' Draft ' + LABEL_PP + '" onclick="bukaDraft(' + r.permohonan_id + ')"><i class="fas fa-pen-square"></i></button>' +
               (ada
                 ? '<a href="' + URL_TAHAP + '/cetak/' + r.permohonan_id + '" target="_blank" class="btn btn-success" title="Cetak Draft ' + LABEL_PP + '"><i class="fas fa-print"></i></a>' +
-                  (BISA_UPLOAD_PP ? '<button type="button" class="btn btn-info" title="Upload Persetujuan Prinsip TTD" onclick="bukaUpload(' + r.permohonan_id + ')"><i class="fas fa-file-upload"></i></button>' : '')
+                  '<button type="button" class="btn btn-info" title="Upload ' + LABEL_PP + ' TTD" onclick="bukaUpload(' + r.permohonan_id + ')"><i class="fas fa-file-upload"></i></button>' +
+                  (r.file_pp ? '<a href="' + URL_TAHAP + '/file/' + r.permohonan_id + '" target="_blank" class="btn btn-dark" title="Lihat ' + LABEL_PP + ' TTD"><i class="fas fa-file-signature"></i></a>' : '')
                 : '<button type="button" class="btn btn-success" title="Buat draft ' + LABEL_PP.toLowerCase() + ' terlebih dahulu" disabled><i class="fas fa-print"></i></button>' +
-                  (BISA_UPLOAD_PP ? '<button type="button" class="btn btn-info" title="Buat draft persetujuan prinsip terlebih dahulu" disabled><i class="fas fa-file-upload"></i></button>' : '')) +
+                  '<button type="button" class="btn btn-info" title="Buat draft ' + LABEL_PP.toLowerCase() + ' terlebih dahulu" disabled><i class="fas fa-file-upload"></i></button>') +
               '</div>';
         } }
       ],
@@ -450,9 +459,11 @@
 
     async function simpanUpload() {
       var f = $('#file_ttd')[0].files[0];
-      if (!f) return swal('Pilih file', 'File persetujuan prinsip yang sudah ditandatangani wajib dipilih', 'warning');
+      if (!f) return swal('Pilih file', 'File ' + LABEL_PP.toLowerCase() + ' yang sudah ditandatangani wajib dipilih', 'warning');
       const yakin = await swal({
-        title: 'Upload Persetujuan Prinsip', text: 'Persetujuan prinsip akan dikirim ke email pemohon beserta link untuk mengirim kelengkapan persyaratan. Lanjutkan?',
+        title: 'Upload ' + LABEL_PP, text: PP_TERAKHIR
+          ? 'Rekomendasi akan dikirim ke email pemohon dan dapat diunduh pemohon dari dashboard. Lanjutkan?'
+          : 'Persetujuan prinsip akan dikirim ke email pemohon beserta link untuk mengirim kelengkapan persyaratan. Lanjutkan?',
         icon: 'warning', buttons: ['Tidak', 'Ya']
       });
       if (!yakin) return;
@@ -468,10 +479,12 @@
         contentType: false
       }).done(function () {
         $('#modalUpload').modal('hide');
-        swal('Berhasil', 'Persetujuan prinsip berhasil diupload dan dikirim ke email pemohon. Menunggu pemohon mengirim persyaratan.', 'success');
-        data_table.ajax.reload();
+        swal('Berhasil', PP_TERAKHIR
+          ? 'Rekomendasi TTD berhasil diupload dan dikirim ke email pemohon.'
+          : 'Persetujuan prinsip berhasil diupload dan dikirim ke email pemohon. Menunggu pemohon mengirim persyaratan.', 'success');
+        data_table.ajax.reload(null, false);
       }).fail(function (xhr) {
-        pesanGagal(xhr, 'Gagal mengupload persetujuan prinsip');
+        pesanGagal(xhr, 'Gagal mengupload ' + LABEL_PP.toLowerCase());
       }).always(function () {
         $('#btn-simpan-upload').prop('disabled', false);
       });

@@ -358,10 +358,11 @@
       { kode: 'izin',       label: 'Penerbitan Izin',      nilai: jml('reklame', 'penerbitan'), icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_reklame' }
     ],
     // Tahapan izin penggunaan bagian jalan (pembukaan jalan / akses): 3 tahap tanpa digitasi lokasi izin, diakhiri rekomendasi izin
+    // Nilai = jumlah baris tabel tiap menu (permohonan: verifikasi diajukan/revisi; rekomendasi: termasuk yang sudah upload TTD)
     stat_pembukaan_jalan: [
-      { kode: 'akun',        label: 'Permohonan Masuk',     nilai: jml('pembukaan_jalan', 'masuk'), icon: 'fas fa-user-plus',   warna: '#6777ef', url: '/manajemen_pembukaan_jalan/permohonan' },
+      { kode: 'akun',        label: 'Permohonan Masuk',     nilai: jml('pembukaan_jalan', 'verifikasi'), icon: 'fas fa-user-plus',   warna: '#6777ef', url: '/manajemen_pembukaan_jalan/permohonan' },
       { kode: 'peninjauan',  label: 'Peninjauan Lapangan',  nilai: jml('pembukaan_jalan', 'peninjauan'), icon: 'fas fa-hard-hat',    warna: '#ffa426', url: '/manajemen_pembukaan_jalan/peninjauan_lapangan' },
-      { kode: 'rekomendasi', label: 'Rekomendasi Izin',     nilai: jml('pembukaan_jalan', 'terbit'), icon: 'fas fa-award',       warna: '#47c363', url: '/manajemen_pembukaan_jalan' }
+      { kode: 'rekomendasi', label: 'Rekomendasi Izin',     nilai: jml('pembukaan_jalan', 'prinsip'), icon: 'fas fa-award',       warna: '#47c363', url: '/manajemen_pembukaan_jalan/persetujuan_prinsip' }
     ],
     // Masa berlaku izin terbit dari server (route /backoffice, data menu Data Perizinan), per jenis izin.
     // total = izin terbit; aktif = belum lewat tanggal berlaku (termasuk hampir habis); hampir_habis = berakhir < 1 bulan; habis = sudah lewat

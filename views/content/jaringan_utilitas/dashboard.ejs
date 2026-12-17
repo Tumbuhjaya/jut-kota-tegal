@@ -620,6 +620,9 @@
         function badgeStatus(r) {
             for (var i = 0; r.status === 'diajukan' && i < TAHAP.length; i++) {
                 if (TAHAP[i].kode === r.tahap) {
+                    if (r.tahap === TAHAP_TERAKHIR && Number(r.ada_file_pp)) {
+                        return '<span style="padding: 0.25rem 0.5rem;line-height: 1.25;font-size: 10px" class="badge badge-success">' + TAHAP[i].label + ' Terbit</span>';
+                    }
                     return '<span style="padding: 0.25rem 0.5rem;line-height: 1.25;font-size: 10px" class="badge badge-' + (r.tahap === 'penerbitan_izin' ? 'primary' : 'success') + '">' + TAHAP[i].label + '</span>' +
                            '<br/><small class="text-muted">Tahap ' + (i + 1) + ' dari ' + TAHAP.length + '</small>';
                 }
@@ -694,6 +697,10 @@
                     // Persetujuan prinsip terbit -> pemohon mengirim ZIP kelengkapan persyaratan
                     if (r.status === 'diajukan' && r.tahap === 'verifikasi_persyaratan') {
                         html += '<a href="' + rooturl + '<%= base %>/persyaratan/' + r.permohonan_id + '" class="btn btn-primary" title="Lengkapi Persyaratan Persetujuan Prinsip"><i class="fas fa-file-upload"></i></a>';
+                    }
+                    // Pembukaan jalan: rekomendasi TTD yang diupload admin (tahap terakhir)
+                    if (TAHAP_TERAKHIR === 'persetujuan_prinsip' && Number(r.ada_file_pp)) {
+                        html += '<a href="' + rooturl + '<%= base %>/persyaratan/file/ttd/' + r.permohonan_id + '" class="btn btn-success" title="Download Rekomendasi TTD"><i class="fas fa-file-download"></i></a>';
                     }
                     // SK yang sudah ditandatangani (diupload admin), bukan draft cetak
                     if (r.status === 'disetujui' && Number(r.ada_file_sk)) {

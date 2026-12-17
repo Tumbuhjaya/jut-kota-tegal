@@ -295,7 +295,8 @@ var UPLOAD_TTD = {
   sk: { tabel: 'permohonan', file: 'file_sk', asli: 'nama_asli_sk', waktu: 'uploadSkAt', lanjut: null }
 };
 
-async function simpanTtd(jenis, permohonan_id, file) {
+// tetap = true: file disimpan tanpa pindah tahap (mis. rekomendasi TTD pembukaan jalan = tahap terakhir)
+async function simpanTtd(jenis, permohonan_id, file, tetap) {
   var cfg = UPLOAD_TTD[jenis];
   var [lama] = await sql_enak.raw(`SELECT ${cfg.file} AS nama_file FROM ${cfg.tabel} WHERE permohonan_id = ?`, [permohonan_id]);
   if (lama.length) hapusFile(lama[0].nama_file);
@@ -303,7 +304,7 @@ async function simpanTtd(jenis, permohonan_id, file) {
     `UPDATE ${cfg.tabel} SET ${cfg.file} = ?, ${cfg.asli} = ?, ${cfg.waktu} = NOW(), lastUpdateAt = NOW() WHERE permohonan_id = ?`,
     [file.filename, file.originalname, permohonan_id]
   );
-  if (cfg.lanjut) await pindahTahap(permohonan_id, cfg.lanjut);
+  if (cfg.lanjut && !tetap) await pindahTahap(permohonan_id, cfg.lanjut);
 }
 
 // Data halaman cetak BA / persetujuan prinsip / perjanjian sewa: detail + total retribusi (seperti SK) + dokumen tahapan

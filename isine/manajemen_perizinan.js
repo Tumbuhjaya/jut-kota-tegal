@@ -766,18 +766,24 @@ router.get('/persetujuan_prinsip/cetak/:id', cek_admin, async function (req, res
 // untuk pemohon mengirim ZIP persyaratan. Verifikasi baru bisa dilakukan setelah ZIP dikirim.
 router.post('/persetujuan_prinsip/upload/:id', cek_admin, tahapan.upload_ttd, async function (req, res) {
   var file = req.files && req.files.file && req.files.file[0];
+  var label = (JENIS.label_pp || 'Persetujuan Prinsip').toLowerCase();
   try {
-    if (JENIS.tahap_terakhir === 'persetujuan_prinsip') {
-      if (file) tahapan.hapusFile(file.filename);
-      return gagal(res, 'Proses ' + JENIS.label + ' sementara hanya sampai draft ' + (JENIS.label_pp || 'persetujuan prinsip').toLowerCase(), 400);
-    }
-    if (!file) return gagal(res, 'File persetujuan prinsip wajib dipilih', 400);
+    if (!file) return gagal(res, 'File ' + label + ' wajib dipilih', 400);
     var p = await ambilTahap(req, res, 'persetujuan_prinsip');
     if (!p) return tahapan.hapusFile(file.filename);
     var pp = await tahapan.getPersetujuan(p.permohonan_id);
     if (!pp) {
       tahapan.hapusFile(file.filename);
-      return gagal(res, 'Buat draft persetujuan prinsip terlebih dahulu', 400);
+      return gagal(res, 'Buat draft ' + label + ' terlebih dahulu', 400);
+    }
+    // Pembukaan jalan: rekomendasi TTD = tahap terakhir; permohonan tetap di menu ini, pemohon mengunduh dari dashboard
+    if (JENIS.tahap_terakhir === 'persetujuan_prinsip') {
+      await tahapan.simpanTtd('pp', p.permohonan_id, file, true);
+      tahapan.kirimNotifikasi(p, 'Rekomendasi Izin Telah Terbit',
+        '<p>Rekomendasi izin ' + JENIS.label + ' atas permohonan Anda telah terbit, dengan nomor <b>' + tahapan.escHtml(pp.no_pp) + '</b> (terlampir).</p>' +
+        '<p>Dokumen rekomendasi juga dapat diunduh melalui dashboard permohonan Anda.</p>',
+        [tahapan.lampiran(file.filename, file.originalname)]);
+      return res.json({ status: 200, message: 'sukses', data: null });
     }
     await tahapan.simpanTtd('pp', p.permohonan_id, file);
     var link = tahapan.urlPersyaratan(req, p);
