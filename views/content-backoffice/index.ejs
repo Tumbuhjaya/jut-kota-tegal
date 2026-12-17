@@ -29,8 +29,8 @@
   /* kartu statistik */
   .dash-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-bottom: 26px; }
   @media (max-width: 1399px) { .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  /* Baris dengan 4 tahap (izin penggunaan bagian jalan) memenuhi lebar di layar besar */
-  @media (min-width: 1400px) { .dash-stats.empat { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* Baris dengan 3 tahap (izin penggunaan bagian jalan) memenuhi lebar di layar besar */
+  @media (min-width: 1400px) { .dash-stats.tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 991px)  { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 575px)  { .dash-stats { grid-template-columns: 1fr; } }
   .stat { position: relative; overflow: hidden; background: #fff; border-radius: 14px; padding: 20px 20px 18px; color: inherit;
@@ -52,6 +52,26 @@
   .stat .trend span { color: var(--muted); font-weight: 500; }
   .stat .bar { height: 5px; border-radius: 5px; background: #f1f3f9; margin-top: 12px; overflow: hidden; }
   .stat .bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: var(--ac); transition: width 1.4s cubic-bezier(.2, .7, .2, 1); }
+
+  /* kelompok per jenis izin: satu card utama per jenis (warna dari --g1/--g2/--sh di .grup) */
+  .grup { position: relative; overflow: hidden; background: #fff; border-radius: 16px; padding: 0 24px 26px; margin-bottom: 30px;
+          box-shadow: 0 6px 24px rgba(52, 57, 94, .08); }
+  .grup::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--g1), var(--g2)); }
+  .grup-h { display: flex; align-items: center; gap: 16px; padding: 24px 0 18px; margin-bottom: 20px; border-bottom: 1px solid #eef0fb; }
+  .grup-h .ic { flex: 0 0 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff;
+                background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 8px 18px var(--sh); }
+  .grup-h h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--ink); }
+  .grup-h p { margin: 2px 0 0; font-size: 13px; color: #6c757d; }
+  /* Isi card utama: kartu & panel putih diberi garis tipis agar tetap terpisah dari latar putih card */
+  .grup .stat { border: 1px solid #eef0fb; box-shadow: 0 2px 10px rgba(52, 57, 94, .05); }
+  .grup .panel { border: 1px solid #eef0fb; box-shadow: none; }
+  .grup > :last-child { margin-bottom: 0 !important; }
+  .grup .sec-title h3 { font-size: 15px; }
+  .grup .sec-title small { color: var(--muted); font-weight: 600; }
+  /* Judul kartu masa berlaku dibuat lebih menonjol */
+  .infra-card.masa .head .tl { font-size: 17px; font-weight: 800; letter-spacing: .2px; opacity: 1; line-height: 1.25;
+                               text-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+  .infra-card.masa .head .ic { width: 48px; height: 48px; font-size: 21px; background: rgba(255, 255, 255, .28); }
 
   /* panel umum */
   .panel { background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(52, 57, 94, .07); padding: 22px 24px; margin-bottom: 26px; height: calc(100% - 26px); }
@@ -120,6 +140,10 @@
   .sec-title .line { flex: 1; height: 2px; background: linear-gradient(90deg, #e4e6fc, transparent); }
   .infra { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 26px; }
   @media (max-width: 991px) { .infra { grid-template-columns: 1fr; } }
+  /* Rekap masa berlaku: 4 kartu (total permohonan + 3 status masa berlaku) */
+  .infra.empat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 1399px) { .infra.empat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 575px)  { .infra.empat { grid-template-columns: 1fr; } }
   .infra-card { position: relative; overflow: hidden; border-radius: 16px; padding: 22px 24px; color: #fff; min-height: 170px;
                 background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 12px 28px var(--sh);
                 transition: transform .35s ease, box-shadow .35s ease; text-decoration: none !important; display: block; }
@@ -175,52 +199,88 @@
         <div class="dash-hero reveal" style="--d:0s">
           <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
           <h2>Selamat datang, <%= (user && (user.fullname || user.username)) || 'Administrator' %> 👋</h2>
-          <p>Ringkasan perizinan pemanfaatan ruang milik jalan (Rumija) untuk jaringan utilitas — mulai dari pendaftaran akun hingga penerbitan izin.</p>
+          <p>Monitoring & Evaluasi Izin Pemanfaatan Bagian Jalan yang terdiri dari izin jaringan utilitas, izin iklan & media informasi dan izin Penggunaan Bagian Jalan.</p>
           <div class="meta">
-            <span class="chip"><span class="dot"></span>Sistem aktif</span>
+            <!-- <span class="chip"><span class="dot"></span>Sistem aktif</span> -->
             <span class="chip"><i class="far fa-calendar-alt"></i>&nbsp; <span id="dash-tanggal"></span></span>
-            <span class="chip"><i class="fas fa-sync-alt"></i>&nbsp; Data terkini</span>
+            <!-- <span class="chip"><i class="fas fa-sync-alt"></i>&nbsp; Data terkini</span> -->
           </div>
         </div>
 
-        <!-- ===== Kartu statistik (diisi JS dari DASHBOARD.stat) ===== -->
-        <div class="sec-title reveal" style="--d:.05s">
-          <h3><i class="fas fa-tasks text-primary"></i>&nbsp; Izin Jaringan Utilitas</h3>
-          <span class="line"></span>
-        </div>
-        <div class="dash-stats" id="dash-stats"></div>
+        <!-- ================= IZIN JARINGAN UTILITAS ================= -->
+        <div class="grup" style="--g1:#6777ef;--g2:#3abaf4;--sh:rgba(103,119,239,.35);">
+          <div class="grup-h reveal" style="--d:.05s">
+            <div class="ic"><i class="fas fa-bezier-curve"></i></div>
+            <div><h2>Izin Jaringan Utilitas</h2><p>Masa berlaku izin, tahapan permohonan, dan infrastruktur jaringan utilitas terdaftar.</p></div>
+          </div>
 
-        <!-- ===== Kartu statistik izin iklan & media informasi (diisi JS dari DASHBOARD.stat_reklame) ===== -->
-        <div class="sec-title reveal" style="--d:.1s">
-          <h3><i class="fas fa-ad text-primary"></i>&nbsp; Izin Iklan &amp; Media Informasi</h3>
-          <span class="line"></span>
-        </div>
-        <div class="dash-stats" id="dash-stats-reklame"></div>
+          <!-- Masa berlaku izin terbit (diisi JS dari DASHBOARD.masa_berlaku.jaringan_utilitas) -->
+          <!-- <div class="sec-title reveal" style="--d:.1s">
+            <h3><i class="fas fa-hourglass-half text-primary"></i>&nbsp; Rekap Masa Berlaku Izin</h3>
+            <span class="line"></span>
+            <small id="dash-masa-ju-total"></small>
+          </div> -->
+          <div class="infra empat" id="dash-masa-ju"></div>
 
-        <!-- ===== Kartu statistik izin penggunaan bagian jalan (diisi JS dari DASHBOARD.stat_pembukaan_jalan) ===== -->
-        <div class="sec-title reveal" style="--d:.15s">
-          <h3><i class="fas fa-road text-primary"></i>&nbsp; Izin Penggunaan Bagian Jalan</h3>
-          <span class="line"></span>
-        </div>
-        <div class="dash-stats empat" id="dash-stats-pembukaan-jalan"></div>
+          <!-- Tahapan izin (diisi JS dari DASHBOARD.stat) -->
+          <div class="sec-title reveal" style="--d:.1s">
+            <h3><i class="fas fa-tasks text-primary"></i>&nbsp; Rekap Tahapan Izin</h3>
+            <span class="line"></span>
+          </div>
+          <div class="dash-stats" id="dash-stats"></div>
 
-        <!-- ===== Infrastruktur jaringan utilitas (diisi JS dari DASHBOARD.infra) ===== -->
-        <div class="sec-title reveal" style="--d:.15s">
-          <h3><i class="fas fa-network-wired text-primary"></i>&nbsp; Infrastruktur Jaringan Utilitas</h3>
-          <span class="line"></span>
-        </div>
-        <div class="infra" id="dash-infra"></div>
+          <!-- Infrastruktur jaringan utilitas (diisi JS dari DASHBOARD.infra) -->
+          <div class="sec-title reveal" style="--d:.1s">
+            <h3><i class="fas fa-network-wired text-primary"></i>&nbsp; Data Infrastruktur Jaringan Utilitas</h3>
+            <span class="line"></span>
+          </div>
+          <div class="infra" id="dash-infra"></div>
 
-        <div class="row">
-          <div class="col-12">
-            <div class="panel reveal" style="--d:.2s; height:auto;">
-              <div class="panel-h">
-                <h4><i class="fas fa-broadcast-tower text-primary"></i>&nbsp; Sebaran Tiang &amp; Kabel per Provider</h4>
-                <small><span id="dash-prov-jml">0</span> provider</small>
-              </div>
-              <div class="prov-table" id="dash-prov"></div>
+          <div class="panel reveal mb-0" style="--d:.2s; height:auto;">
+            <div class="panel-h">
+              <h4><i class="fas fa-broadcast-tower text-primary"></i>&nbsp; Sebaran Tiang &amp; Kabel per Provider</h4>
+              <small><span id="dash-prov-jml">0</span> provider</small>
             </div>
+            <div class="prov-table" id="dash-prov"></div>
           </div>
+        </div>
+
+        <!-- ================= IZIN IKLAN & MEDIA INFORMASI ================= -->
+        <div class="grup" style="--g1:#ffa426;--g2:#fc544b;--sh:rgba(255,128,80,.35);">
+          <div class="grup-h reveal" style="--d:.05s">
+            <div class="ic"><i class="fas fa-ad"></i></div>
+            <div><h2>Izin Iklan &amp; Media Informasi</h2><p>Masa berlaku izin dan tahapan permohonan izin iklan &amp; media informasi.</p></div>
+          </div>
+
+          <!-- Masa berlaku izin terbit (diisi JS dari DASHBOARD.masa_berlaku.reklame) -->
+          <div class="sec-title reveal" style="--d:.1s">
+            <h3><i class="fas fa-hourglass-half text-primary"></i>&nbsp; Rekap Masa Berlaku Izin</h3>
+            <span class="line"></span>
+            <small id="dash-masa-reklame-total"></small>
+          </div>
+          <div class="infra empat" id="dash-masa-reklame"></div>
+
+          <!-- Tahapan izin (diisi JS dari DASHBOARD.stat_reklame) -->
+          <div class="sec-title reveal" style="--d:.1s">
+            <h3><i class="fas fa-tasks text-primary"></i>&nbsp; Rekap Tahapan Izin</h3>
+            <span class="line"></span>
+          </div>
+          <div class="dash-stats mb-0" id="dash-stats-reklame"></div>
+        </div>
+
+        <!-- ================= IZIN PENGGUNAAN BAGIAN JALAN ================= -->
+        <div class="grup" style="--g1:#47c363;--g2:#1fb5ad;--sh:rgba(71,195,99,.35);">
+          <div class="grup-h reveal" style="--d:.05s">
+            <div class="ic"><i class="fas fa-road"></i></div>
+            <div><h2>Izin Penggunaan Bagian Jalan</h2><p>Tahapan permohonan izin penggunaan bagian jalan.</p></div>
+          </div>
+
+          <!-- Tahapan izin (diisi JS dari DASHBOARD.stat_pembukaan_jalan) -->
+          <div class="sec-title reveal" style="--d:.1s">
+            <h3><i class="fas fa-tasks text-primary"></i>&nbsp; Rekap Tahapan Izin</h3>
+            <span class="line"></span>
+          </div>
+          <div class="dash-stats tiga mb-0" id="dash-stats-pembukaan-jalan"></div>
         </div>
 
       </div>
@@ -295,13 +355,19 @@
       { kode: 'prinsip',    label: 'Persetujuan Prinsip',  nilai: jml('reklame', 'prinsip'), icon: 'fas fa-file-signature', warna: '#fc544b', url: '/manajemen_reklame/persetujuan_prinsip' },
       { kode: 'izin',       label: 'Izin Terbit',          nilai: jml('reklame', 'terbit'), icon: 'fas fa-award',          warna: '#47c363', url: '/manajemen_reklame' }
     ],
-    // Tahapan izin penggunaan bagian jalan (pembukaan jalan / akses): 4 tahap, diakhiri rekomendasi izin
+    // Tahapan izin penggunaan bagian jalan (pembukaan jalan / akses): 3 tahap tanpa digitasi lokasi izin, diakhiri rekomendasi izin
     stat_pembukaan_jalan: [
       { kode: 'akun',        label: 'Permohonan Masuk',     nilai: jml('pembukaan_jalan', 'masuk'), icon: 'fas fa-user-plus',   warna: '#6777ef', url: '/manajemen_pembukaan_jalan/permohonan' },
-      { kode: 'permohonan',  label: 'Digitasi Lokasi Izin', nilai: jml('pembukaan_jalan', 'verifikasi'), icon: 'fas fa-file-import', warna: '#3abaf4', url: '/manajemen_pembukaan_jalan/permohonan' },
       { kode: 'peninjauan',  label: 'Peninjauan Lapangan',  nilai: jml('pembukaan_jalan', 'peninjauan'), icon: 'fas fa-hard-hat',    warna: '#ffa426', url: '/manajemen_pembukaan_jalan/peninjauan_lapangan' },
       { kode: 'rekomendasi', label: 'Rekomendasi Izin',     nilai: jml('pembukaan_jalan', 'terbit'), icon: 'fas fa-award',       warna: '#47c363', url: '/manajemen_pembukaan_jalan' }
     ],
+    // Masa berlaku izin yang sudah terbit, per jenis izin. DATA DUMMY: endpoint menyusul dari tim backend.
+    // aktif = masih berlaku (termasuk yang akan segera berakhir); segera_berakhir = sisa <= 60 hari; kedaluwarsa = sudah lewat
+    masa_berlaku: {
+      // total_permohonan = seluruh permohonan izin yang masuk ke sistem (semua tahap & status, selain draft)
+      jaringan_utilitas: { total_permohonan: 186, aktif: 128, segera_berakhir: 9, kedaluwarsa: 6 },
+      reklame:           { total_permohonan: 112, aktif: 74,  segera_berakhir: 12, kedaluwarsa: 15 }
+    },
     // Infrastruktur terdaftar dari server (route /backoffice): provider, tiang (unit), kabel (meter)
     infra: <%- JSON.stringify(typeof infra !== 'undefined' && infra ? infra : {
       provider: { total: 0, aktif: 0, baru_bulan_ini: 0 },
@@ -312,6 +378,7 @@
 
   (function () {
     var fmt = function (n) { return Number(n || 0).toLocaleString('id-ID'); };
+    var fmtDes = function (n, d) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); };
     var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
     var now = new Date();
@@ -331,10 +398,45 @@
     $('#dash-stats-reklame').html(kartuStat(DASHBOARD.stat_reklame || []));
     $('#dash-stats-pembukaan-jalan').html(kartuStat(DASHBOARD.stat_pembukaan_jalan || []));
 
+    // ---------- masa berlaku izin ----------
+    var MASA = [
+      { kode: 'aktif',           label: 'Izin Aktif',           ket: 'Masih berlaku',                     icon: 'fas fa-check-circle',
+        g1: '#47c363', g2: '#1fb5ad', sh: 'rgba(71,195,99,.35)' },
+      { kode: 'segera_berakhir', label: 'Akan Segera Berakhir', ket: 'Sisa masa berlaku \u2264 60 hari', icon: 'fas fa-hourglass-half',
+        g1: '#ffc107', g2: '#ff9f43', sh: 'rgba(255,170,60,.35)' },
+      { kode: 'kedaluwarsa',     label: 'Masa Berlaku Habis',   ket: 'Sudah melewati masa berlaku',       icon: 'fas fa-calendar-times',
+        g1: '#fc544b', g2: '#e83e8c', sh: 'rgba(252,84,75,.35)' }
+    ];
+    function kartuGradasi(m, i, url, nilai, sub) {
+      return '<a href="' + url + '" class="infra-card masa reveal" style="--g1:' + m.g1 + ';--g2:' + m.g2 + ';--sh:' + m.sh + ';--d:' + (0.08 * i + 0.15) + 's">' +
+        '<span class="ring"></span><i class="' + m.icon + ' bg-ico"></i>' +
+        '<div class="head"><div class="ic"><i class="' + m.icon + '"></i></div><div class="tl">' + m.label + '</div></div>' +
+        '<div class="big"><span data-count="' + nilai + '">0</span><small>' + m.satuan + '</small></div>' +
+        (sub ? '<div class="sub">' + sub + '</div>' : '') +
+        '</a>';
+    }
+    // Rekap masa berlaku satu jenis izin: kartu total permohonan masuk + 3 kartu status masa berlaku.
+    // Total izin terbit juga ditulis di judul bagiannya.
+    function kartuMasa(target, j, urlTerbit, urlPermohonan) {
+      j = j || {};
+      var total = (j.aktif || 0) + (j.kedaluwarsa || 0); // segera_berakhir sudah termasuk aktif
+      var masuk = j.total_permohonan || 0;
+      $(target + '-total').text(fmt(total) + ' izin terbit');
+      var PERMOHONAN = { label: 'Total Permohonan Masuk', satuan: 'permohonan', icon: 'fas fa-inbox',
+                         g1: '#4b5bdc', g2: '#6777ef', sh: 'rgba(103,119,239,.35)' };
+      $(target).html(
+        kartuGradasi(PERMOHONAN, 0, urlPermohonan, masuk, '<span>Telah masuk ke sistem</span>') +
+        MASA.map(function (m, i) {
+          return kartuGradasi($.extend({ satuan: 'izin' }, m), i + 1, urlTerbit, j[m.kode] || 0, '<span>' + m.ket + '</span>');
+        }).join(''));
+    }
+    var MB = DASHBOARD.masa_berlaku || {};
+    kartuMasa('#dash-masa-ju', MB.jaringan_utilitas, '/manajemen_perizinan/terbit', '/manajemen_perizinan');
+    kartuMasa('#dash-masa-reklame', MB.reklame, '/manajemen_reklame/terbit', '/manajemen_reklame');
+
     // ---------- infrastruktur ----------
     var I = DASHBOARD.infra;
     var km = function (m) { return Number(m || 0) / 1000; };
-    var fmtDes = function (n, d) { return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); };
     var INFRA = [
       { judul: 'Provider Terdaftar', icon: 'fas fa-building', g1: '#6777ef', g2: '#8e6bf2', sh: 'rgba(103,119,239,.35)', url: '/manajemen_laporan/provider',
         nilai: I.provider.total, dec: 0, satuan: 'provider',
